@@ -41,7 +41,7 @@ CODES_HELD_ELSEWHERE = {
     "LYR-RT0017": "control reached code the compiler holds unreachable — a compiler bug, never a program's",
     "LYR-RT0020": "the runtime found its own invariant broken — a bug of the runtime or the compiler",
     "LYR-RT0022": "C calls Lyric on a thread C started itself — a package's native part (NativeTests, ExportTests)",
-    "LYR-SEM0195": "a part of the standard library missing from the module path — lyric5 always brings it",
+    "LYR-SEM0195": "a part of the standard library missing from the module path — lyric always brings it",
     "LYR-SEM0214": "deprecated-edition: there is no edition yet to retire a construct",
     "LYR-SEM0216": "reserved-device-name: its red program is a file Windows cannot hold (check_lints.py)",
 }

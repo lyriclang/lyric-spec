@@ -206,7 +206,9 @@ written here yet is decided in the design documents, not here.
    `using var`, and a `using` without one name and a value, are refused (`LYR-PAR0052`). `using`
    is a word only before `let` or `var`.
 2. What `using` binds is a **`Closeable`** of `std.core`,
-   `interface Closeable { fn close(): void throws Error; }` (`LYR-SEM0143`, R6). The close is a
+   `interface Closeable { type Error :: [Error] = never; mut fn close(): void throws Self.Error; }`
+   (`LYR-SEM0143`, R6). Conforming types that omit `type Error = …;` infer `Error` from their
+   `close()` method's `throws` clause (defaulting to `never`). The close is a
    site of the scope, `using` its mark: what `close()` throws on the bound type is covered as any
    site is ([§3](#3-the-try-mark-and-coverage)) — and a close that cannot throw needs no mark
    and draws no warning (no `LYR-SEM0139`).

@@ -1,8 +1,8 @@
 //! check
 //! error: LYR-SEM0019
 //! since: 5.0.0
-// 03 §2.3: a method that writes this is declared mut fn, on a class as on a struct.
-class C {
+// 03 §2.3: on a struct, a method that writes this is declared mut fn.
+struct C {
     var n: int,
     fn poke(): void { this.n = 9; }
 }

@@ -1,0 +1,11 @@
+//! run
+//! stdout:
+//! | from self
+//! since: 5.0.0
+// 04 §2 rule 1: self. names the package's own root in imports.
+import std.io { println };
+import self.helpers { greet };
+
+fn main(): void {
+    println(greet());
+}

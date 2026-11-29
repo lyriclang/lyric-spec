@@ -1,0 +1,18 @@
+//! run
+//! stdout:
+//! | 15
+//! | 0
+//! since: 5.0.0
+// 08 §2 rule 1: if (let P = e) a else b is an expression binding P in the then branch.
+import std.io { println };
+
+fn pick(v: ?int): int {
+    return if (let n = v) n + 5 else 0;
+}
+
+fn main(): void {
+    let a: ?int = 10;
+    let b: ?int = null;
+    println(f"{pick(a)}");
+    println(f"{pick(b)}");
+}

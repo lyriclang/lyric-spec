@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | 22 true false 3 1 2 3 4
+//! since: 5.0.0
+// 13 §3 rule 8: Ptr.of, Ptr.fromAddress, Ptr equality/hashing, and copyBytes work under unsafe.
+import std.ffi { Ptr, copyBytes };
+import std.io { println };
+
+fn main(): void {
+    var x: int = 10;
+    let src: uint8[] = [1u8, 2u8, 3u8, 4u8];
+    let dst: uint8[] = [0u8, 0u8, 0u8, 0u8];
+    var gotVal: int = 0;
+    var eqSame: bool = false;
+    var eqDiff: bool = false;
+    var pLookup = dst.asPtr();
+    unsafe {
+        let px = Ptr.of(&x);
+        px.write(22);
+        gotVal = x;
+        let pAddr = Ptr<int>.fromAddress(px.address());
+        let pDst = dst.asPtr();
+        eqSame = px == pAddr;
+        eqDiff = px == pDst.cast<int>();
+        copyBytes(pDst, src.asPtr(), 4);
+        pLookup = Ptr<uint8>.fromAddress(pDst.address());
+    }
+    let m = Map<Ptr<uint8>, int>.new();
+    m.insert(dst.asPtr(), 3);
+    let hit = m.get(pLookup) ?? 0;
+    println(f"{gotVal} {eqSame} {eqDiff} {hit} {dst[0]} {dst[1]} {dst[2]} {dst[3]}");
+}

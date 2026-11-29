@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | ok
+//! since: 5.0.0
+// 03 §1.2 rule 1: unsuffixed integer literals adapt symmetrically beside typed operands.
+import std.io { println };
+
+fn main(): void {
+    let a: uint8 = 10;
+    let b: uint16 = 200;
+    let sum = 5 + a;
+    if (100 > a && b > 50 && sum == 15u8) {
+        println("ok");
+    }
+}

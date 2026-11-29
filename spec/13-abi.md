@@ -264,9 +264,10 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
 4. A struct with **`@Layout(C)`** is laid out as C lays out a struct of the same fields in the same
    order on the target platform, and crosses by value, as a parameter and as a result. Its fields
    are what C holds: the scalars of §2, `char`, `Ptr<T>`, `CStr` and their optionals `?Ptr<T>` and
-   `?CStr` — a pointer field that may be null, one word as C's (rule 1) —, a C function's pointer,
+   `?CStr` — a pointer field that may be null, one word as C's (rule 1) —, a C function's pointer
+   or optional `?extern "C" fn(…)`,
    another `@Layout(C)` struct, and an inline array `T[N]` of one of them. A field of another type —
-   another optional, a C function's pointer that may be null among them (wider than C's), an enum, a
+   another optional, an enum, a
    string — is refused (`LYR-SEM0099`). A field may be `var`, written in place as any struct's. A struct without `@Layout(C)` is the compiler's to lay out and does
    not cross (`LYR-SEM0099`).
 5. An enum with **`@Layout(C)`** is C's `enum`, an `int`; with **`@Layout(uint8)`** — or any other
@@ -283,9 +284,13 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
      the variant's integer — for an integer C leaves in a struct's field or hands over as a plain
      integer (a field's enum is its integer, rule 4). It asks `Variants` (11 §4 rule 11), and reads
      each variant's integer from `VariantInfo.value` (11 §4).
-6. `@Layout` takes `C` or an integer type, written as a name: `@Layout(C)`, `@Layout(uint8)`. It
-   sits on a struct or an enum that is not generic; on a class, on a generic type, on a struct
-   with an integer type, or in another form it is refused (`LYR-SEM0099`).
+6. `@Layout` takes `C` or an integer type, written as a name: `@Layout(C)`, `@Layout(uint8)`.
+   `@Layout(C)` sits on a struct, an enum, or an interface that is not generic; `@Layout(<int>)`
+   sits on a non-generic enum. On a class, on a generic type, on a struct or interface with an
+   integer type, or in another form it is refused (`LYR-SEM0099`). An `@Layout(C)` interface lays
+   out as a fat pointer `(data, vtable)` whose vtable is generated in the C header; its methods
+   cannot be `static`, generic, overloaded, declare `throws`, or take `&` place parameters, and its
+   parameter and return types must cross the C ABI (`LYR-SEM0099`).
 7. **C's variadic arguments**: a bare `...` after the last parameter of a C function,
    `extern "C" fn printf(format: CStr, ...): int32;`, takes any number of arguments beyond the
    parameters. A parameter stands before it (`LYR-SEM0099`), and only a C function has it
@@ -299,8 +304,10 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    not `%d`.)*
 8. **Memory and `unsafe`**: `unsafe { … }` — the word contextual, a statement — is a block
    within which `std.ffi`'s memory operations may be called: a pointer's `read()`, `write(v)`,
-   `offset(n)` and `cast<U>()`, `alloc<T>(n)` and `free(p)`. Called outside one, each is refused
-   (`LYR-SEM0233`), as `GcHandle.from` is (rule 12); the block is lexical, a lambda written within it is within it. Nothing else
+   `offset(n)` and `cast<U>()`, `Ptr.of(&v)`, `Ptr.fromAddress(addr)`, `copyBytes(dst, src, count)`,
+   `alloc<T>(n)` and `free(p)`. Called outside one, each is refused
+   (`LYR-SEM0233`), as `GcHandle.from` is (rule 12); `p.address()` and `Ptr<T>`'s `Equatable` /
+   `Hashable` conformances are safe. The block is lexical, a lambda written within it is within it. Nothing else
    about the block differs, and calling a C function is not unsafe. As a statement it gives no
    value: `unsafe {` where an expression stands — after `=`, after `return`, as an operand — is
    refused (`LYR-PAR0067`), not read as a call of a name `unsafe` with a trailing lambda; a value
@@ -310,10 +317,12 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    - `read()` is the `T` at the pointer's address, `write(v)` puts one there; `T` is what a field
      of a `@Layout(C)` struct may be (rule 4, `LYR-SEM0099`), and the memory's layout is C's.
    - `offset(n)` is the address `n` values of `T` further — before it for a negative `n`;
-     `cast<U>()` the same address as a `Ptr<U>`.
+     `cast<U>()` the same address as a `Ptr<U>`; `Ptr.of(&v)` returns the `Ptr<T>` to a place `v`,
+     and `Ptr.fromAddress(addr)` constructs a pointer from a raw `uint`.
    - `alloc<T>(n)` is `n` values of `T` from C's heap, set to zero, never null: a negative `n`
      panics (`LYR-RT0007`), and so does a heap with no memory left (`LYR-RT0005`); `T` is as for
-     `read`. `free(p)` gives it back.
+     `read`. `free(p)` gives it back; `copyBytes(dst, src, count)` copies `count` bytes (overlapping
+     ranges allowed; negative `count` panics `LYR-RT0007`).
    - What the program holds to in the block — that the memory is there, holds a `T` and is not
      freed twice — is the program's word; the implementation does not check it, and breaking it
      is undefined.
@@ -325,8 +334,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    parameters and result are what a C function's are (rules 1–5, `LYR-SEM0099`); it throws
    nothing and takes no place (`LYR-SEM0099`); its ABI is `"C"` (`LYR-SEM0099`). A Lyric function
    type, `fn(int) -> int`, is a closure and does not cross (`LYR-SEM0099`). `?extern "C" fn(…)`
-   is a pointer that may be null, as a parameter and as a result: `null` crosses as C's null, and a
-   null pointer C returns comes back as `null` — not as a field, as for `?Ptr<T>` (rule 4).
+   is a pointer that may be null — as a parameter, a result, and a field of a `@Layout(C)` struct
+   (one word, rule 4): `null` crosses as C's null, and a null pointer from C comes back as `null`.
    - Where such a type is expected, a function given by its name — free or static, with a body,
      without type parameters — or a lambda that captures nothing becomes the pointer, when its
      parameters and result are the type's and it throws nothing. Any other function value is
@@ -419,7 +428,10 @@ names, `LibraryLinkTests`.
    Under `out/<profile>/<target>/` it writes **`lib<name>.a`**, the archive that holds the library
    and the runtime, and the header **`<name>.h`**. With `--shared` a shared library takes the
    archive's place: `lib<name>.so`, `lib<name>.dylib`, or `<name>.dll` beside its import library
-   `<name>.lib`.
+   `<name>.lib`. A `[lib]` table in the manifest ([15 §1](15-project.md)) with `kind = ["static", "shared"]`
+   builds both. With **`--runtime shared`** (or `runtime = "shared"` in the profile), the runtime
+   is linked and emitted as a separate shared library (`liblyric.so`, `liblyric.dylib`, or
+   `lyric.dll` + `lyric.lib`) beside the build artifacts rather than statically folded in.
 8. The **header** declares, in this order:
    - the runtime's API (§5): `LyrStatus` with `LYR_OK`, `LYR_ERROR`, `LYR_PANIC`, `LyrConfig`,
      `lyr_init`, `lyr_shutdown`, `LyrError`, `lyr_take_error`, `lyr_step`, `lyr_run`,
@@ -428,7 +440,8 @@ names, `LibraryLinkTests`.
      module's path and its own name joined by `_` — `geo.Point` is `geo_Point` —: a struct as C's
      `struct` of the same fields in their order, an enum with `@Layout(C)` as C's `enum`, one with
      an integer type as that integer with a constant per variant (`geo_Shape_Square = 0`, on in
-     the order written);
+     the order written), and an `@Layout(C)` interface as its handle struct and vtable struct
+     (`<name>_vtable` + `<name>`);
    - the exports, each as C declares it: the integers by their widths (`int64_t` for `int`),
      `double` and `float`, `bool`, a `char` as `uint32_t`, a `Ptr<T>` as `T *` — `void *` where C
      has no name for `T` —, a `CStr` as `const char *`, an optional pointer as the pointer, a C

@@ -1,0 +1,9 @@
+//! check
+//! since: 5.0.0
+// 11 §1 rule 13: @Allow, @Warn, and @Deny may annotate module; to set lint levels module-wide.
+@Allow("unused-variable")
+module;
+
+fn main(): void {
+    let unusedLocal = 123;
+}

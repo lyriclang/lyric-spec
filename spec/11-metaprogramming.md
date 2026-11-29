@@ -83,8 +83,8 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
     later version may add to it; inside, its variants or conformers cover it.
     `std.io.IoErrorKind` carries it.
 13. **`@Allow`, `@Warn` and `@Deny`** with a lint, its code, its group or `warnings` —
-    `@Allow("unused-variable")` — set the lint's level within the declaration they sit on: not said, a
-    warning, an error ([16 §5](16-diagnostics.md#5-lints)). An error that is no lint is never taken back.
+    `@Allow("unused-variable")` — set the lint's level within the declaration they sit on — or on
+    `module;`, for the whole module: not said, a warning, an error ([16 §5](16-diagnostics.md#5-lints)). An error that is no lint is never taken back.
     An `@Allow` that takes back nothing warns (`useless-allow`, `LYR-SEM0180`), and a selector that names
     nothing is refused (`LYR-SEM0179`).
 14. **`@Shared`** on a field: the `clone()` a `Clone` synthesis writes copies the field instead of
@@ -95,7 +95,7 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
     its word. std.core's family and std.codec's `Encode` and `Decode` carry it; an interface of the
     program that builds or reads a conformer whole — a parser of arguments, a codec — says so with
     it, and its documentation says that it does (the sweep after M10, W10).
-16. **`@Layout(C)`** on a struct or an enum, **`@Layout(uint8)`** and the other integer types on an
+16. **`@Layout(C)`** on a struct, an enum or an interface, **`@Layout(uint8)`** and the other integer types on an
     enum: the type is laid out as C's and crosses into C ([13 §3](13-abi.md#3-the-type-table-stage-2)).
     Its form is a name, as `@callerExpr`'s; a generic type does not take it, since one layout is
     not one per instance.
@@ -103,6 +103,10 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
     symbol, or by the function's own name ([13 §4](13-abi.md#4-exports-and-libraries)). Its form is a
     string written out, which the header and the linker read before anything is computed; a generic
     function does not take it, since C has no type arguments.
+18. **`@ForbidImport("std.fs")`** on `module;`: forbids any top-level or block-scoped import of the
+    named module or any of its submodules in the annotated module (`forbidden-import`,
+    `LYR-SEM0239`, deny by default; [04 §4](04-modules.md#4-imports)), unless an enclosing
+    declaration opts in with `@Allow("forbidden-import")`.
 
 ## 2. `comptime`
 
@@ -348,8 +352,9 @@ attribute macros (S4), the diagnostics of expanded code (S5); `lyric expand` is
    site again and again — is `LYR-CT0007`. A program without a site pays nothing.
 5. **The macro runs under the interpreter's rules** ([§2](#2-comptime); 09 Q9): pure, with the
    budget, a panic `LYR-CT0001` at the site with the chain of calls. `error(at, msg)` of
-   `std.syntax` is the macro's own error, `LYR-MAC0001`: the main span at the node the macro
-   names (`e.span()`, an argument's as written), a note at the site's `!`. **`warn(at, msg)`**
+   `std.syntax` is the macro's own error, `LYR-MAC0001`: the main span covers the node the macro
+   names (`e.span()`, an argument's full extent as written, or one character when `endLine` and
+   `endColumn` are `0`), with a note at the site's `!`. **`warn(at, msg)`**
    and **`note(at, msg)`** say something at the same places and let the expansion go on: a warning,
    the lint `macro-warning` (`LYR-MAC0002`, [16 §5](16-diagnostics.md)), and a hint
    (`LYR-MAC0003`). What a macro said before it failed is said too.
@@ -394,9 +399,10 @@ attribute macros (S4), the diagnostics of expanded code (S5); `lyric expand` is
    check finds in it is reported at the site — `name!(…)`, or the `@Name` — with the message
    prefixed `in the expansion of 'name!'`, a note `synthesized as:` with the line of the
    expansion it stood on, and, where the result came from a `quote`, a note at the quote in the
-   macro's module. What the caller wrote keeps its place: an argument's node stands where it was
-   written, through the macro and back, so an error in it is the caller's, at its line, and a
-   warning in it stays; a warning in the macro's own code is nobody's and falls. A site that an
+   macro's module. What the caller wrote keeps its place and extent: an argument's node carries
+   its start and exclusive end through the macro and back, so an error or warning in it underlines
+   the whole node and any suggestion edits the whole node; a warning in the macro's own code is
+   nobody's and falls. A site that an
    expansion holds chains: the notes of the inner expansion first, then the outer's, and the
    message names both. One mistake is said once, though a macro spliced the argument twice.
    `error(at, msg)` stays rule 5's; a panic in the macro stays [§2](#2-comptime)'s.

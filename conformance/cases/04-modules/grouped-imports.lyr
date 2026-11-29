@@ -1,0 +1,10 @@
+//! run
+//! stdout:
+//! | 5 ok
+//! since: 5.0.0
+// 04 §4 rule 1: selective imports may group submodules and rename leaves inside a tree.
+import std { io { println as say }, math.abs };
+
+fn main(): void {
+    say(f"{abs(-5)} ok");
+}

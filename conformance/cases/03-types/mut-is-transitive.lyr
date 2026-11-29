@@ -1,8 +1,8 @@
 //! check
 //! error: LYR-SEM0019
 //! since: 5.0.0
-// 03 §2.3: a method that is not mut does not call a mut fn on this.
-class C {
+// 03 §2.3: on a struct, a method that is not mut does not call a mut fn on this.
+struct C {
     var n: int,
     mut fn bump(): void { this.n += 1; }
     fn twice(): void { this.bump(); }

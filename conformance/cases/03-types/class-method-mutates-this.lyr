@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | 3
+//! since: 5.0.0
+// 03 §2.3 rule 2: regular class methods may mutate fields of this and call mut fn on this.
+import std.io { println };
+
+class Counter {
+    var count: int = 0,
+
+    mut fn add(n: int): void {
+        this.count += n;
+    }
+
+    fn bumpTwice(): void {
+        this.count += 1;
+        this.add(2);
+    }
+}
+
+fn main(): void {
+    let c = Counter { };
+    c.bumpTwice();
+    println(f"{c.count}");
+}

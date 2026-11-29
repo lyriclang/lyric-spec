@@ -61,8 +61,9 @@ raw, multi-line, byte strings, f-strings), comments and doc comments.
 ### 4.1 Integers
 
 1. An integer literal is decimal digits, or `0x` and hex digits, `0o` and octal digits, `0b` and
-   binary digits. `_` may stand among and after the digits and means nothing: `1_000_000`, `0xFF`,
-   `0o755`, `0b1010`. A suffix `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32` or `u64` gives the
+   binary digits. `_` may separate digits and means nothing: `1_000_000`, `0xFF_FF`,
+   `0o755`, `0b1010`; a `_` after a prefix, consecutive `_`, or a trailing `_` is refused
+   (`LYR-LEX0005`). A suffix `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32` or `u64` gives the
    literal its type ([03 §1](03-types.md)); without one its position does.
 2. A `-` directly before an integer literal belongs to it (08 Y7 L2): `-9223372036854775808` is
    `int`'s least value. Before parentheses the `-` is the operator, on the value inside them.

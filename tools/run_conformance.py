@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The reference conformance runner for Lyric 5. See conformance/README.md for the case format.
 
-A case is built with 'lyric5 build' — a 'check' case only through the front end ('--emit ir'),
+A case is built with 'lyric build' — a 'check' case only through the front end ('--emit ir'),
 a 'run' case to a native binary in the profile asked for — and compared with its header. Exit
 codes it relies on (14 §1, 13 §1.4): 0 success, 1 rejected compilation, 101 panic.
 
@@ -164,11 +164,11 @@ def run_case(case, spec, lyric5, profile, workdir):
     if front_end_only:
         command += ["--emit", "ir"]
     if spec["update"]:
-        # 'lyric5 update' in the package first: what it writes is what the build reads
+        # 'lyric update' in the package first: what it writes is what the build reads
         updated = subprocess.run([str(lyric5), "update"], capture_output=True, text=True, cwd=cwd, env=env,
                                  encoding="utf-8", errors="replace")
         if updated.returncode != 0:
-            return fail(f"'lyric5 update' failed (exit {updated.returncode}):\n{updated.stderr}")
+            return fail(f"'lyric update' failed (exit {updated.returncode}):\n{updated.stderr}")
     # Decoded with replacement: bytes that are no UTF-8 fail the case, they do not end the run.
     compiled = subprocess.run(command, capture_output=True, text=True, cwd=cwd, env=env,
                               encoding="utf-8", errors="replace")
@@ -242,8 +242,8 @@ def run_case(case, spec, lyric5, profile, workdir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lyric5", type=pathlib.Path, default=None,
-                    help="the compiler executable (default: 'lyric5' on PATH)")
+    ap.add_argument("--lyric", "--lyric5", dest="lyric5", type=pathlib.Path, default=None,
+                    help="the compiler executable (default: 'lyric' on PATH)")
     ap.add_argument("--profile", default="debug", choices=["debug", "release"],
                     help="the build profile of the 'run' cases")
     ap.add_argument("--cases", type=pathlib.Path,
@@ -268,9 +268,9 @@ def main():
         print(f"{len(cases)} cases, every header well-formed")
         return 0
 
-    lyric5 = args.lyric5 or shutil.which("lyric5")
+    lyric5 = args.lyric5 or shutil.which("lyric") or shutil.which("lyric5")
     if not lyric5:
-        print("need --lyric5 or 'lyric5' on PATH", file=sys.stderr)
+        print("need --lyric or 'lyric' on PATH", file=sys.stderr)
         return 2
     # Absolute: a case is built from its work directory, where a relative path means nothing.
     lyric5 = pathlib.Path(lyric5).resolve()

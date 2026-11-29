@@ -31,6 +31,8 @@ in `ProgramTests`.
    type).
 4. A key or a section the toolchain does not know is refused (`LYR-PKG0003`), as an unknown option
    is ([14 §1.1](14-cli.md)). `[dependencies]`, `[override]`, `include` and `exclude` are §2's.
+   `[lib]` configures library artifacts (`kind = ["static"]`, `["shared"]`, or `["static", "shared"]`,
+   [13 §4](13-abi.md)).
    `[profile]` is §4's, `[native]` §5's, `[build-dependencies]` and `[trust]` §8's. `[lints]`
    holds `allow`, `warn` and `deny`, each an array of lints, groups or `warnings` — the levels of the
    package's lints in its files ([16 §5](16-diagnostics.md#5-lints)): `[lints] deny = ["unused"]`; a
@@ -173,12 +175,13 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    program is built one way. `out/<profile>/` is named after the profile
    ([14 §1.2](14-cli.md)).
 2. A profile sets **fields**: `opt`, the C optimization level from 0 to 3; `debugInfo`, `lto`,
-   `denyWarnings`, `overflowChecks`, `fastMath`, each `true` or `false`; and `gc`, `"immix"` or
-   `"boehm"` (`LYR-PKG0002` for another type or value, `LYR-PKG0003` for another key). A field a
+   `denyWarnings`, `overflowChecks`, `fastMath`, each `true` or `false`; `gc`, `"immix"` or
+   `"boehm"`; and `runtime`, `"static"` or `"shared"` (`LYR-PKG0002` for another type or value,
+   `LYR-PKG0003` for another key). A field a
    profile does not set is the one it inherits — as the manifest has that profile. The built-in
    ones: `debug` `opt = 0`, `release` `opt = 2`, the sanitizers' `opt = 1`; all four with
-   `debugInfo` and `overflowChecks`, none with `lto`, `denyWarnings` or `fastMath`, all with
-   `gc = "immix"`.
+   `debugInfo`, `overflowChecks` and `runtime = "static"`, none with `lto`, `denyWarnings` or
+   `fastMath`, all with `gc = "immix"`.
 3. **`overflowChecks = false`** makes integer overflow wrap instead of panicking, for the whole
    program ([03 §1.6](03-types.md)). Nothing is without the checks unless a profile says so.
 4. **`denyWarnings = true`** fails a compilation that warns: it is `-D warnings`

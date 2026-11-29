@@ -1,0 +1,18 @@
+//! check
+//! since: 5.0.0
+// 13 §3 rules 4, 9: ?extern "C" fn(...) is valid in @Layout(C) struct fields and takes matching functions.
+@Layout(C)
+struct Hooks {
+    onTick: ?extern "C" fn(int) -> int,
+}
+
+fn doubleIt(n: int): int {
+    return n * 2;
+}
+
+fn main(): void {
+    let h1 = Hooks { onTick = doubleIt };
+    let h2 = Hooks { onTick = (n: int) => n + 1 };
+    let h3 = Hooks { onTick = null };
+    let _ = (h1, h2, h3);
+}

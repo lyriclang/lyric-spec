@@ -73,7 +73,8 @@ A call names a function and gives it arguments
 
 ## 2. `if` and `match` as values
 
-1. **`if (c) a else b`** is an expression: `c` is a `bool`, the `else` is required
+1. **`if (c) a else b`** and **`if (let P = e) a else b`** are expressions: `c` is a `bool`
+   (or a pattern `P` tried against `e`, whose bindings are in scope in `a`), the `else` is required
    (`LYR-PAR0036`), and exactly one branch is evaluated. A branch is an expression or a **value
    block** ([07 §3](07-statements.md#3-value-blocks)): `if (c) { …; a } else { …; b }`; the two
    forms mix, and `else if` goes on. A block ends its branch — an operator behind it takes the

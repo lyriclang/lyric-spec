@@ -63,7 +63,7 @@ Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
 ImportList      = '{' ImportItem { ',' ImportItem } [ ',' ] '}' .
-ImportItem      = IDENTIFIER [ 'as' IDENTIFIER ] .
+ImportItem      = Path ( ImportList | [ 'as' IDENTIFIER ] ) .
 Path            = IDENTIFIER { '.' IDENTIFIER } .
 
 Attribute       = AT_NAME AttributeRest
@@ -186,6 +186,7 @@ ValueBlock      = '{' { Statement } [ Expr | 'throw' Expr ] '}' .
 Statement       = ';'
                 | Block
                 | 'unsafe' Block
+                | LocalImport
                 | LetStmt
                 | 'using' 'let' IDENTIFIER [ ':' Type ] '=' Expr ';'
                 | FunctionDecl
@@ -203,6 +204,7 @@ Statement       = ';'
                 | 'try' Block { CatchClause }
                 | ExprStmt .
 
+LocalImport     = 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
 LetStmt         = ( 'let' | 'var' ) ( IDENTIFIER [ ':' Type ] [ '=' Expr [ 'else' Block ] ]
                                     | Pattern [ ':' Type ] '=' Expr [ 'else' Block ] ) ';' .
 IfStmt          = 'if' '(' Condition ')' Block [ 'else' ( IfStmt | Block ) ] .
@@ -333,7 +335,7 @@ InitItem        = IDENTIFIER [ '=' Expr ]
 LambdaParam     = [ '&' ] IDENTIFIER [ ':' Type ]
                 | TuplePattern [ ':' Type ] .
 LambdaBody      = ValueBlock | Expr .
-IfExpr          = 'if' '(' Expr ')' ( ValueBlock | Expr ) 'else' ( ValueBlock | Expr ) .
+IfExpr          = 'if' '(' Condition ')' ( ValueBlock | Expr ) 'else' ( ValueBlock | Expr ) .
 MatchExpr       = 'match' '(' Expr ')' '{' { MatchArm ',' | BlockArm [ ',' ] } [ MatchArm ] '}' .
 MatchArm        = Pattern [ 'if' Expr ] '=>' Expr .
 BlockArm        = Pattern [ 'if' Expr ] '=>' ValueBlock .

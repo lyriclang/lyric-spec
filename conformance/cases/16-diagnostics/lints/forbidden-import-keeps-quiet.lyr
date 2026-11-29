@@ -1,0 +1,16 @@
+//! check
+//! clean: forbidden-import
+//! since: 5.0.0
+// 04 §4 rule 1c: @Allow("forbidden-import") permits a guarded import at an explicit boundary.
+@ForbidImport("std.fs")
+module;
+
+@Allow("forbidden-import")
+fn allowedCheck(): bool {
+    import std.fs { exists };
+    return exists(".");
+}
+
+fn main(): void {
+    let _ = allowedCheck();
+}

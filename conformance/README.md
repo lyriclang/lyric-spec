@@ -76,10 +76,10 @@ the library's own tests, not here.
 ## Running
 
 ```
-python tools/run_conformance.py --lyric5 <compiler executable> [--profile debug|release] [--toolchain-version 5.0.0]
+python tools/run_conformance.py --lyric <compiler executable> [--profile debug|release] [--toolchain-version 5.0.0]
 ```
 
-The runner builds with `lyric5 build` — a `check` case through the front end only
+The runner builds with `lyric build` — a `check` case through the front end only
 (`--emit ir`), a `run` case to a native binary in the profile asked for — runs the binary, and
 compares. A package case is copied into a directory of its own and built from there without
 naming a file, as a user builds a package; its binary is the one named after the package.

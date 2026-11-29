@@ -1,0 +1,8 @@
+//! check
+//! error: LYR-LEX0005
+//! since: 5.0.0
+// 01 §4.1: a trailing '_' separator in a numeric literal is refused.
+fn main(): void {
+    let x = 1_;
+    let _ = x;
+}

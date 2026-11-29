@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | closed
+//! since: 5.0.0
+// 06 §4 rule 2: Closeable defaults Error to never and infers it from close().
+import std.io { println };
+
+class Guard :: [Closeable] {
+    var released: bool = false,
+
+    fn close(): void {
+        this.released = true;
+        println("closed");
+    }
+}
+
+fn main(): void {
+    using let _ = Guard { };
+}

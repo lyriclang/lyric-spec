@@ -11,8 +11,8 @@ Literal, binding (a bare name always binds), variant (`.Red`), field, tuple, arr
 ## 1. Where a pattern stands
 
 1. A pattern stands in an arm of `match`, after `let` or `var` in a binding
-   (`let .Num(n) = s else { … };`, [07](07-statements.md)), and in `if (let P = e)` and
-   `while (let P = e)`.
+   (`let .Num(n) = s else { … };`, [07](07-statements.md)), in `if (let P = e)` (as a statement
+   or an expression, [08 §2](08-expressions.md#2-if-and-match-as-values)) and in `while (let P = e)`.
 2. A pattern is tried against the **scrutinee**; it **matches** or it does not, and when it
    matches its **bindings** hold parts of the value. A pattern that matches every value of the
    scrutinee's type is **irrefutable**.

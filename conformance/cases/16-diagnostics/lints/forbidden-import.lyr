@@ -1,0 +1,12 @@
+//! check
+//! error: LYR-SEM0239
+//! since: 5.0.0
+// 04 §4 rule 1c: @ForbidImport refuses imports of the named module or its submodules.
+@ForbidImport("std.fs")
+module;
+
+import std.fs { exists };
+
+fn main(): void {
+    let _ = exists(".");
+}

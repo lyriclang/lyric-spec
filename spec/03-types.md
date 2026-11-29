@@ -27,9 +27,9 @@ The number tower, `bool` and `char`
 ### 1.2 Literals
 
 1. An unsuffixed integer literal takes the integer type its position expects — an
-   initializer with a written type, an argument, a return, an operand beside a typed operand;
-   without one it is `int`. An unsuffixed float literal likewise takes the float type its
-   position expects, `float` otherwise.
+   initializer with a written type, an argument, a return, either operand beside a typed operand
+   in a binary, comparison, or range operation; without one it is `int`. An unsuffixed float literal
+   likewise takes the float type its position expects, `float` otherwise.
 2. A literal that does not fit its type is an error, not a wrapped value: `let x: uint8 = 300`
    is refused, and so is `-129` as an `int8`.
 3. An integer literal takes a float type only when the float holds its value exactly:
@@ -176,9 +176,11 @@ Two forms of a composite type, chosen once at the type
 
 1. In a method of a struct, `this` **is the caller's value**, not a copy of it: what a method
    writes through `this`, the caller sees, and a write that happened before a panic stays.
-2. A method that writes `this` — a field of it, `this` as a whole, or by calling a `mut fn`
-   on it — is declared **`mut fn`**, on a class as on a struct. A method without the word that
-   does so is refused (`LYR-SEM0019`).
+2. On a struct, a method that writes `this` — a field of it, `this` as a whole, or by calling a
+   `mut fn` on it — is declared **`mut fn`**. A struct method without the word that does so is
+   refused (`LYR-SEM0019`). On a class, a reference type, regular `fn` methods may mutate fields
+   of `this` and call `mut fn` on `this` through the reference; `mut fn` remains optional on class
+   methods.
 3. A `mut fn` is called on a place (§2.2): on a struct bound with `let`, on a parameter of a
    struct type — a place parameter aside (§2.3a) — and on a temporary the call is refused. On a
    class it is called through any reference.

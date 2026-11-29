@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | 7
+//! since: 5.0.0
+// 04 §4 rule 1b: an import inside a statement block scopes its bindings to that block.
+import std.io { println };
+
+fn compute(): int {
+    import std.math { abs };
+    return abs(-7);
+}
+
+fn main(): void {
+    println(f"{compute()}");
+}

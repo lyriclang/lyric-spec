@@ -57,9 +57,10 @@ toolchain's own tests (`tests/Lyric5.Tests`, `PackageTests`).
 
 1. A **package** is a directory with a manifest, `lyric.toml`; its modules are the `.lyr` files
    under its `src/`. A module's **path** is its file's path below `src/` without `.lyr`, with the
-   package's name in front: `src/net/http.lyr` in the package `app` is `app.net.http` (M1). The
-   package's own modules write the path the same way — there is no second, package-relative
-   spelling.
+   package's name in front: `src/net/http.lyr` in the package `app` is `app.net.http` (M1). Within
+   a package, an `import` may also write **`self.`** in place of the package's own name —
+   `import self.net.http { … };`; a single-file program without a manifest has no `self.` root
+   (`LYR-RES0003`).
 
 1a. One file is named apart: **`src/lib.lyr` is the package's root module**, and its path is the
    package's name alone — `import geo { Circle }` (the review's M7-1). There is no module
@@ -183,10 +184,22 @@ tests (`tests/Lyric5.Tests`, `ImportTests`).
    segment — `util.answer()`; **aliased**, `import app.util as u;`, under another name. A
    selective item may be **renamed**: `{ answer as reply }` binds `reply`, and `answer` is not
    bound (I2). There is no import of everything (I3).
+   A selective list may also hold **grouped subtrees**, `import std { io { println }, fs as f,
+   math.abs, self };`, where a path with `{ … }` descends into that submodule and a `self` leaf
+   imports the prefix module itself (`std`) beside its submodules (`std.fs as f`, `std.io.println`).
+   Each leaf expands to its own binding under the same rules.
 1a. The forms of one module **stand side by side** (I6): `import app.util;` beside
    `import app.util { answer }` and `{ answer as reply }`. An import is **written once**: a name
    bound again to what it already names — a selective name listed twice, in one list or in two
    imports, a qualified or an aliased import repeated — is refused (`LYR-RES0001`).
+1b. An **`import`** without `pub` may also stand inside a statement block (**block-scoped
+   import**): its bindings, aliases and extension blocks live for that enclosing block alone and
+   shadow outer module imports without leaking outside the block. `pub` before a local import is
+   refused (`LYR-PAR0053`).
+1c. **`@ForbidImport("mod")`** on `module;` ([11 §1](11-metaprogramming.md)) forbids any top-level
+   or block-scoped import of `"mod"` or any of its submodules (`"mod.*"`) within the module
+   (`forbidden-import`, `LYR-SEM0239`, deny by default), unless an enclosing declaration opts in
+   with `@Allow("forbidden-import")`.
 2. **`pub import`** passes on what it binds (I4): `pub import app.util { answer };` in `app.facade`
    makes `answer` a `pub` member of `app.facade` — imported from there, named as `facade.answer`,
    under the name it was renamed to; a module imported qualified or aliased is passed on as a
@@ -207,6 +220,7 @@ tests (`tests/Lyric5.Tests`, `ImportTests`).
    [10 B2](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/10-stdlib.md)): `panic`, `assert`, `unreachable`, `todo`, `same`, `sequence`; `Error`, `Exception`, `Result`, `Box`,
    `Ordering`, `Range`, `RangeInclusive`, `RangeFrom`, `RangeTo`, `RangeFull`; `Equatable`,
    `Hashable`, `Ordered`, `TotalOrder`, `Display`, `Debug`, `Default`, `Clone`, `VariantName`, `Variants`, `Closeable`,
+   `ForbidImport`,
    `Num`, `Integer`, `Float`, `Iterator`, `Iterable`, `FromIterator`, `Into`, `From`, `Index`, `IndexSet`, `Length`; `List`, `Map`, `Set`,
    the collections' vocabulary — what signatures and the language need, not effects: `println`
    is `std.io`'s. The rest of the
