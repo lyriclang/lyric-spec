@@ -1,0 +1,47 @@
+//! run
+//! stdout:
+//! | [6, 2, 8, 2, 10, 18, 4, 12] true
+//! | [3, 1, 1, 5, 9] true
+//! | [0, 1, 2, 0, 0, 1, 2, 3] true
+//! | [50, 90, 60] true
+//! | [3, 1, 4] true [] 8
+//! | [9, 2, 6] true []
+//! | [3, 1, 4, 1] true
+//! | [5, 9, 2, 6] true
+//! | [(0, "a"), (1, "b")] true
+//! | [(3, "a"), (1, "b"), (4, "c")] true
+//! | [[3, 1, 4], [1, 5, 9], [2, 6]] true
+//! | [[3, 1, 4, 1, 5, 9, 2], [1, 4, 1, 5, 9, 2, 6]] true
+//! | 3 0
+//! since: 1.0.0
+// §12 rule 37: a list has the adapters of an iterator as members that answer a list, each the
+// same as `iter()`, the adapter and `toList()`.
+let xs = [3, 1, 4, 1, 5, 9, 2, 6]
+let m = xs.map((x) => x * 2)
+println(f"{m} {m == xs.iter().map((x) => x * 2).toList()}")
+let f = xs.filter((x) => x % 2 == 1)
+println(f"{f} {f == xs.iter().filter((x) => x % 2 == 1).toList()}")
+let fm = xs.take(3).flatMap((x) => 0..x)
+println(f"{fm} {fm == xs.iter().take(3).flatMap((x) => 0..x).toList()}")
+let mn = xs.mapNotNull((x) => if (x > 4) x * 10 else null)
+println(f"{mn} {mn == xs.iter().mapNotNull((x) => if (x > 4) x * 10 else null).toList()}")
+let t = xs.take(3)
+println(f"{t} {t == xs.iter().take(3).toList()} {xs.take(0)} {xs.take(100).length()}")
+let s = xs.skip(5)
+println(f"{s} {s == xs.iter().skip(5).toList()} {xs.skip(100)}")
+let tw = xs.takeWhile((x) => x < 5)
+println(f"{tw} {tw == xs.iter().takeWhile((x) => x < 5).toList()}")
+let sw = xs.skipWhile((x) => x < 5)
+println(f"{sw} {sw == xs.iter().skipWhile((x) => x < 5).toList()}")
+let e = ["a", "b"].enumerate()
+println(f"{e} {e == ["a", "b"].iter().enumerate().toList()}")
+let z = xs.zip(["a", "b", "c"])
+println(f"{z} {z == xs.iter().zip(["a", "b", "c"]).toList()}")
+let c = xs.chunks(3)
+println(f"{c} {c == xs.iter().chunks(3)}")
+let w = xs.windows(7)
+println(f"{w} {w == xs.iter().windows(7)}")
+// each result is a list of its own
+let copy = xs.take(100)
+copy[0] = 0
+println(f"{xs[0]} {copy[0]}")

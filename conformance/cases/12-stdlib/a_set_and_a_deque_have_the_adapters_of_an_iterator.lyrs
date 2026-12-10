@@ -1,0 +1,23 @@
+//! run
+//! stdout:
+//! | [10, 6, 2, 8] [10, 6, 10, 2, 8]
+//! | [5, 4] [5, 5, 4]
+//! | [5, 3] [1, 4] [(0, 5), (1, 3), (2, 1), (3, 4)] [(5, 5), (3, 3), (5, 1), (1, 4)]
+//! | [1, 3, 4, 5] [1, 3, 4, 5, 5] [5, 3, 5, 1, 4] 13 18 1 5
+//! | 4 5 true false 3 3
+//! | 5-3-1-4 5-3-5-1-4 13 {1: [5, 3, 5, 1], 0: [4]} 4
+//! | [5, 4, 3, 1] [5, 5, 4, 3, 1]
+//! | true true
+//! since: 1.0.0
+// §12 rule 37: a `Set<T>` and a `Deque<T>` have the adapters and the terminators of an iterator
+// as members, in the order they walk; a result is a list.
+let s: Set<int> = [5, 3, 5, 1, 4]
+let d: Deque<int> = [5, 3, 5, 1, 4]
+println(f"{s.map((x) => x * 2)} {d.map((x) => x * 2)}")
+println(f"{s.filter((x) => x > 3)} {d.filter((x) => x > 3)}")
+println(f"{s.take(2)} {d.skip(3)} {s.enumerate()} {d.zip(s)}")
+println(f"{s.sorted()} {d.sorted()} {d.dedup()} {s.sum()} {d.sum()} {s.min()} {d.max()}")
+println(f"{s.count()} {d.count()} {s.any((x) => x == 4)} {d.all((x) => x > 1)} {s.find((x) => x < 4)} {d.position((x) => x == 1)}")
+println(f"{s.join("-")} {d.join("-")} {s.fold(0, (a, x) => a + x)} {d.groupBy((x) => x % 2)} {d.toSet().length()}")
+println(f"{s.sortedByKey((x) => -x)} {d.sortedByKey((x) => -x)}")
+println(f"{s.map((x) => x) == s.iter().map((x) => x).toList()} {d.filter((x) => x > 1) == d.iter().filter((x) => x > 1).toList()}")

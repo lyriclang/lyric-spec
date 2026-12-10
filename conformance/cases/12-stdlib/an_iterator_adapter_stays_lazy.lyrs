@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | 0
+//! | [2, 4, 6]
+//! | 3
+//! | 6 [2, 4, 6]
+//! | [("b", 3), ("c", 2)]
+//! since: 1.0.0
+// §12 rule 37: on an iterator the adapters stay lazy; a collection's own are eager and answer a
+// list. A map's `entries()` is an iterator, so a chain on it is lazy up to its list.
+var seen = 0
+let lazy = [1, 2, 3].iter().map((x) => {
+    seen += 1
+    x * 2
+})
+println(seen)
+println(lazy.toList())
+println(seen)
+let eager = [1, 2, 3].map((x) => {
+    seen += 1
+    x * 2
+})
+println(f"{seen} {eager}")
+let m: Map<string, int> = ["a": 1, "b": 3, "c": 2]
+println(m.entries().sortedByKey((e) => -e.1).take(2))

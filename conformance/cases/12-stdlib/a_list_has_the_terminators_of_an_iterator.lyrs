@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | true true false 8
+//! | true true
+//! | 5 null 1 null
+//! | 678 -25 null
+//! | 31 6480 1 9 4.0 0 null
+//! | 9 1 "a" "bb"
+//! | 3, 1, 4, 1, 5, 9, 2, 6 [1, 1, 2, 3, 4, 5, 6, 9] [9, 6, 5, 4, 3, 2, 1, 1]
+//! | {0: [3, 9, 6], 1: [1, 4, 1], 2: [5, 2]} 7
+//! | {"a": 3, "b": 2}
+//! | true true true true
+//! | [1, 2, 3, 1] 3 6 [6, 2, 9, 5, 1, 4, 1, 3]
+//! since: 1.0.0
+// §12 rule 37: a list has the terminators of an iterator, with the iterator's answers; each is
+// compared with the same call on `iter()`.
+let xs = [3, 1, 4, 1, 5, 9, 2, 6]
+let none: int[] = []
+println(f"{xs.any((x) => x > 8)} {xs.all((x) => x > 0)} {xs.none((x) => x > 8)} {xs.count()}")
+println(f"{xs.any((x) => x > 8) == xs.iter().any((x) => x > 8)} {xs.count() == xs.iter().count()}")
+println(f"{xs.find((x) => x > 4)} {xs.find((x) => x > 40)} {xs.position((x) => x == 1)} {xs.position((x) => x == 7)}")
+println(f"{xs.fold(0, (a, x) => a * 2 + x)} {xs.reduce((a, b) => a - b)} {[0].skip(1).reduce((a, b) => a)}")
+println(f"{xs.sum()} {xs.product()} {xs.min()} {xs.max()} {[1.5, 2.5].sum()} {none.sum()} {none.max()}")
+println(f"{xs.minBy((x) => -x)} {xs.maxBy((x) => -x)} {["bb", "a", "cc"].minBy((s) => s.length())} {["bb", "a", "cc"].maxBy((s) => s.length())}")
+println(f"{xs.join(", ")} {xs.sorted()} {xs.sortedBy((a, b) => b.totalCompare(a))}")
+println(f"{xs.groupBy((x) => x % 3)} {xs.toSet().length()}")
+println(f"{[("a", 1), ("b", 2), ("a", 3)].toMap()}")
+println(f"{xs.sum() == xs.iter().sum()} {xs.min() == xs.iter().min()} {xs.sorted() == xs.iter().sorted()} {xs.groupBy((x) => x % 3) == xs.iter().groupBy((x) => x % 3)}")
+// the list keeps the members it has: `xs.first()`, `xs.last()`, and `dedup()` in place
+let ys = [1, 1, 2, 2, 2, 3, 1]
+ys.dedup()
+println(f"{ys} {xs.first()} {xs.last()} {xs.reversed()}")

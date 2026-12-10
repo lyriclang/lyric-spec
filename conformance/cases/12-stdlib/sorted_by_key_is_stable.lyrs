@@ -1,0 +1,43 @@
+//! run
+//! stdout:
+//! | ebdac
+//! | acbde
+//! | ebdac
+//! | cebd
+//! | abcde
+//! | ["a", "e", "bb", "dd", "ccc"]
+//! | ["a", "bb", "ccc", "dd", "e"]
+//! | [3, 6, 1, 4, 2, 5]
+//! | []
+//! | [8, 5, 2, 1]
+//! | [1, 2, 3] 3
+//! | [("y", 3), ("z", 3), ("w", 2), ("x", 1)]
+//! since: 1.0.0
+// §12 rule 38: `sortedByKey(key)` gives a new list in the order of the keys, and equal keys keep
+// their order; on an iterator, a list, a range and a set alike; the receiver is not changed.
+struct P {
+    name: string,
+    rank: int,
+}
+let ps = [P { name = "a", rank = 2 }, P { name = "b", rank = 1 }, P { name = "c", rank = 2 }, P { name = "d", rank = 1 }, P { name = "e", rank = 0 }]
+let names = (xs: P[]) => xs.map((p) => p.name).join("")
+println(names(ps.sortedByKey((p) => p.rank)))
+println(names(ps.sortedByKey((p) => -p.rank)))
+println(names(ps.iter().sortedByKey((p) => p.rank)))
+println(names(ps.iter().skip(1).sortedByKey((p) => p.rank % 2)))
+println(ps.map((p) => p.name).join(""))
+println(["bb", "a", "ccc", "dd", "e"].sortedByKey((s) => s.length()))
+println(["bb", "a", "ccc", "dd", "e"].sortedByKey((s) => s))
+println((1..=6).sortedByKey((x) => x % 3))
+println((0..0).sortedByKey((x) => x))
+let s: Set<int> = [5, 2, 8, 1]
+println(s.sortedByKey((x) => -x))
+// the key is asked once for each value
+var asked = 0
+let r = [3, 1, 2].sortedByKey((x) => {
+    asked += 1
+    x
+})
+println(f"{r} {asked}")
+let m: Map<string, int> = ["x": 1, "y": 3, "z": 3, "w": 2]
+println(m.entries().sortedByKey { -it.1 })

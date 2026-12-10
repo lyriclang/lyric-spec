@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | ["the", "cat", "sat"]
+//! | ["leading", "and", "trailing"]
+//! | ["one"]
+//! | []
+//! | []
+//! | ["a", "b", "c", "d"]
+//! | ["naïve", "café", "über"]
+//! | 2
+//! | "x" "y" "z" null null
+//! | 5 true
+//! | ["b", "b", "b"]
+//! since: 1.0.0
+// §12 rule 38: `s.words()` iterates the pieces between runs of whitespace, never an empty one,
+// each a new string.
+println("the cat  sat".words().toList())
+println("  leading and trailing \t\n".words().toList())
+println("one".words().toList())
+println("".words().toList())
+println("   \t\n ".words().toList())
+println("a\u{a0}b\u{2003}c\u{3000}d".words().toList())
+println("naïve  café\r\nüber".words().toList())
+println("a-b c_d".words().count())
+let w = "x y z".words()
+println(f"{w.next()} {w.next()} {w.next()} {w.next()} {w.next()}")
+let first = "alpha beta".words().toList()[0]
+println(f"{first.length()} {first == "alpha"}")
+let counts: Map<string, int> = ["a": 1]
+println("B b B".words().map((x) => x.toLower()).toList())

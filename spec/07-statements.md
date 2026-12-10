@@ -91,8 +91,9 @@
 ## Deviations (skeleton, written with later milestones)
 
 - A range is a value that never changes ([02 T7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), an `Iterable`, not an `Iterator` as Lyric 5's
-  struct with `var` bounds is: `r.next()` and an adapter on the range itself, `(0..n).map(f)`, are
-  refused (`LYS-SEM0012`); `r.iter()` walks it (STATUS P24).
+  struct with `var` bounds is: `r.next()` is refused (`LYS-SEM0012`) and `r.iter()` walks it. An
+  adapter on the range itself, `(0..n).map(f)`, answers a list ([§12](12-stdlib.md) rule 37;
+  STATUS P24, P50).
 
 - No `mut fn`; class methods write `var` fields without a marker ([03](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
 

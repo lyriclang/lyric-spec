@@ -1,0 +1,16 @@
+//! check
+//! error: LYS-SEM0012
+//! error: LYS-SEM0028
+//! since: 1.0.0
+// §12 rules 37 and 38: a terminator at a collection stands where the iterator's does — `sum` of
+// numbers, `min` of ordered values, `toMap` of pairs, `sorted` of a total order — and the key of
+// `sortedByKey` is a total order.
+struct P {
+    n: int,
+}
+let a = ["a"].sum()
+fn one(): int = 1
+let b = [one].min()
+let c = (0..3).sortedByKey((x) => P { n = x })
+let d = [P { n = 1 }].sorted()
+let e = [1].toMap()

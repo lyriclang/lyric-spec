@@ -565,7 +565,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
 
 ## Decided (SC, the script character)
 
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there. Rules 37 and 38 are built (SCa, SCb).
 
 37. **Adapters at the collections** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). A list `T[]`, a `Range<T>`, a
     `RangeInclusive<T>`, a `Set<T>` and a `Deque<T>` have the adapters of an iterator (rule 9)
@@ -574,8 +574,10 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     `windows`, `dedup`. `xs.map(f)` is `xs.iter().map(f).toList()`, element for element and
     error for error. They have the terminators too, with an iterator's answers: `any`, `all`,
     `none`, `count`, `find`, `position`, `fold`, `reduce`, `sum`, `product`, `min`, `max`,
-    `minBy`, `maxBy`, `join`, `groupBy`, `toMap`, `toSet`, `sorted`, `sortedBy`. A member a
-    list already has keeps its meaning. On an iterator the adapters stay lazy, and a type of
+    `minBy`, `maxBy`, `join`, `groupBy`, `toMap`, `toSet`, `sorted`, `sortedBy` — `sum` and
+    `product` of every `Num`, `sorted` of a `TotalOrder`, `min` and `max` of an `Ordered`, as
+    on an iterator. A member a list already has keeps its meaning: a list's `dedup()` works in
+    place and answers nothing, where a range's, a set's and a deque's answers a list. On an iterator the adapters stay lazy, and a type of
     the program that is an `Iterable` reaches them through `iter()`. A map's `entries()`,
     `keys()` and `values()` are iterators. Lyric 5 has the adapters on iterators alone, and its
     range is its own iterator; in Script `(0..n).map(f)` is a list (STATUS P24).
