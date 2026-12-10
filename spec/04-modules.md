@@ -85,6 +85,17 @@ from imports come with S5b–S5e — until then the design documents decide.
     parameters and returns `void` or `int` (`LYS-SEM0021`). A `main` of an imported module is an
     ordinary function.
 
+## Decided (SC, statements and `main`)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+16. **Statements, then `main`** ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), changed 2026-12-10; [15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This
+    replaces rule 15's second and third sentence: an entry that holds statements and `fn main`
+    runs its bindings and statements first and `main` after them; `LYS-SEM0906` is retired. The
+    entry's `main` returns `void` or `int`, and it may take parameters — those of
+    [§14](14-cli.md) rule 5, another type refused (`LYS-SEM0021`). Embedded, a `main` is an
+    ordinary function.
+
 ## Deviations
 
 - A module's statements are its `main`; only the entry module runs them ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).

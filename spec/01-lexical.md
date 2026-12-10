@@ -45,6 +45,30 @@
 2. `b"…"` denotes a `Bytes` value, not a `uint8[]` ([§3](03-types.md)); its text is Lyric 5
    §4.5's.
 
+### D3a. Literals of the script character (SC)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+1. **A text of several lines** ([15 C5](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). In `"""…"""` and `f"""…"""` the line end right
+   after the opening quotes and the one before the closing quotes are no part of the text, and
+   the blanks before the closing quotes — its line holds nothing else before them — are taken
+   from the start of every line. A line that is not empty and does not start with exactly those
+   blanks is refused, at that line; an empty line stays empty. Blanks are compared as written:
+   a tab is not some spaces. `r"""…"""` keeps every character. Lyric 5 keeps the text as it
+   stands.
+2. **A pattern literal** ([15 C4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `re"…"` denotes a `Regex` ([§12](12-stdlib.md) rule
+   39); its text is read as a raw string's, and the pattern is compiled when the script is: a
+   pattern that does not compile is refused at its place within the literal. The prefix is the
+   contextual word `re` right before a `"`, as `r`, `b` and `f` are.
+3. **A command literal** ([15 C2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `` $` `` opens it and the next `` ` `` closes it, on
+   one line. Its text is a sequence of **words** apart by blanks. A word is made of bare text,
+   of `"…"` and `'…'`, which keep blanks, and of holes `{expr}`, in any order without a blank
+   between them. `\"`, `\'`, `\{`, `\}`, `` \` `` and `\\` stand for the character after the
+   backslash, inside quotes and outside. Outside quotes each of `|`, `&`, `;`, `<`, `>`, `*`,
+   `?`, `~` and `$` is refused, with a hint at what does its work (`std.fs.glob`, `std.os.env`,
+   `std.os.homeDir`, `Command`): no shell reads the text. An empty literal, and one whose first
+   word is a hole of a list, is refused. What a literal does is [§8](08-expressions.md) rule 7.
+
 ### D4. Words
 
 1. The reserved words, the contextual words and the builtin type names are Lyric 5's (§3),

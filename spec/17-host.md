@@ -2,7 +2,7 @@
 
 **Base.** None — this chapter is Lyric-Script's own.
 
-**Status.** Rights from imports written (S5e); scopes, fuel and deadline, suspension, the
+**Status.** Rights from imports written (S5e); the class `clock` and the trust list decided (SC); scopes, fuel and deadline, suspension, the
 allocation budget, ownership and reload come with S8 — until then the design documents decide.
 
 ## Written (S5e, rights from imports)
@@ -23,6 +23,30 @@ allocation budget, ownership and reload come with S8 — until then the design d
    that imports another asks for nothing by that import (S7h3: `std.process` imports `std.os`)
    ([§12 rule 18](12-stdlib.md)) — a module below a row counts as the row (`std.fs.glob` asks for
    `file`).
+
+## Decided (SC, rights at a terminal)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+2. **The class `clock` and the trust list** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), changed 2026-12-10;
+   [15 C8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This changes rule 1 where the two differ.
+   1. **`clock`** is a class of its own: the clock and unseeded randomness. `std.time` and
+      `std.random.system` ask for it, no longer for `os`, which keeps the environment, signals,
+      the working directory and what names the machine. A run from the command line holds
+      `clock` without being given it and never asks for it; an embedded instance holds it only
+      where its host gives it. Determinism from the rights is unchanged.
+   2. **Three answers.** The question at a terminal takes `j` (this run), `i` (always) and `N`.
+      *Always* writes the script's canonical path with the classes asked for into the user's
+      trust list — `trust.toml` in the user's configuration directory, `LYRIC_SCRIPT_CONFIG`
+      where it is set.
+   3. **A trusted script** — its own path in the list, or a folder above it — holds the
+      classes of its entry and is not asked for them, with or without a terminal. For a class
+      the entry does not have it is asked as any script is, for that class alone; without a
+      terminal that is `LYS-CAP0001`. The entry is the path's, not the content's: a changed
+      script stays trusted.
+   4. **Own text.** The texts of `-e`, `--begin` and `--end` hold the classes they ask for
+      ([§14](14-cli.md) rule 6). A script read from standard input holds what the run gives.
+   5. **A command literal** asks for `process` ([§8](08-expressions.md) rule 7).
 
 ## Scope
 

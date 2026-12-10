@@ -48,6 +48,33 @@
    (`LYS-SEM0166`), the array itself, no copy. A function value of a variadic function is a
    `fn(T[]) -> R`, called with the array.
 
+## Decided (SC, the command literal)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+7. **A command literal** ([15 C2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md); [§1](01-lexical.md) D3a rule 3) starts the program
+   its first word names with the other words as its arguments, waits for its end, and gives its
+   standard output as a `string` without one last line end. No shell takes part: a word is one
+   argument, whatever it holds.
+   1. **Holes.** A hole that is a word of its own takes a `string`, any `Display` value — its
+      text — or a `string[]`, each element an argument of its own, none for an empty list. A
+      hole inside a word is a `string` or a `Display` value and joins the word; a `string[]`
+      there is refused.
+   2. **Streams.** Where the literal's value is used, the child's output is taken and its error
+      stream and input are the script's. Where the literal is a statement — its value used by
+      nothing — all three streams are the script's. Embedded, the host says what the streams
+      are; none unless it does.
+   3. **Failure.** A child that ends with another code than 0, or by a signal, throws
+      `ProcessError { program, code: ?int, signal: ?Signal }` ([§12](12-stdlib.md) rule 40); a
+      program that cannot be started throws the `IoError` that `Command.spawn` throws. The
+      literal throws `Cancelled` as a wait does.
+   4. **The right.** A module that holds a command literal asks for `process`, as an import of
+      `std.process` does, with the literal's line as its place ([§17](17-host.md) rule 1).
+   5. **The program** is found as `Command` finds it. On Windows that is through `PATH` and
+      `PATHEXT`; a `.cmd` or `.bat` file runs through `cmd.exe /d /s /c` with its arguments
+      escaped by that program's rules, and an argument that cannot be escaped safely throws
+      `IoError { kind = .InvalidInput }`.
+
 ## Deviations (skeleton, written with later milestones)
 
 - Mixed `int`/`float` arithmetic widens to `float`; `int / int` stays integer division; `as` only between `int`, `float` and `char`; no prefix `&`, no `comptime` ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [09](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).

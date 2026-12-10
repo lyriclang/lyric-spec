@@ -2,7 +2,7 @@
 
 **Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/14-cli.md) applies, with the deviations below.
 
-**Status.** `run`, `check`, `clean` written (S2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2)
 
@@ -26,6 +26,50 @@
    the script's, what looks like an option too: `lyric-script run -A tool.lyrs --json a` gives the script
    `--json` and `a`. `lyric-script FILE.lyrs …` is the same, so no option stands after it. `--` before the
    file ends the options where no file follows, for a package's program: `lyric-script run -- a b`.
+
+## Decided (SC, the script character)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+5. **`main`'s signature is the command line** ([15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). Where the entry's `fn main`
+   takes parameters, the run reads the script's arguments (rule 4) by them:
+   1. a parameter without a default is an **argument**, in order; one of type `bool` is a
+      **flag** `--name`, `false` unless given, and with the default `true` the flag is
+      `--no-name`; one with a default is an **option** `--name value` or `--name=value`; one of
+      type `?T` is an option that is `null` unless given; a last parameter of type `string[]`
+      takes the **rest**. `--` ends the options.
+   2. A name is written in kebab case: `dryRun` is `--dry-run`. The types are `string`, `int`,
+      `float`, `bool`, `char` and an enum without payloads — its variants in kebab case —,
+      `?T` of these, and `string[]` for the rest; a value is read by its type's `parse`.
+   3. The documentation comment above `main` is the help: its first line the description, a
+      line `/// name: text` a parameter's, and `/// name (-x): text` gives it the short form
+      `-x`. A short form twice is refused; a line for a name `main` does not have is warned.
+   4. `--help` and `-h` write the help and end with 0; an argument that does not fit is said
+      with the usage line and ends with 2, as `std.cli` says it ([§12](12-stdlib.md) rule 36).
+   5. **Order.** The script is compiled; the command line is read — for the help and for a
+      misfit nothing runs and no right is asked for; the rights ([§17](17-host.md)); the
+      entry's bindings and statements; `main` with the values.
+6. **One-liners** ([15 C3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `lyric-script -e TEXT` runs the text as an entry; several
+   `-e` are its lines in order. `-n` puts the text into a loop over the lines of standard
+   input; `-p` does the same and prints `line` after each turn. `--begin TEXT` (`-B`) runs
+   before the loop and `--end TEXT` (`-E`) after it, and what `--begin` declares the loop and
+   the end see. In the loop `line` is the line without its end — a `var` under `-p` —,
+   `fields` is `line.words()`, or `line.split(SEP)` with `-F SEP`, as a `string[]`, and
+   `lineNo` counts from 1. What follows the options is the script's arguments.
+   1. **The value of the last expression** of an `-e` text that is not `void` is printed: a
+      `string` and every `Display` value by its text, another value in its Debug form. Under
+      `-n` and `-p` this holds for `--end` alone.
+   2. **The standard library without imports.** In these texts a name nothing else binds that
+      is the last segment of a module of the standard library — `fs`, `path`, `os`, `json` … —
+      is that module, as `import std.…` binds it; a name the text declares wins. The rights
+      follow as from the import.
+   3. **Rights.** The texts are the user's own: they run with the rights they ask for, without
+      a question ([§17](17-host.md) rule 2).
+   4. **`lyric-script -`** reads the entry from standard input. It is a script from elsewhere:
+      it has the rights `--allow` and `-A` give it.
+7. **`lyric-script trust`** ([01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)): `trust PATH [--allow CLASSES]` writes an entry
+   for a script or a folder, with the classes named or those the script asks for; `trust
+   --list` prints the entries; `trust --revoke PATH` removes one ([§17](17-host.md) rule 2).
 
 ## Deviations (skeleton, written with later milestones)
 

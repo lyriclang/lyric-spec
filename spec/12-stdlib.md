@@ -563,6 +563,48 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     after an optional one, arguments beside commands — panics (`LYS-RT0008`), as `Args` asked for a name not
     declared, or for a flag that is an option, does.
 
+## Decided (SC, the script character)
+
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+
+37. **Adapters at the collections** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). A list `T[]`, a `Range<T>`, a
+    `RangeInclusive<T>`, a `Set<T>` and a `Deque<T>` have the adapters of an iterator (rule 9)
+    as members of their own, and there each answers a **list**: `map`, `filter`, `flatMap`,
+    `mapNotNull`, `take`, `skip`, `takeWhile`, `skipWhile`, `enumerate`, `zip`, `chunks`,
+    `windows`, `dedup`. `xs.map(f)` is `xs.iter().map(f).toList()`, element for element and
+    error for error. They have the terminators too, with an iterator's answers: `any`, `all`,
+    `none`, `count`, `find`, `position`, `fold`, `reduce`, `sum`, `product`, `min`, `max`,
+    `minBy`, `maxBy`, `join`, `groupBy`, `toMap`, `toSet`, `sorted`, `sortedBy`. A member a
+    list already has keeps its meaning. On an iterator the adapters stay lazy, and a type of
+    the program that is an `Iterable` reaches them through `iter()`. A map's `entries()`,
+    `keys()` and `values()` are iterators. Lyric 5 has the adapters on iterators alone, and its
+    range is its own iterator; in Script `(0..n).map(f)` is a list (STATUS P24).
+38. **`sortedByKey` and `words`** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `sortedByKey<K :: [TotalOrder]>(key)`, on
+    an iterator and on the collections of rule 37, gives a new list in the order of the keys,
+    stable; `sortedBy` stays Lyric 5's, with a comparison. `s.words()` iterates the pieces of a
+    string between runs of whitespace (`char.isWhitespace()`), never an empty one, each a new
+    string; Lyric 5 has neither.
+39. **Patterns** ([15 C4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md); Lyric 5's `std.regex`), in **`std.regex`**, a module of no
+    right, an adapter over Lyric 5's, matching in linear time. A `Regex` is a `Pattern` (rule
+    13): `contains`, `find`, `split`, `replace`, `startsWith` and the others take it.
+    `Regex.parse(text)` throws `RegexError` with the place in the pattern. `re.captures(s)`
+    gives `?Captures` for the first match: `c[0]` the whole match, `c[i]` and `c["name"]` a
+    group's text as `?string`, `null` for a group that took no part; an index past the groups
+    panics, an unknown name gives `null`. A literal `re"…"` ([§1](01-lexical.md) D3a rule 2)
+    needs no import. Matching charges the budget by the text's length.
+40. **`ProcessError`**, in `std.process`: `struct ProcessError :: Error { program: string, code:
+    ?int, signal: ?Signal }`, what a command literal throws ([§8](08-expressions.md) rule 7);
+    its message names the program and the code or the signal.
+41. **JSON of an unknown shape** ([02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), in **`std.json`**, a module of no
+    right. `enum Json { Null, Bool(bool), Int(int), Float(float), String(string), Array(Json[]),
+    Object(Map<string, Json>) }` conforms to the literal protocols (03 Lit), so a literal at a
+    place of type `Json` builds one. `json.parse(text)` throws `JsonError` with line and
+    column; a number without fraction or exponent that fits is an `Int`. `json.format(j,
+    indent: int = 0)` writes it, an object's members in their order. `j[key]` and `j[index]`
+    give a `Json`, `Null` where there is none or the value is of another kind; `j.string`,
+    `j.int`, `j.float`, `j.bool`, `j.array`, `j.object` give `?T`, `j.float` an `Int`'s value
+    too. `decode` and `encode` come with `Codable` (S10).
+
 ## Deviations (skeleton, written with later milestones)
 
 - An adapter is a class, as Script's iterators are (a pull changes it); the functions it takes
