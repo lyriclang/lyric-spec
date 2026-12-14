@@ -1,0 +1,36 @@
+//! run
+//! stdout:
+//! | "a"
+//! | "a"
+//! | null
+//! | null
+//! | "b"
+//! | null
+//! | "b"
+//! | null
+//! | true
+//! | ""
+//! | false
+//! since: 1.0.0
+
+// §12 rule 39: c[i] and c["name"] are null for a group that took no part in the match, and "" for one that matched the
+// empty text: the two are told apart
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let alt = re("(a)|(b)").captures("ab")!
+println(alt[0])
+println(alt[1])
+println(alt[2])
+let b = re("(a)|(b)").captures("b")!
+println(b[1])
+println(b[2])
+let opt = re("(a)(?P<tail>x)?(b)").captures("ab")!
+println(opt[2])
+println(opt[3])
+println(opt["tail"])
+println(opt["tail"] == null)
+let empty = re("(a)(x*)").captures("ab")!
+println(empty[2])
+println(empty[2] == null)

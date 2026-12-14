@@ -1,0 +1,36 @@
+//! run
+//! stdout:
+//! | null
+//! | false
+//! | null
+//! | 0
+//! | true
+//! | true
+//! | no
+//! | no
+//! | no
+//! since: 1.0.0
+
+// §12 rule 39: matching takes time linear in the text. (a+)+$ against thirty a and a b takes a backtracking engine
+// longer than anyone waits (it is exponential in the number of a); here it ends at once, and so do the other patterns
+// a backtracking engine cannot do in time. There are no backreferences and no lookaround, for a pattern with either
+// cannot be matched in linear time: parse refuses them
+import std.regex { Regex, RegexError }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let bad = "a" * 30 + "b"
+println(re("(a+)+$").captures(bad))
+println(bad.contains(re("(a+)+$")))
+println(re("(x+x+)+y").captures("x" * 40))
+println(("a" * 40).find(re("(a|aa)+$")))
+println(re("(a*)*b").captures("a" * 2000 + "b")![0] == "a" * 2000 + "b")
+println(re("(((a*)*)*)*c").captures("a" * 5000) == null)
+for (p in ["(a)\\1", "(?=a)", "(?<=a)b"]) {
+    try {
+        Regex.parse(p)
+        println("yes")
+    } catch (e: RegexError) {
+        println("no")
+    }
+}

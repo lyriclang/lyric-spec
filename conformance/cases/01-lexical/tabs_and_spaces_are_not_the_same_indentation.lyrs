@@ -1,0 +1,8 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-LEX0015
+// §1 D3a rule 1: blanks are compared as written; a tab is not some spaces.
+let text = """
+	one
+    """
+println(text)

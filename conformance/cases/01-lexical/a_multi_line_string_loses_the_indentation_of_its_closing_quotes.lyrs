@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | one
+//! |   two
+//! |
+//! | three
+// §1 D3a rule 1: the blanks before the closing quotes are taken from every line; the line ends
+// after the opening and before the closing quotes are no part of the text; an empty line stays
+// empty.
+let text = """
+    one
+      two
+
+    three
+    """
+println(text)

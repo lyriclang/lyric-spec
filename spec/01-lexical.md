@@ -53,9 +53,12 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    after the opening quotes and the one before the closing quotes are no part of the text, and
    the blanks before the closing quotes — its line holds nothing else before them — are taken
    from the start of every line. A line that is not empty and does not start with exactly those
-   blanks is refused, at that line; an empty line stays empty. Blanks are compared as written:
-   a tab is not some spaces. `r"""…"""` keeps every character. Lyric 5 keeps the text as it
-   stands.
+   blanks is refused, at that line (`LYS-LEX0015`, the first such line); an empty line — one
+   of no character — stays empty, and a line of fewer blanks than those is refused as any
+   other. Blanks are compared as written: a tab is not some spaces. A `\r` before a line end
+   is part of the line end. Closing quotes with text before them on their line, and a literal
+   on one line, are refused (`LYS-LEX0014`). `r"""…"""` and `fr"""…"""` keep every character.
+   Lyric 5 keeps the text as it stands. Built (SCc).
 2. **A pattern literal** ([15 C4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `re"…"` denotes a `Regex` ([§12](12-stdlib.md) rule
    39); its text is read as a raw string's, and the pattern is compiled when the script is: a
    pattern that does not compile is refused at its place within the literal. The prefix is the

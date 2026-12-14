@@ -1,0 +1,13 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | a 7
+//! |   b 8
+// §1 D3a rule 1: `f"""` takes the indentation off as `"""` does; its holes are read as they are.
+let x = 7
+let y = 8
+let text = f"""
+    a {x}
+      b {y}
+    """
+println(text)

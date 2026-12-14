@@ -1,0 +1,31 @@
+//! run
+//! stdout:
+//! | null
+//! | null
+//! | null
+//! | null
+//! | false
+//! | false
+//! | false
+//! | 0
+//! | ["abc"]
+//! | abc
+//! since: 1.0.0
+
+// §12 rule 39: where the pattern matches nowhere, captures is null and the members that search for one give what they
+// give for any other pattern that stands nowhere: null, false, 0, the text whole
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let d = re("\\d+")
+println(d.captures("abc"))
+println(d.captures(""))
+println("abc".find(d))
+println("abc".rfind(d))
+println("abc".contains(d))
+println("abc".startsWith(d))
+println("abc".endsWith(d))
+println("abc".count(d))
+println("abc".split(d).toArray())
+println("abc".replace(d, "#"))

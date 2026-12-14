@@ -1,0 +1,42 @@
+//! run
+//! stdout:
+//! | "bob@example.org"
+//! | "bob"
+//! | "example.org"
+//! | "example.org"
+//! | "bob"
+//! | "2026"
+//! | "10"
+//! | "24"
+//! | "2026-10-24"
+//! | 2026-11-01
+//! | "2026"
+//! | "11"
+//! | "01"
+//! since: 1.0.0
+
+// §12 rule 39: re.captures(s) is the groups of the first match: c[0] the whole match, c[i] the group numbered i by its
+// opening parenthesis, c["name"] the group of that name, each a ?string; a group opened with (?:...) is no group
+import std.regex { Regex, Captures }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let c: Captures = re("(\\w+)@(?P<host>[\\w.]+)").captures("mail bob@example.org now, al@x.org later")!
+println(c[0])
+println(c[1])
+println(c[2])
+println(c["host"])
+let d = re("(?<user>\\w+)@").captures("bob@x")!
+println(d["user"])
+let date = re("(?:due )(?<y>\\d{4})-(\\d{2})-(\\d{2})").captures("due 2026-10-24 and 2026-11-01")!
+println(date[1])
+println(date[2])
+println(date[3])
+// the first match only: the whole match, never a later one
+let first = re("(\\d{4})-(\\d{2})-(\\d{2})").captures("2026-10-24 and 2026-11-01")!
+println(first[0])
+let both = re("(\\d{4})-(\\d{2})-(\\d{2})")
+println("2026-10-24 and 2026-11-01".matches(both).toArray()[1])
+println(re("(\\d{4})-(\\d{2})-(?P<day>\\d{2})").captures("2026-11-01")![1])
+println(re("(\\d{4})-(\\d{2})-(?P<day>\\d{2})").captures("2026-11-01")![2])
+println(re("(\\d{4})-(\\d{2})-(?P<day>\\d{2})").captures("2026-11-01")!["day"])

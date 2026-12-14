@@ -1,0 +1,17 @@
+//! run
+//! panic: LYS-RT0003
+//! stdout:
+//! | "2026-10"
+//! | "10"
+//! stderr:
+//! | panic [LYS-RT0003]: index 3 out of bounds for length 3
+//! since: 1.0.0
+
+// §12 rule 39: c[i] with i past the groups panics as a list's index does: the whole match and two groups are three, so
+// c[2] is the last
+import std.regex { Regex }
+
+let c = try! Regex.parse("(\\d{4})-(\\d{2})").captures("2026-10")!
+println(c[0])
+println(c[2])
+println(c[3])

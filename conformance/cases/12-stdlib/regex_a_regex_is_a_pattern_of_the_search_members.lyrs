@@ -1,0 +1,46 @@
+//! run
+//! stdout:
+//! | true
+//! | 4
+//! | 11
+//! | 2
+//! | true
+//! | true
+//! | false
+//! | "12 two 345 three"
+//! | "one 12 two 345"
+//! | ab
+//! | ab34
+//! | 12ab
+//! | ("one ", " two 345 three")
+//! | ["12", "345"]
+//! | null
+//! | null
+//! | false
+//! since: 1.0.0
+
+// §12 rule 39: a Regex is a Pattern (rule 13), so the string members that take one take it: contains, find, rfind,
+// count, startsWith, endsWith, stripPrefix, stripSuffix, the trims, splitOnce and matches
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let s = "one 12 two 345 three"
+let d = re("\\d+")
+println(s.contains(d))
+println(s.find(d))
+println(s.rfind(d))
+println(s.count(d))
+println(s.startsWith(re("[a-z]+")))
+println(s.endsWith(re("[a-z]+")))
+println(s.endsWith(d))
+println(s.stripPrefix(re("o\\w+ ")))
+println(s.stripSuffix(re(" t\\w+")))
+println("12ab34".trimMatches(d))
+println("12ab34".trimStartMatches(d))
+println("12ab34".trimEndMatches(d))
+println(s.splitOnce(d))
+println(s.matches(d).toArray())
+println(s.find(re("^two")))
+println(s.stripPrefix(d))
+println(s.contains(re("^\\d")))

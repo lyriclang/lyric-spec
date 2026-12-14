@@ -1,0 +1,31 @@
+//! run
+//! stdout:
+//! | ["one", "12", "two", "345", "three"]
+//! | ["one", "12 two 345 three"]
+//! | ["a", "b", "c"]
+//! | [""]
+//! | ["", "x", ""]
+//! | one # two # three
+//! | one # two 345 three
+//! | no digits here
+//! | a-b-c
+//! | ab 1 2 end
+//! since: 1.0.0
+
+// §12 rule 39: split, splitN and replace take a Regex; the replacement text is the string given, as it is for any other
+// pattern, and a match is the leftmost one a greedy or a lazy repetition prefers
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let s = "one 12 two 345 three"
+println(s.split(re("\\s+")).toArray())
+println(s.splitN(re("\\s+"), 2).toArray())
+println("a,b;c".split(re("[,;]")).toArray())
+println("".split(re(",")).toArray())
+println(",x,".split(re(",")).toArray())
+println(s.replace(re("\\d+"), "#"))
+println(s.replaceN(re("\\d+"), "#", 1))
+println("no digits here".replace(re("\\d+"), "#"))
+println("a1b22c".replace(re("\\d+"), "-"))
+println("ab   1   2 end".replace(re(" {2,}"), " "))

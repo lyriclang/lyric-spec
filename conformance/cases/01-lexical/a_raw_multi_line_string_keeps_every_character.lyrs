@@ -1,0 +1,14 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [
+//! |     one
+//! |   two\n
+//! |     ]
+// §1 D3a rule 1: `r"""` keeps every character: the line ends at both edges, the blanks and the
+// backslash.
+let text = r"""
+    one
+  two\n
+    """
+println("[" + text + "]")

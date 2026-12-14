@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [one]
+//! | [a
+//! | b]
+// §1 D3a rule 1: neither the line end after the opening quotes nor the one before the closing
+// quotes belongs to the text, and a closing line without blanks takes nothing.
+let one = """
+    one
+    """
+println("[" + one + "]")
+let two = """
+a
+b
+"""
+println("[" + two + "]")

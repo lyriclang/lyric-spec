@@ -1,0 +1,47 @@
+//! run
+//! stdout:
+//! | ok
+//! | ok
+//! | ok
+//! | 0
+//! | 1
+//! | 0
+//! | 0
+//! | 1
+//! | 12
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §12 rule 39: Regex.parse(text) reads a pattern in RE2's syntax; one that is none throws RegexError, whose offset is
+// the byte of the pattern where it went wrong and whose detail says what is wrong there
+import std.regex { Regex, RegexError }
+
+fn tried(p: string) {
+    try {
+        Regex.parse(p)
+        println("ok")
+    } catch (e: RegexError) {
+        println(e.offset)
+    }
+}
+
+tried("(\\d{4})-(\\d{2})")
+tried("(?P<year>\\d+)|(?:x)|[a-z]+?")
+tried("")
+// a group never closed, where it was opened
+tried("(")
+tried("a(b")
+// a class never closed, a repetition of nothing
+tried("[a")
+tried("*a")
+// a ')' with no '(' before it, at the ')'
+tried("a)")
+// a name used twice, at the second use
+tried("(?<n>a)(?<n>b)")
+try {
+    Regex.parse("a(b")
+} catch (e: RegexError) {
+    println(e.detail.length() > 0)
+    println(e.message().endsWith(f" at offset {e.offset}"))
+}

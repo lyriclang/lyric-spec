@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | 17
+//! | "日本"
+//! | "héllo"
+//! | ["héllo", "wörld"]
+//! | 10
+//! | 7
+//! | "日本語"
+//! | 9
+//! | "x"
+//! | "ñ"
+//! | ["日", "本", "語"]
+//! since: 1.0.0
+
+// §12 rule 39: a pattern is matched over characters, not bytes, and the places it gives are byte offsets of the string
+// as every string member's are: `.` takes a whole character, a class takes letters of any script, \pL a category
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+println("héllo wörld ñ 日本語".find(re("日.")))
+println(re("日.").captures("a 日本語")![0])
+println(re("\\p{L}+").captures("123 héllo")![0])
+println("héllo wörld".split(re("\\s")).toArray())
+println("日本語x日本".rfind(re("日")))
+println("日本語x日本".count(re("")))
+println(re("[日本語]+").captures("x日本語y")![0])
+println("日本語x日本".find(re("x")) ?? -1)
+println(re("(?i)X").captures("ax")![0])
+println(re("[ñ]").captures("año")![0])
+println("日本語".matches(re(".")).toArray())

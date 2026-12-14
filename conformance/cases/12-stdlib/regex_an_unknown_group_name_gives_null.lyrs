@@ -1,0 +1,21 @@
+//! run
+//! stdout:
+//! | null
+//! | null
+//! | null
+//! | "2026"
+//! | null
+//! since: 1.0.0
+
+// §12 rule 39: c["name"] for a name no group has is null, not a panic; so is a name that is only a number's text, and a
+// pattern with no named group has no name at all
+import std.regex { Regex }
+
+fn re(p: string): Regex = try! Regex.parse(p)
+
+let c = re("(?P<year>\\d{4})-(\\d{2})").captures("2026-10")!
+println(c["month"])
+println(c["2"])
+println(c[""])
+println(c["year"])
+println(re("(a)").captures("a")!["a"])

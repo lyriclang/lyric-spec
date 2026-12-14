@@ -593,7 +593,12 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     gives `?Captures` for the first match: `c[0]` the whole match, `c[i]` and `c["name"]` a
     group's text as `?string`, `null` for a group that took no part; an index past the groups
     panics, an unknown name gives `null`. A literal `re"…"` ([§1](01-lexical.md) D3a rule 2)
-    needs no import. Matching charges the budget by the text's length.
+    needs no import. Matching charges the budget by the text's length: one and a
+    thirty-second of the bytes a call may look at, before it looks; compiling by the pattern's.
+    The syntax is RE2's: no backreference and no lookaround, each a `RegexError`, whose
+    `offset` counts the pattern's bytes. `matchBefore` is the earliest start of a match that
+    ends at the byte, and `^`, `$` and `\b` see the end of the text there. `replace` takes its
+    replacement as written, no `$1`. The adapter is built (SCd1), the literal not yet.
 40. **`ProcessError`**, in `std.process`: `struct ProcessError :: Error { program: string, code:
     ?int, signal: ?Signal }`, what a command literal throws ([§8](08-expressions.md) rule 7);
     its message names the program and the code or the signal.

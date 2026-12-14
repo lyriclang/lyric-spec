@@ -1,0 +1,12 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-LEX0015
+//! stderr-has: :10:
+// §1 D3a rule 1: a line that is not empty and does not start with the blanks before the closing
+// quotes is refused, at that line (here line 10).
+let text = """
+    one
+    two
+  three
+    """
+println(text)
