@@ -1,0 +1,39 @@
+//! run
+//! stdout:
+//! | 200
+//! | an error
+//! | an error
+//! since: 1.0.0
+
+// §12 rule 41: a text nested deeper than the parser reads is a JsonError, not a crash of the VM; a text nested
+// moderately deep is read; how deep it reads is left to the implementation
+import std.json { parse, format, JsonError }
+
+fn times(part: string, n: int): string {
+    let out = StringBuilder.new()
+    var i = 0
+    while (i < n) {
+        out.appendStr(part)
+        i += 1
+    }
+    return out.toString()
+}
+
+fn nested(depth: int): string = times("[", depth) + times("]", depth)
+
+let ok = parse(nested(100))
+println(format(ok).length())
+for (depth in [100000]) {
+    try {
+        parse(nested(depth))
+        println("parsed")
+    } catch (e: JsonError) {
+        println("an error")
+    }
+}
+try {
+    parse(times("{\"a\":", 100000))
+    println("parsed")
+} catch (e: JsonError) {
+    println("an error")
+}

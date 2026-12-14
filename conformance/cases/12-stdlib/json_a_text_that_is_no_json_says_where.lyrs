@@ -1,0 +1,71 @@
+//! run
+//! stdout:
+//! | 1:1
+//! | 2:2
+//! | 1:7
+//! | 1:9
+//! | 1:4
+//! | 1:6
+//! | 1:2
+//! | 1:1
+//! | 2:3
+//! | 1:3
+//! | 2:1
+//! | 1:1
+//! | 1:1
+//! | 1:1
+//! | 1:2
+//! | 1:2
+//! | 1:3
+//! | 1:3
+//! | 1:3
+//! | 1:3
+//! | 1:6
+//! | 1:8
+//! | 1:8
+//! | 1:8
+//! | true
+//! since: 1.0.0
+
+// §12 rule 41: json.parse throws JsonError with the line and the column, from 1, columns in characters, a line break
+// counted as a line
+import std.json { parse, JsonError }
+
+fn tried(text: string) {
+    try {
+        parse(text)
+        println("parsed")
+    } catch (e: JsonError) {
+        println(f"{e.line}:{e.column}")
+    }
+}
+
+tried("")
+tried("   \n ")
+tried("[1, 2,]")
+tried("{\"a\": 1,}")
+tried("[1 2]")
+tried("{\"a\" 1}")
+tried("{a: 1}")
+tried("\"open")
+tried("[\n  \"open")
+tried("1 2")
+tried("[1]\n]")
+tried("tru")
+tried("nul")
+tried("'a'")
+tried("01")
+tried("-")
+tried("1.")
+tried("1e")
+tried("\"a\nb\"")
+tried("\"\\x\"")
+tried("\"\\u12g4\"")
+tried("\"\\ud83d\"")
+tried("\"\\ude00\"")
+tried("[\"\u{e9}\u{e9}\", x]")
+try {
+    parse("{\n  \"a\": ?\n}")
+} catch (e: JsonError) {
+    println(e.message().endsWith(" at 2:8"))
+}

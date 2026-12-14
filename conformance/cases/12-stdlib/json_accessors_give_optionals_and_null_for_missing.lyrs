@@ -1,0 +1,54 @@
+//! run
+//! stdout:
+//! | x
+//! | 1
+//! | 2.5
+//! | 3.0
+//! | -1
+//! | true
+//! | -1
+//! | none
+//! | none
+//! | none
+//! | -1
+//! | -1
+//! | none
+//! | none
+//! | none
+//! | 4
+//! | -1
+//! | 1
+//! | -1
+//! | true
+//! | true
+//! | 1
+//! since: 1.0.0
+
+// §12 rule 41: j[key] and j[index] give a Json, Null where there is none or the value is of another kind; the
+// accessors string, int, float, bool, array and object give an optional, null for another kind, and float also
+// for an Int
+import std.json
+
+let j = json.parse("{\"name\": \"x\", \"n\": 3, \"f\": 2.5, \"ok\": true, \"tags\": [1, 2.5, null, true], \"o\": {\"k\": 1}, \"z\": null}")
+println(j["name"].string() ?? "?")
+println(j["tags"][0].int() ?? -1)
+println(j["tags"][1].float() ?? -1.0)
+println(j["n"].float() ?? -1.0)
+println(j["f"].int() ?? -1)
+println(j["ok"].bool() ?? false)
+println(j["name"].int() ?? -1)
+println(j["n"].string() ?? "none")
+println(j["z"].string() ?? "none")
+println(j["missing"]["deeper"].string() ?? "none")
+println(j["tags"][99].int() ?? -1)
+println(j["tags"][-1].int() ?? -1)
+println(j["name"]["x"].string() ?? "none")
+println(j["name"][0].string() ?? "none")
+println(j["tags"]["k"].string() ?? "none")
+println(j["tags"].array()?.length() ?? -1)
+println(j["name"].array()?.length() ?? -1)
+println(j["o"].object()?.length() ?? -1)
+println(j["tags"].object()?.length() ?? -1)
+println(j["tags"][2] == json.parse("null"))
+println(j["missing"] == json.parse("null"))
+println(j["o"]["k"].int() ?? -1)

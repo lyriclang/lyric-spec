@@ -1,0 +1,35 @@
+//! run
+//! stdout:
+//! | true
+//! | true
+//! | true
+//! | true
+//! | false
+//! | true
+//! | false
+//! | {"b":1,"a":{"y":[],"x":null},"b2":2}
+//! since: 1.0.0
+
+// §12 rule 41: parse(format(j)) is a value equal to j, compact or indented; an Int stays an Int and a Float a Float
+// through the text, and the text of a parsed document keeps its members' order
+import std.json
+import std.json { Json }
+
+let doc: Json = [
+    "name": "x",
+    "n": [0, -1, 9223372036854775807, -9223372036854775808],
+    "f": [0.5, -2.0, 1e100, 1.5e-7, 100.0],
+    "s": ["", "a\"b", "\n\t", "é😀", "\u{1}"],
+    "e": [[], [:], [[]]],
+    "z": null,
+    "b": [true, false],
+]
+println(json.parse(json.format(doc)) == doc)
+println(json.parse(json.format(doc, indent: 2)) == doc)
+println(json.parse(json.format(doc, indent: 7)) == doc)
+println(json.format(json.parse(json.format(doc))) == json.format(doc))
+println(json.parse("1") == json.parse("1.0"))
+println(json.parse("[1, 2]") == json.parse("[1, 2]"))
+println(json.parse("[1, 2]") == json.parse("[2, 1]"))
+let text = "{\"b\": 1, \"a\": {\"y\": [], \"x\": null}, \"b2\": 2}"
+println(json.format(json.parse(text)))

@@ -1,0 +1,58 @@
+//! run
+//! stdout:
+//! | {"z":1,"a":[1,2.5,"x"],"m":{"k":null,"e":[],"o":{}},"t":true}
+//! | {"z":1,"a":[1,2.5,"x"],"m":{"k":null,"e":[],"o":{}},"t":true}
+//! | {
+//! |   "z": 1,
+//! |   "a": [
+//! |     1,
+//! |     2.5,
+//! |     "x"
+//! |   ],
+//! |   "m": {
+//! |     "k": null,
+//! |     "e": [],
+//! |     "o": {}
+//! |   },
+//! |   "t": true
+//! | }
+//! | {
+//! |     "z": 1,
+//! |     "a": [
+//! |         1,
+//! |         2.5,
+//! |         "x"
+//! |     ],
+//! |     "m": {
+//! |         "k": null,
+//! |         "e": [],
+//! |         "o": {}
+//! |     },
+//! |     "t": true
+//! | }
+//! | []
+//! | {}
+//! | 3
+//! | "q\"b\\n\n\t\r\b\f\u0001\u001f/é😀"
+//! | 1.0
+//! | -0.5
+//! since: 1.0.0
+
+// §12 rule 41: json.format writes a value on one line without spaces, or with indent > 0 one member or element to a
+// line, indented by indent spaces a level; an object's members stay in their order; strings are written with the
+// escapes JSON asks for
+import std.json
+import std.json { Json }
+
+let doc: Json = ["z": 1, "a": [1, 2.5, "x"], "m": ["k": null, "e": [], "o": [:]], "t": true]
+println(json.format(doc))
+println(json.format(doc, indent: 0))
+println(json.format(doc, indent: 2))
+println(json.format(doc, indent: 4))
+println(json.format(json.parse("[]"), indent: 2))
+println(json.format(json.parse("{}"), indent: 2))
+println(json.format(json.parse("3"), indent: 2))
+let s: Json = "q\"b\\n\n\t\r\u{8}\u{C}\u{1}\u{1F}/é\u{1F600}"
+println(json.format(s))
+println(json.format(1.0))
+println(json.format(-0.5))

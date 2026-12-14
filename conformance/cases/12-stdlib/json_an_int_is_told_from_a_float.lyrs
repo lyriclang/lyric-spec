@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | 1 Int 1
+//! | -1 Int -1
+//! | 0 Int 0
+//! | 1.0 Float 1.0
+//! | 1e2 Float 100.0
+//! | 1E2 Float 100.0
+//! | 1.5e-1 Float 0.15
+//! | -2.5 Float -2.5
+//! | 9223372036854775807 Int 9223372036854775807
+//! | -9223372036854775808 Int -9223372036854775808
+//! | 9223372036854775808 Float 9.223372036854776e+18
+//! | -9223372036854775809 Float -9.223372036854776e+18
+//! | 12345678901234567890 Float 1.2345678901234567e+19
+//! since: 1.0.0
+
+// §12 rule 41: a number without fraction or exponent that fits in an int is an Int; with a fraction or an exponent,
+// or beyond the range of an int, it is a Float
+import std.json
+
+fn kind(text: string): string {
+    return match (json.parse(text)) {
+        .Int(n) => f"Int {n}",
+        .Float(x) => f"Float {x}",
+        _ => "other",
+    }
+}
+
+for (text in ["1", "-1", "0", "1.0", "1e2", "1E2", "1.5e-1", "-2.5", "9223372036854775807", "-9223372036854775808", "9223372036854775808", "-9223372036854775809", "12345678901234567890"]) {
+    println(f"{text} {kind(text)}")
+}

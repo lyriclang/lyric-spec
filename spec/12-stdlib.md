@@ -565,7 +565,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
 
 ## Decided (SC, the script character)
 
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there. Rules 37 and 38 are built (SCa, SCb).
+Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there. Rules 37, 38 and 41 are built (SCa, SCb, SCe).
 
 37. **Adapters at the collections** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). A list `T[]`, a `Range<T>`, a
     `RangeInclusive<T>`, a `Set<T>` and a `Deque<T>` have the adapters of an iterator (rule 9)
@@ -603,9 +603,16 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     place of type `Json` builds one. `json.parse(text)` throws `JsonError` with line and
     column; a number without fraction or exponent that fits is an `Int`. `json.format(j,
     indent: int = 0)` writes it, an object's members in their order. `j[key]` and `j[index]`
-    give a `Json`, `Null` where there is none or the value is of another kind; `j.string`,
-    `j.int`, `j.float`, `j.bool`, `j.array`, `j.object` give `?T`, `j.float` an `Int`'s value
-    too. `decode` and `encode` come with `Codable` (S10).
+    give a `Json`, `Null` where there is none or the value is of another kind; the methods
+    `j.string()`, `j.int()`, `j.float()`, `j.bool()`, `j.array()`, `j.object()` give `?T`,
+    `j.float()` an `Int`'s value too — methods, Script having no computed member (STATUS P52).
+    A whole number that does not fit an `int` is a `Float`. Two values are equal where they
+    are of one kind and hold the same: an `Int` is no `Float`, an object's order does not
+    count. A member named twice keeps its last value at its first place. Nesting deeper than
+    256 is a `JsonError`, as are a lone surrogate and a control character in a string. A
+    position is the line and the character in it, from 1. `format` writes a `Float` with a
+    `.` or an exponent, NaN and the infinities as `null`. The module is written in Script: it
+    pays as a script does. `decode` and `encode` come with `Codable` (S10).
 
 ## Deviations (skeleton, written with later milestones)
 

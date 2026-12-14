@@ -1,0 +1,45 @@
+//! run
+//! stdout:
+//! | null
+//! | bool true
+//! | bool false
+//! | int 42
+//! | int -7
+//! | float 2.5
+//! | string hi
+//! | array of 0
+//! | array of 2
+//! | object of 0
+//! | object of 1
+//! | array of 2
+//! | z int 1
+//! | a array of 0
+//! | m object of 0
+//! since: 1.0.0
+
+// §12 rule 41: json.parse reads the seven kinds of a JSON value into the Json enum; an object keeps its members in
+// the order they were written, white space around and between tokens is free
+import std.json
+import std.json { Json }
+
+fn kind(j: Json): string {
+    return match (j) {
+        .Null => "null",
+        .Bool(b) => f"bool {b}",
+        .Int(n) => f"int {n}",
+        .Float(x) => f"float {x}",
+        .String(s) => f"string {s}",
+        .Array(items) => f"array of {items.length()}",
+        .Object(members) => f"object of {members.length()}",
+    }
+}
+
+for (text in ["null", "true", "false", "42", "-7", "2.5", "\"hi\"", "[]", "[1, [2]]", "{}", "{\"a\": 1}", " \t\r\n[ 1 ,\n 2 ] \n"]) {
+    println(kind(json.parse(text)))
+}
+let o = json.parse("{\"z\": 1, \"a\": [], \"m\": {}}")
+if (let members = o.object()) {
+    for ((k, v) in members) {
+        println(f"{k} {kind(v)}")
+    }
+}

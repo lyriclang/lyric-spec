@@ -1,0 +1,28 @@
+//! run
+//! stdout:
+//! | a"b\c/d
+//! | 3
+//! | 5
+//! | Aé€
+//! | 😀
+//! | 4
+//! | true
+//! | café 😀
+//! | 0
+//! since: 1.0.0
+
+// §12 rule 41: a string's escapes are read — the two-character ones, \uXXXX as UTF-16, a pair of surrogates as one
+// character
+import std.json
+
+fn str(text: string): string = json.parse(text).string() ?? "-"
+
+println(str("\"a\\\"b\\\\c\\/d\""))
+println(str("\"x\\ty\"").length())
+println(str("\"\\b\\f\\n\\r\\t\"").length())
+println(str("\"\\u0041\\u00e9\\u20AC\""))
+println(str("\"\\ud83d\\ude00\""))
+println(str("\"\\ud83d\\ude00\"").length())
+println(str("\"\\ud83d\\ude00\"") == "\u{1F600}")
+println(str("\"caf\u{e9} \u{1F600}\""))
+println(str("\"\"").length())
