@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | true
+//! | true
+//! | false
+//! | true
+//! since: 1.0.0
+// §5 rule 8 (Lyric 5 §14): an enum that lists `Equatable` without `equals` compares variant, then
+// payload, and it compares so where it holds itself through `Map<string, R>` — whose `Equatable`
+// rests on the values' own, so `R` counts as `Equatable` while its parts are asked. Maps are
+// equal where they hold the same members, whatever their order.
+enum R :: [Equatable] {
+    Leaf,
+    Many(Map<string, R>),
+}
+println(R.Many(Map { }) == R.Many(Map { }))
+println(R.Many(["a": R.Leaf]) == R.Many(["a": R.Leaf]))
+println(R.Many(["a": R.Leaf]) == R.Many(["a": R.Many([:])]))
+println(R.Many(["a": R.Leaf, "b": R.Leaf]) == R.Many(["b": R.Leaf, "a": R.Leaf]))

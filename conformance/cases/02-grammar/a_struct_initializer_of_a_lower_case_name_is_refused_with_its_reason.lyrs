@@ -1,0 +1,11 @@
+//! check
+//! error: LYS-SEM0012
+//! stderr-has: needs a type whose name starts with an upper-case letter
+//! since: 1.0.0
+// §2 D4: a name before `{` opens an initializer only where it begins with a capital letter; after
+// `pth` the brace is a block's, so the struct `pth` has no initializer and the refusal says why.
+struct pth {
+    x: int
+}
+let p = pth { x = 5 }
+println(p.x)
