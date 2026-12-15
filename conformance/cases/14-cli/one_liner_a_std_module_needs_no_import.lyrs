@@ -1,0 +1,65 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | path: 0 [y.txt]
+//! | fs: 0 [true]
+//! | os: 0 [true]
+//! | json: 0 [[1,2]]
+//! | in a begin text: 0 [y.txt]
+//! | in an end text: 0 [y.txt]
+//! | declared let: 0 [4]
+//! | declared fn: 0 [2]
+//! | declared parameter: 0 [3]
+//! | own import: 0 [y.txt]
+//! | an unknown name: 1 [] error[LYS-SEM0002]
+//! | a script file: 1 [] error[LYS-SEM0002]
+//! since: 1.0.0
+
+// §14 rule 6.2: in these texts a name nothing else binds that is the last segment of a module of the
+// standard library is that module, as import std.… binds it; a name the text declares wins. A
+// script of a file has no such names.
+import std.fs { writeText }
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("path", ["-e", "path.fileName(\"x/y.txt\")"])
+said("fs", ["-e", "fs.exists(\".\")"])
+said("os", ["-e", "os.args().length() >= 0"])
+said("json", ["-e", "json.format(json.parse(\"[1, 2]\"))"])
+said("in a begin text", ["-B", "let p = path.fileName(\"x/y.txt\")", "-n", "-e", "let q = 1", "-E", "p"], "")
+said("in an end text", ["-n", "-e", "let q = 1", "-E", "path.fileName(\"x/y.txt\")"], "")
+said("declared let", ["-e", "let path = 3", "-e", "path + 1"])
+said("declared fn", ["-e", "fn json(): int = 2", "-e", "json()"])
+said("declared parameter", ["-e", "fn f(os: int): int = os", "-e", "f(3)"])
+said("own import", ["-e", "import std.path", "-e", "path.fileName(\"x/y.txt\")"])
+let unknown = tool(["-e", "nothing.x()"])
+println(f"an unknown name: {unknown.code} [] {if (unknown.err.contains("error[LYS-SEM0002]")) "error[LYS-SEM0002]" else unknown.err}")
+writeText("plain.lyrs", "println(path.fileName(\"x/y.txt\"))\n")
+let file = tool(["plain.lyrs"])
+println(f"a script file: {file.code} [] {if (file.err.contains("error[LYS-SEM0002]")) "error[LYS-SEM0002]" else file.err}")

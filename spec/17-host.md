@@ -55,7 +55,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       an entry there is; classes the run was given by `--allow` are not written. The list is
       read only where a run lacks a right; a list that cannot be read ends that run
       (`LYS-CLI0010`, exit 2). `clock` is never written. An empty answer is `N`; `y` is `j`.
-      Items 1–3 and 6 are built (SCg); item 4 comes with one-liners, item 5 with the literal.
+      Built (SCg; item 4 with SCi, item 5 with SCf).
 
 ## Scope
 

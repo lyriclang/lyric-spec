@@ -1,0 +1,56 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | fs without a right given: 0 [true]
+//! | an import of the text: 0 [true]
+//! | begin: 0 [true]
+//! | end: 0 [true]
+//! | writes: 0 [done]
+//! | the file is there: true
+//! | process: 0 [true]
+//! | a script of a file is refused: 2
+//! since: 1.0.0
+
+// §14 rule 6.3, §17 rule 2: the texts are the user's own, so they run with the rights they ask for,
+// the names that are modules and the imports alike, without --allow and without a question; a script
+// of a file asks as before
+import std.fs { exists, writeText }
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("fs without a right given", ["-e", "fs.exists(\".\")"])
+said("an import of the text", ["-e", "import std.fs", "-e", "fs.exists(\".\")"])
+said("begin", ["--begin", "let ok = fs.exists(\".\")", "-n", "-e", "let q = 1", "-E", "ok"], "")
+said("end", ["-n", "-e", "let q = 1", "--end", "fs.exists(\".\")"], "")
+said("writes", ["-e", "fs.writeText(\"made.txt\", \"x\")", "-e", "\"done\""])
+println(f"the file is there: {exists("made.txt")}")
+said("process", ["-e", "process.Command { program = \"x\" }.program == \"x\""])
+writeText("tool.lyrs", "import std.fs\nprintln(fs.exists(\".\"))\n")
+let refused = tool(["tool.lyrs"])
+println(f"a script of a file is refused: {refused.code}")

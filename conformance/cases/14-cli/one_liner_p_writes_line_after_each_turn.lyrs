@@ -1,0 +1,47 @@
+//! run
+//! option: -A
+//! stdout:
+//! | plain: 0 [a|b]
+//! | upper: 0 [HELLO|WORLD]
+//! | pattern: 0 [x#y##z|#]
+//! | words: 0 [a-b|c-d]
+//! | line is a var: 0 [1:a|2:b]
+//! | no -n: 2 [] error[LYS-CLI0012]
+//! since: 1.0.0
+
+// §14 rule 6: -p is -n, and writes line after each turn; line is a var, so the text may change it
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("plain", ["-p", "-e", "let seen = lineNo"], "a\nb\n")
+said("upper", ["-p", "-e", "line = line.toUpper()"], "hello\nworld\n")
+said("pattern", ["-p", "-e", "line = line.replace(re\"\\d+\", \"#\")"], "x12y3#z\n45\n")
+said("words", ["-pe", "line = fields.join(\"-\")"], "a b\nc d\n")
+said("line is a var", ["-p", "-e", "line = f\"{lineNo}:{line}\""], "a\nb\n")
+let both = tool(["-n", "-p", "-e", "1"])
+println(f"no -n: {both.code} [] {if (both.err.contains("error[LYS-CLI0012]")) "error[LYS-CLI0012]" else both.err}")

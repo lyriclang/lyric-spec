@@ -1,0 +1,51 @@
+//! run
+//! option: -A
+//! stdout:
+//! | empty: 0 [0]
+//! | empty without a loop body: 0 []
+//! | no end: 0 [a|b]
+//! | lf: 0 [a|b]
+//! | crlf: 0 [a|b]
+//! | mixed: 0 [a|b|c]
+//! | a blank line is a line: 0 [3]
+//! | numbers: 0 [1|2]
+//! since: 1.0.0
+
+// §14 rule 6: the input is read by lines: a last line without a line end is a line, \r\n ends a
+// line, an empty input is no turn at all (--end still runs)
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("empty", ["-n", "-e", "println(line)", "-E", "lineNo", "-B", "var lineNo = 0"], "")
+said("empty without a loop body", ["-n", "-e", "println(line)"], "")
+said("no end", ["-n", "-e", "println(line)"], "a\nb")
+said("lf", ["-n", "-e", "println(line)"], "a\nb\n")
+said("crlf", ["-n", "-e", "println(line)"], "a\r\nb\r\n")
+said("mixed", ["-n", "-e", "println(line)"], "a\r\nb\nc")
+said("a blank line is a line", ["-B", "var n = 0", "-n", "-e", "n += 1", "-E", "n"], "a\n\nb\n")
+said("numbers", ["-n", "-e", "println(lineNo)"], "a\nb")

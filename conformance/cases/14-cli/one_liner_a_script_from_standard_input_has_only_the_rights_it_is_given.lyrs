@@ -1,0 +1,58 @@
+//! run
+//! option: -A
+//! stdout:
+//! | no import: 0 [3]
+//! | arguments: 0 [["a", "b"]]
+//! | refused: 2 [] error[LYS-CAP0001] true
+//! | allowed: 0 [true]
+//! | all: 0 [true]
+//! | command literal: 2 [] error[LYS-CAP0001]
+//! | the value is not written: 0 []
+//! | -e and -: 2 [] error[LYS-CLI0012]
+//! | -n and -: 2 [] error[LYS-CLI0012]
+//! since: 1.0.0
+
+// §14 rule 6.4: lyric-script - reads the entry from standard input; it is a script from elsewhere, so
+// it has the rights --allow and -A give it: no trust list, no question; a missing right is
+// LYS-CAP0001 with exit 2
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("no import", ["-"], "println(1 + 2)\n")
+said("arguments", ["-", "a", "b"], "println(args)\n")
+let refused = tool(["-"], "import std.fs\nprintln(fs.exists(\".\"))\n")
+println(f"refused: {refused.code} [] {if (refused.err.contains("error[LYS-CAP0001]")) "error[LYS-CAP0001]" else refused.err} {refused.out.isEmpty()}")
+said("allowed", ["--allow", "file", "-"], "import std.fs\nprintln(fs.exists(\".\"))\n")
+said("all", ["-A", "-"], "import std.fs\nprintln(fs.exists(\".\"))\n")
+let literal = tool(["-"], "$`echo hi`\n")
+println(f"command literal: {literal.code} [] {if (literal.err.contains("error[LYS-CAP0001]")) "error[LYS-CAP0001]" else literal.err}")
+said("the value is not written", ["-"], "\"a\".toUpper()\n")
+let withE = tool(["-e", "1", "-"])
+let withN = tool(["-n", "-"])
+println(f"-e and -: {withE.code} [] {if (withE.err.contains("error[LYS-CLI0012]")) "error[LYS-CLI0012]" else withE.err}")
+println(f"-n and -: {withN.code} [] {if (withN.err.contains("error[LYS-CLI0012]")) "error[LYS-CLI0012]" else withN.err}")

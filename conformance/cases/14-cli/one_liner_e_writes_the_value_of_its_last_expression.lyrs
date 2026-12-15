@@ -1,0 +1,65 @@
+//! run
+//! option: -A
+//! stdout:
+//! | string: 0 [abc]
+//! | int: 0 [2]
+//! | float: 0 [2.5]
+//! | bool: 0 [true]
+//! | display: 0 [a P]
+//! | no display: 0 [Q { x = 1 }]
+//! | list: 0 [[1, 2]]
+//! | list of strings: 0 [["a", "b"]]
+//! | optional: 0 [null]
+//! | void: 0 []
+//! | statement: 0 []
+//! | assignment: 0 []
+//! | a value in the middle: 0 [x]
+//! since: 1.0.0
+
+// §14 rule 6.1: the value of the last expression of an -e text that is not void is written out: a
+// string and every Display value by its text, another value in its Debug form; a statement last, or
+// a void value, writes nothing of its own
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[]): void {
+    let r = tool(args)
+    println(f"{label}: {r.code} [{r.out.trimEnd()}]")
+}
+
+let display = "struct P :: Display {\n    x: int\n    fn show(): string = \"a P\"\n}"
+let plain = "struct Q {\n    x: int\n}"
+
+said("string", ["-e", "\"abc\""])
+said("int", ["-e", "1 + 1"])
+said("float", ["-e", "5.0 / 2.0"])
+said("bool", ["-e", "1 < 2"])
+said("display", ["-e", display, "-e", "P { x = 1 }"])
+said("no display", ["-e", plain, "-e", "Q { x = 1 }"])
+said("list", ["-e", "[1, 2]"])
+said("list of strings", ["-e", "[\"a\", \"b\"]"])
+said("optional", ["-e", "let n: ?int = null", "-e", "n"])
+said("void", ["-e", "println(\"\")"])
+said("statement", ["-e", "let x = 1"])
+said("assignment", ["-e", "var x = 1", "-e", "x = 2"])
+said("a value in the middle", ["-e", "println(\"x\")", "-e", "let y = 2"])

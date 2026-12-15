@@ -1,0 +1,49 @@
+//! run
+//! option: -A
+//! stdout:
+//! | comma: 0 [3|b]
+//! | a longer separator: 0 [2|x]
+//! | keeps empty parts: 0 [4]
+//! | a quote: 0 [2]
+//! | a tab: 0 [2|y]
+//! | attached: 0 [a|b]
+//! | without n or p: 2 [] error[LYS-CLI0011]
+//! since: 1.0.0
+
+// §14 rule 6: -F SEP makes fields line.split(SEP); it belongs to -n or -p
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("comma", ["-n", "-F", ",", "-e", "println(fields.length())", "-e", "println(fields[1])"], "a,b,c\n")
+said("a longer separator", ["-n", "-F", "::", "-e", "println(fields.length())", "-e", "println(fields[0])"], "x::y\n")
+said("keeps empty parts", ["-n", "-F", ",", "-e", "println(fields.length())"], "a,,b,\n")
+said("a quote", ["-n", "-F", "\"", "-e", "println(fields.length())"], "a\"b\n")
+said("a tab", ["-n", "-F", "\t", "-e", "println(fields.length())", "-e", "println(fields[1])"], "x\ty\n")
+said("attached", ["-nF:", "-e", "println(fields[0])", "-e", "println(fields[1])"], "a:b\n")
+let bad = tool(["-F", ",", "-e", "1"])
+println(f"without n or p: {bad.code} [] {if (bad.err.contains("error[LYS-CLI0011]")) "error[LYS-CLI0011]" else bad.err}")

@@ -1,0 +1,72 @@
+//! run
+//! option: -A
+//! stdout:
+//! | no text: 2 error[LYS-CLI0011] usage
+//! | n without e: 2 error[LYS-CLI0011] usage
+//! | p without e: 2 error[LYS-CLI0011] usage
+//! | begin without e: 2 error[LYS-CLI0011] usage
+//! | end without e: 2 error[LYS-CLI0011] usage
+//! | F without e: 2 error[LYS-CLI0011] usage
+//! | F without a loop: 2 error[LYS-CLI0011] usage
+//! | e without a text: 2 error[LYS-CLI0011] usage
+//! | begin without a text: 2 error[LYS-CLI0011] usage
+//! | n and p: 2 error[LYS-CLI0012] usage
+//! | dash with e: 2 error[LYS-CLI0012] usage
+//! | an unknown option: 2 error[LYS-CLI0004]
+//! | a bad allow: 2 error[LYS-CLI0007]
+//! | begin and end without a loop: 0 [3]
+//! since: 1.0.0
+
+// §14 rule 6: -n, -p, --begin, --end and -F belong to an -e; -F to a loop; the usage is said with
+// each fault, and the exit code is 2
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+fn faulty(label: string, args: string[], code: string): void {
+    let r = tool(args)
+    let usage = r.err.contains("usage: lyric-script")
+    let said = r.err.contains(f"error[{code}]")
+    println(f"{label}: {r.code} {if (said) f"error[{code}]" else r.err}{if (usage) " usage" else ""}")
+}
+
+faulty("no text", ["-A"], "LYS-CLI0011")
+faulty("n without e", ["-n"], "LYS-CLI0011")
+faulty("p without e", ["-p"], "LYS-CLI0011")
+faulty("begin without e", ["--begin", "1"], "LYS-CLI0011")
+faulty("end without e", ["-E", "1"], "LYS-CLI0011")
+faulty("F without e", ["-n", "-F", ","], "LYS-CLI0011")
+faulty("F without a loop", ["-F", ",", "-e", "1"], "LYS-CLI0011")
+faulty("e without a text", ["-e"], "LYS-CLI0011")
+faulty("begin without a text", ["-e", "1", "--begin"], "LYS-CLI0011")
+faulty("n and p", ["-n", "-p", "-e", "1"], "LYS-CLI0012")
+faulty("dash with e", ["-e", "1", "-"], "LYS-CLI0012")
+let unknown = tool(["-x", "-e", "1"])
+println(f"an unknown option: {unknown.code} {if (unknown.err.contains("error[LYS-CLI0004]")) "error[LYS-CLI0004]" else unknown.err}")
+let allow = tool(["--allow", "disk", "-e", "1"])
+println(f"a bad allow: {allow.code} {if (allow.err.contains("error[LYS-CLI0007]")) "error[LYS-CLI0007]" else allow.err}")
+said("begin and end without a loop", ["-B", "let a = 1", "-e", "let b = 1", "-E", "a + b + 1"])

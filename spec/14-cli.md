@@ -75,7 +75,17 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    3. **Rights.** The texts are the user's own: they run with the rights they ask for, without
       a question ([§17](17-host.md) rule 2).
    4. **`lyric-script -`** reads the entry from standard input. It is a script from elsewhere:
-      it has the rights `--allow` and `-A` give it.
+      it has the rights `--allow` and `-A` give it — no question, no trust list, a missing
+      right is `LYS-CAP0001` — and the standard library's names of item 2 are not its.
+   5. **What else holds.** `--begin` and `--end` stand with `-e` alone too, in the order
+      begin, text, end. `-n` with `-p`, and `-` with another of these options, are refused
+      (`LYS-CLI0012`); an option of the loop without `-e`, `-F` without `-n` or `-p`, and an
+      option without its text are `LYS-CLI0011`; both write the usage and end with 2. Short
+      options join (`-ne`, `-pe`). The first word that is no option starts the script's
+      arguments. A finding names the option whose text holds it (`<-e>`, `<--begin>`,
+      `<--end>`) with line and column in that text; one at a line the toolchain wrote is
+      shown against the whole (`<-n>`, `<-p>`). The cache takes the texts as it takes a
+      source. Built (SCi).
 7. **`lyric-script trust`** ([01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)): `trust PATH [--allow CLASSES]` writes an entry
    for a script or a folder, with the classes named or those the script asks for; `trust
    --list` prints the entries, a line `classes  path` each, `-` for none; `trust --revoke

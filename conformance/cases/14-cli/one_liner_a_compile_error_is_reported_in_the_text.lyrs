@@ -1,0 +1,67 @@
+//! run
+//! option: -A
+//! stdout:
+//! | e: 1 --> <-e>:1:14
+//! | second e: 1 --> <-e>:2:14
+//! | begin: 1 --> <--begin>:1:14
+//! | end: 1 --> <--end>:1:5
+//! | loop: 1 --> <-e>:1:9
+//! | the line of the text: 1 [1 | println(nope)]
+//! | nothing runs: 1 []
+//! since: 1.0.0
+
+// §14 rule 6: a finding in a text of the command line is named by the text it lies in, with its line
+// and column there, not in the source the tool made of it
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+fn where(args: string[]): string {
+    let r = tool(args)
+    for (line in r.err.lines()) {
+        if (line.contains("-->")) {
+            return f"{r.code} {line.trim()}"
+        }
+    }
+    return f"{r.code} {r.err}"
+}
+
+println(f"e: {where(["-e", "let y: int = \"a\""])}")
+println(f"second e: {where(["-e", "println(1)", "-e", "let y: int = \"a\""])}")
+println(f"begin: {where(["-B", "let y: int = \"a\"", "-n", "-e", "println(line)"])}")
+println(f"end: {where(["-n", "-e", "println(line)", "-E", "bad bad"])}")
+println(f"loop: {where(["-n", "-e", "println(nope)"])}")
+let r = tool(["-n", "-e", "println(nope)"])
+var shown = ""
+for (line in r.err.lines()) {
+    if (line.startsWith("1 | ")) {
+        shown = line
+    }
+}
+println(f"the line of the text: {r.code} [{shown}]")
+let nothing = tool(["-e", "println(\"ran\")", "-e", "let z: int = \"a\""])
+println(f"nothing runs: {nothing.code} [{nothing.out.trimEnd()}]")

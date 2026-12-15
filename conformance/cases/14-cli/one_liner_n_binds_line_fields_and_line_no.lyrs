@@ -1,0 +1,49 @@
+//! run
+//! option: -A
+//! stdout:
+//! | line: 0 [one two|three]
+//! | fields: 0 [2|1]
+//! | line no: 0 [1:a|2:b|3:c]
+//! | nothing named: 0 [x|x]
+//! | blanks: 0 [3|3]
+//! | begin and end: 0 [6]
+//! | begin names reach the end: 0 [a,b,c]
+//! since: 1.0.0
+
+// §14 rule 6: under -n, line is the line without its end, fields is line.words() as a string[], and
+// lineNo counts from 1; what --begin declares the loop and --end see
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("line", ["-n", "-e", "println(line)"], "one two\nthree\n")
+said("fields", ["-n", "-e", "println(fields.length())"], "a  b\n\tc\n")
+said("line no", ["-n", "-e", "println(f\"{lineNo}:{line}\")"], "a\nb\nc\n")
+said("nothing named", ["-n", "-e", "println(\"x\")"], "a\nb\n")
+said("blanks", ["-n", "-e", "println(fields.length())"], "a b c\n  x  y  z \n")
+said("begin and end", ["-B", "var s = 0", "-ne", "s += int.parse(fields[1])", "-E", "println(s)"], "a 1\nb 2\nc 3\n")
+said("begin names reach the end", ["--begin", "var all: string[] = []", "-n", "-e", "all.push(line)", "--end", "all.join(\",\")"], "a\nb\nc\n")

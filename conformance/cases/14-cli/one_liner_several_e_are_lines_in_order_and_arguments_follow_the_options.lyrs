@@ -1,0 +1,49 @@
+//! run
+//! option: -A
+//! stdout:
+//! | lines: 0 [3]
+//! | args: 0 [["a", "b"]]
+//! | args with options: 0 [["a", "-n", "--allow", "x"]]
+//! | none: 0 [[]]
+//! | double dash: 0 [["-e", "1"]]
+//! | cluster: 0 [HI]
+//! | attached: 0 [7]
+//! since: 1.0.0
+
+// §14 rule 6: several -e are the lines of one text, in order; what follows the options is the
+// script's arguments, an option too; -ne is -n -e
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+struct Ran {
+    code: int
+    out: string
+    err: string
+}
+
+fn tool(args: string[], input: string = ""): Ran {
+    let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
+    let writer = child.stdin ?? unreachable("piped")
+    writer.writeAll(input.toBytes())
+    writer.close()
+    let out = child.stdout ?? unreachable("piped")
+    let err = child.stderr ?? unreachable("piped")
+    let text = string.fromUtf8(out.readToEnd())
+    let errors = string.fromUtf8(err.readToEnd())
+    return Ran { code = child.wait().code() ?? -1, out = text, err = errors }
+}
+
+fn said(label: string, args: string[], input: string = ""): void {
+    let r = tool(args, input)
+    println(f"{label}: {r.code} [{r.out.trimEnd().replace("\n", "|")}]")
+}
+
+said("lines", ["-e", "let a = 1", "-e", "let b = 2", "-e", "a + b"])
+said("args", ["-e", "args", "a", "b"])
+said("args with options", ["-e", "args", "a", "-n", "--allow", "x"])
+said("none", ["-e", "args"])
+said("double dash", ["-e", "args", "--", "-e", "1"])
+said("cluster", ["-pe", "line = line.toUpper()", "--"], "hi\n")
+said("attached", ["-e7"])
