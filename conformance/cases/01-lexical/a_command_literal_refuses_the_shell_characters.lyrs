@@ -1,0 +1,25 @@
+// §1 D3a rule 3: outside quotes each of | & ; < > * ? ~ $ is refused in a command literal, at the
+// character, line 3 to 11, column 14 — no shell reads the text. Between quotes they are arguments.
+let a = $`ls | wc`
+let b = $`ls & wc`
+let c = $`ls ; wc`
+let d = $`ls < wc`
+let e = $`ls > wc`
+let f = $`ls * wc`
+let g = $`ls ? wc`
+let h = $`ls ~ wc`
+let i = $`ls $ wc`
+let fine = $`ls "a|b&c;d<e>f*g?h~i$j" 'a|b'`
+
+//! check
+//! error: LYS-LEX0906
+//! stderr-has: :3:14
+//! stderr-has: :4:14
+//! stderr-has: :5:14
+//! stderr-has: :6:14
+//! stderr-has: :7:14
+//! stderr-has: :8:14
+//! stderr-has: :9:14
+//! stderr-has: :10:14
+//! stderr-has: :11:14
+//! since: 1.0.0

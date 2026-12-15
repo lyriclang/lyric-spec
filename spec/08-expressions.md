@@ -59,21 +59,29 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    1. **Holes.** A hole that is a word of its own takes a `string`, any `Display` value — its
       text — or a `string[]`, each element an argument of its own, none for an empty list. A
       hole inside a word is a `string` or a `Display` value and joins the word; a `string[]`
-      there is refused.
+      there is refused (`LYS-SEM0908`), between quotes too; a hole of another type is
+      `LYS-SEM0907`, a list as the first word `LYS-SEM0909`.
    2. **Streams.** Where the literal's value is used, the child's output is taken and its error
       stream and input are the script's. Where the literal is a statement — its value used by
       nothing — all three streams are the script's. Embedded, the host says what the streams
-      are; none unless it does.
+      are; none unless it does. A statement is an expression statement that is the literal,
+      under `try`, `try?` and `try!` too; the last expression of a block that gives a value
+      is used. The output is read as UTF-8, a byte that is none becoming U+FFFD.
    3. **Failure.** A child that ends with another code than 0, or by a signal, throws
       `ProcessError { program, code: ?int, signal: ?Signal }` ([§12](12-stdlib.md) rule 40); a
       program that cannot be started throws the `IoError` that `Command.spawn` throws. The
-      literal throws `Cancelled` as a wait does.
+      literal throws `Cancelled` as a wait does; the child is not ended by it (STATUS P54).
+      `program` is the first word as written.
    4. **The right.** A module that holds a command literal asks for `process`, as an import of
-      `std.process` does, with the literal's line as its place ([§17](17-host.md) rule 1).
+      `std.process` does, with the line of the module's first literal as its place ([§17](17-host.md) rule 1);
+      the report says `a command literal`, not an import.
    5. **The program** is found as `Command` finds it. On Windows that is through `PATH` and
-      `PATHEXT`; a `.cmd` or `.bat` file runs through `cmd.exe /d /s /c` with its arguments
-      escaped by that program's rules, and an argument that cannot be escaped safely throws
-      `IoError { kind = .InvalidInput }`.
+      `PATHEXT`, the working directory not among them; a `.cmd` or `.bat` file runs through
+      `cmd.exe /d /s /c`, its line — the file and each argument between double quotes —
+      given in a variable of the environment that `cmd.exe` expands once, so `%`, `^`, `&`
+      and `|` in an argument stay text. An argument with a `"` or a line end, and a line of
+      more than 8000 characters, throws `IoError { kind = .InvalidInput }`. `Command` does
+      the same. Built (SCf).
 
 ## Deviations (skeleton, written with later milestones)
 

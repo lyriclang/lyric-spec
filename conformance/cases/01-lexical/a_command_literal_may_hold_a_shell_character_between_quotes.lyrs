@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+
+// §1 D3a rule 3: between quotes a shell character is an argument and the literal is fine, as are
+// the six escapes, a hole beside text and quotes, and a word of nothing but quotes.
+let name = "x"
+let a = $`ls "a|b&c;d<e>f*g?h~i$j" 'a|b'`
+let b = $`echo \" \' \{ \} \` \\ "a\"b" 'c\'d'`
+let c = $`tool --out={name} {name}{name} "<{name}>" "" ''`

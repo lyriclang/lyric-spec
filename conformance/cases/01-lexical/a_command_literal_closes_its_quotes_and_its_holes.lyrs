@@ -1,0 +1,16 @@
+// §1 D3a rule 3: a quote of a command literal that is not closed before its end, an empty hole, a
+// `}` outside a hole and an escape that is none are each refused, at their place: lines 3 to 6.
+let a = $`git commit -m "fix bug`
+let b = $`echo {}`
+let c = $`echo }`
+let d = $`echo \q`
+
+//! check
+//! error: LYS-LEX0905
+//! error: LYS-LEX0907
+//! error: LYS-LEX0007
+//! stderr-has: :3:25
+//! stderr-has: :4:16
+//! stderr-has: :5:16
+//! stderr-has: :6:16
+//! since: 1.0.0

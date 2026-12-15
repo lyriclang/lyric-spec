@@ -1,0 +1,10 @@
+// §1 D3a rule 3: an empty literal is refused — nothing, or blanks alone, names no program — at the
+// literal, lines 3 and 4.
+let a = $``
+let b = $`   `
+
+//! check
+//! error: LYS-LEX0904
+//! stderr-has: :3:9
+//! stderr-has: :4:9
+//! since: 1.0.0

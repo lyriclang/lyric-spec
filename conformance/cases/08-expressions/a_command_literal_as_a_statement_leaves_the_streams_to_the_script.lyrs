@@ -1,0 +1,29 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | before
+//! | said out
+//! | after
+//! | took said out
+//! | done
+//! stderr:
+//! | said err
+//! | said err
+//! since: 1.0.0
+
+// §8 rule 7.2: where the value is used, the child's output is taken and its error stream is the
+// script's; where the literal is a statement all three streams are the script's, so what the child
+// writes comes out of the case's own output, in its place among the case's own lines.
+import std.fs { writeText }
+import std.os
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+writeText("say.lyrs", "println(\"said out\")\neprintln(\"said err\")\n")
+
+println("before")
+$`{me} run say.lyrs`
+println("after")
+let taken = $`{me} run say.lyrs`
+println(f"took {taken}")
+println("done")

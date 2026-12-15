@@ -1,0 +1,25 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | refused 2 true true true
+//! | allowed 0 true
+//! since: 1.0.0
+
+// §8 rule 7.4: a module that holds a command literal asks for the right `process` as an import of
+// `std.process` does, with the literal's line as its place: a script with the literal and no import
+// is refused without `--allow process` (`LYS-CAP0001`, exit 2) and runs with it.
+import std.fs { writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+writeText("tool.lyrs", "println(\"start\")\nlet out = $`{args[0]} --version`\nprintln(out.startsWith(\"lyric-script\"))\n")
+
+let refused = Command { program = me, args = ["run", "tool.lyrs", me] }.output()
+let said = string.fromUtf8(refused.stderr)
+let started = string.fromUtf8(refused.stdout).contains("start")
+println(f"refused {refused.status.code() ?? -1} {said.contains("LYS-CAP0001")} {said.contains("'process'") && said.contains("tool.lyrs:2")} {!started}")
+
+let allowed = Command { program = me, args = ["run", "--allow", "process", "tool.lyrs", me] }.output()
+println(f"allowed {allowed.status.code() ?? -1} {string.fromUtf8(allowed.stdout).trimEnd() == "start\ntrue"}")

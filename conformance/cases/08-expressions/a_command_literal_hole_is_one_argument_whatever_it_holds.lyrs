@@ -1,0 +1,50 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | 1
+//! | [a b  c]
+//! | 4
+//! | [--out=a b  c]
+//! | [a b  ca b  c]
+//! | [<a b  c>]
+//! | [it's]
+//! | 1
+//! | [a|b; c > d * ? ~ $HOME & "q" %PATH% ^ !x!]
+//! | 3
+//! | [x y]
+//! | [z w]
+//! | [plain]
+//! | 3
+//! | [p q]
+//! | [r]
+//! | [end]
+//! | 1
+//! | [end]
+//! | 3
+//! | [42]
+//! | [true]
+//! | [1.5]
+//! since: 1.0.0
+
+// §8 rule 7: no shell reads the text, so a word is one argument whatever it holds. A hole that is a
+// word of its own is one argument, blanks, quotes and shell characters included; `"…"` and `'…'`
+// keep blanks in a word; a hole inside a word joins it; a `string[]` hole is one argument for each
+// element and none for an empty list; a Display value is its text.
+import std.fs { writeText }
+import std.os
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+writeText("args.lyrs", "println(args.length())\nfor (a in args) {\n    println(f\"[{a}]\")\n}\n")
+
+let spaced = "a b  c"
+println($`{me} run args.lyrs {spaced}`)
+println($`{me} run args.lyrs --out={spaced} {spaced}{spaced} "<{spaced}>" 'it\'s'`)
+let hard = "a|b; c > d * ? ~ $HOME & \"q\" %PATH% ^ !x!"
+println($`{me} run args.lyrs {hard}`)
+println($`{me} run args.lyrs "x y" 'z w' plain`)
+let list = ["p q", "r"]
+println($`{me} run args.lyrs {list} end`)
+let none: string[] = []
+println($`{me} run args.lyrs {none} end`)
+println($`{me} run args.lyrs {42} {true} {1.5}`)

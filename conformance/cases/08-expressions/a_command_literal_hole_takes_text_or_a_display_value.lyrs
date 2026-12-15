@@ -1,0 +1,21 @@
+//! check
+//! error: LYS-SEM0907
+//! stderr-has: :19:
+//! stderr-has: :20:
+//! stderr-has: :21:
+//! since: 1.0.0
+
+// §8 rule 7.1: a hole takes a `string`, any `Display` value — its text — or, alone in its word, a
+// `string[]`; a value with no text to give a program is refused, at the hole: a list of numbers, a
+// struct that is no `Display`, an optional. The lines before are fine.
+struct Point {
+    x: int
+}
+struct Name :: Display {
+    text: string
+    fn show(): string = this.text
+}
+let a = $`tool {1} {2.5} {true} {Name { text = "n" }}`
+let b = $`tool {[1, 2]}`
+let c = $`tool {Point { x = 1 }}`
+let d = $`tool x{null}`

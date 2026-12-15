@@ -1,0 +1,13 @@
+//! check
+//! error: LYS-SEM0908
+//! stderr-has: :12:
+//! stderr-has: :13:
+//! since: 1.0.0
+
+// §8 rule 7.1: a `string[]` hole is a word of its own, each element an argument; next to text or
+// in quotes it has no one argument to join and is refused, at the hole. The first form is fine.
+let files = ["a.txt", "b c.txt"]
+let name = "x"
+let fine = $`tool {files} {name} --out={name}`
+let joined = $`tool --files={files}`
+let quoted = $`tool "{files}"`

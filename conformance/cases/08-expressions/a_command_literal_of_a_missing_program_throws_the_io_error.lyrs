@@ -1,0 +1,30 @@
+//! run
+//! option: --allow=process
+//! stdout:
+//! | io error true
+//! | value null
+//! | statement io error true
+//! since: 1.0.0
+
+// §8 rule 7.3: a program that cannot be started throws the `IoError` that `Command.spawn` throws,
+// `NotFound` for a name found nowhere, with the program as the path; it is no `ProcessError`.
+import std.process { ProcessError }
+
+let missing = "no-such-program-for-the-literal"
+try {
+    let out = $`{missing} --version`
+    println(f"no error {out}")
+} catch (e: IoError) {
+    println(f"io error {e.kind == IoErrorKind.NotFound && e.path == missing}")
+} catch (e: ProcessError) {
+    println("a process error")
+}
+
+let value = try? $`{missing} --version`
+println(f"value {value ?? "null"}")
+
+try {
+    $`{missing}`
+} catch (e: IoError) {
+    println(f"statement io error {e.kind == IoErrorKind.NotFound}")
+}

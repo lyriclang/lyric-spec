@@ -1,0 +1,45 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | caught true 3 true
+//! | value null
+//! | to stdout
+//! | statement caught 3
+//! | kept
+//! | fine 0
+//! since: 1.0.0
+
+// §8 rule 7.3 and §12 rule 40: a child that ends with another code than 0 makes the literal throw
+// `ProcessError { program, code, signal }`, whatever form the literal has; `try?` gives `null`. The
+// program is the first word as written, the code the child's, the signal `null` for an exit. The
+// error holds no text of the child: what a value literal took is gone, what a statement literal let
+// through was shown as it came.
+import std.fs { writeText }
+import std.os
+import std.process { ProcessError }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+writeText("fail.lyrs", "println(\"to stdout\")\nexit(3)\n")
+writeText("fine.lyrs", "println(\"fine\")\n")
+
+try {
+    let out = $`{me} run fail.lyrs`
+    println(f"no error {out}")
+} catch (e: ProcessError) {
+    println(f"caught {e.program == me} {e.code ?? -1} {e.signal == null}")
+}
+
+let value = try? $`{me} run fail.lyrs`
+println(f"value {value ?? "null"}")
+
+try {
+    $`{me} run fail.lyrs`
+    println("not reached")
+} catch (e: ProcessError) {
+    println(f"statement caught {e.code ?? -1}")
+}
+println("kept")
+
+let fine = try! $`{me} run fine.lyrs`
+println(f"{fine} 0")

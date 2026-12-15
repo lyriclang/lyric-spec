@@ -1,0 +1,9 @@
+// §1 D3a rule 3: a command literal is on one line: a line end before its closing backtick leaves it
+// not closed, refused at its opening, line 3; the next line is read as code again.
+let a = $`git status
+let b = 1
+
+//! check
+//! error: LYS-LEX0903
+//! stderr-has: :3:9
+//! since: 1.0.0

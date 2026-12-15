@@ -1,0 +1,11 @@
+//! check
+//! error: LYS-SEM0909
+//! stderr-has: :11:
+//! since: 1.0.0
+
+// §8 rule 7 and §1 D3a rule 3: the first word names the program, one name; a hole of a list there
+// is refused, whatever its length — it could be empty. A string there is fine.
+let program = "git"
+let words = ["git", "status"]
+let fine = $`{program} status`
+let refused = $`{words}`

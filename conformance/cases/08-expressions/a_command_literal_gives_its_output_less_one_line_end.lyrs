@@ -1,0 +1,29 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | true
+//! | true
+//! | true
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §8 rule 7: where its value is used, a command literal gives the child's standard output as a
+// string without ONE last line end, `\n` or `\r\n`: a second one, and any other text, stays. The
+// children are scripts of the toolchain under test, which runs everywhere the case does.
+import std.fs { writeText }
+import std.os
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+writeText("lines.lyrs", "println(\"one\")\nprintln(\"two\")\n")
+writeText("blank.lyrs", "print(\"end\\n\\n\")\n")
+writeText("bare.lyrs", "print(\"no line end\")\n")
+writeText("crlf.lyrs", "print(\"a\\r\\n\")\n")
+writeText("silent.lyrs", "println(\"\")\n")
+
+println($`{me} run lines.lyrs` == "one\ntwo")
+println($`{me} run blank.lyrs` == "end\n")
+println($`{me} run bare.lyrs` == "no line end")
+println($`{me} run crlf.lyrs` == "a")
+println($`{me} run silent.lyrs` == "")

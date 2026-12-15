@@ -74,6 +74,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    `?`, `~` and `$` is refused, with a hint at what does its work (`std.fs.glob`, `std.os.env`,
    `std.os.homeDir`, `Command`): no shell reads the text. An empty literal, and one whose first
    word is a hole of a list, is refused. What a literal does is [§8](08-expressions.md) rule 7.
+   The codes: not closed on its line `LYS-LEX0903`, empty `LYS-LEX0904`, a quote not closed
+   `LYS-LEX0905`, a shell character `LYS-LEX0906`, an empty hole or a stray `}` `LYS-LEX0907`,
+   another escape `LYS-LEX0007`. Built (SCf).
 
 ### D4. Words
 
