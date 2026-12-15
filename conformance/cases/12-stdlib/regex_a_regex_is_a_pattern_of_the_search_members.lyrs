@@ -20,7 +20,7 @@
 //! since: 1.0.0
 
 // §12 rule 39: a Regex is a Pattern (rule 13), so the string members that take one take it: contains, find, rfind,
-// count, startsWith, endsWith, stripPrefix, stripSuffix, the trims, splitOnce and matches
+// count, startsWith, endsWith, stripPrefix, stripSuffix, the trims, splitOnce and findAll
 import std.regex { Regex }
 
 fn re(p: string): Regex = try! Regex.parse(p)
@@ -40,7 +40,7 @@ println("12ab34".trimMatches(d))
 println("12ab34".trimStartMatches(d))
 println("12ab34".trimEndMatches(d))
 println(s.splitOnce(d))
-println(s.matches(d).toArray())
+println(s.findAll(d).toArray())
 println(s.find(re("^two")))
 println(s.stripPrefix(d))
 println(s.contains(re("^\\d")))

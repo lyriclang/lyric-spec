@@ -6,13 +6,14 @@
 //! | -9223372036854775808 -9223372036854775808 0 1024 1
 //! | 63 64 3 64 8 64
 //! | 2 -9223372036854775808 -9223372036854775808 1
-// §12 rule 13 (Lyric 5 12 §Numbers): an integer's `checked…` give `null` where the result does
+// §12 rule 13 (Lyric 5 12 §Numbers): `std.math`'s `checked…` over an integer give `null` where the result does
 // not fit — a zero divisor, `min / -1` —, `saturating…` hold at `min` or `max`, `wrapping…`
 // reduce as `+%` does; `pow` multiplies by squaring; the bits are counted and rotated at the
 // width.
+import std.math { checkedAdd, checkedSub, checkedMul, checkedDiv, checkedRem, saturatingAdd, saturatingSub, saturatingMul, wrappingAdd, wrappingDiv, wrappingRem, leadingZeros, trailingZeros, popCount, rotateLeft, rotateRight, pow }
 let half = int.max / 2
-println(f"{int.max.checkedAdd(1)} {5.checkedAdd(3)} {int.min.checkedSub(1)} {half.checkedMul(3)} {int.min.checkedDiv(-1)} {7.checkedRem(-1)} {7.checkedDiv(0)}")
-println(f"{int.max.saturatingAdd(1)} {int.min.saturatingSub(1)} {int.max.saturatingMul(-2)} {(-5).saturatingMul(3)}")
-println(f"{int.max.wrappingAdd(1)} {int.min.wrappingDiv(-1)} {7.wrappingRem(-1)} {2.pow(10)} {3.pow(0)}")
-println(f"{1.leadingZeros()} {0.leadingZeros()} {8.trailingZeros()} {0.trailingZeros()} {255.popCount()} {(-1).popCount()}")
-println(f"{1.rotateLeft(1)} {1.rotateRight(1)} {1.rotateLeft(-1)} {int.min.rotateLeft(1)}")
+println(f"{checkedAdd(int.max, 1)} {checkedAdd(5, 3)} {checkedSub(int.min, 1)} {checkedMul(half, 3)} {checkedDiv(int.min, -1)} {checkedRem(7, -1)} {checkedDiv(7, 0)}")
+println(f"{saturatingAdd(int.max, 1)} {saturatingSub(int.min, 1)} {saturatingMul(int.max, -2)} {saturatingMul(-5, 3)}")
+println(f"{wrappingAdd(int.max, 1)} {wrappingDiv(int.min, -1)} {wrappingRem(7, -1)} {pow(2, 10)} {pow(3, 0)}")
+println(f"{leadingZeros(1)} {leadingZeros(0)} {trailingZeros(8)} {trailingZeros(0)} {popCount(255)} {popCount(-1)}")
+println(f"{rotateLeft(1, 1)} {rotateRight(1, 1)} {rotateLeft(1, -1)} {rotateLeft(int.min, 1)}")

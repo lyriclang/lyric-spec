@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! | [97, 98, 99]
+// §12 rule 17 (Lyric 5 12 §Strings): `s.bytes()` gives a string's bytes as a new `Bytes`.
+let b = "abc".bytes()
+println(b.length())
+println(b)

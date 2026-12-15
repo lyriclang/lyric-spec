@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 1 4
+//! | null null
+//! | 2 5
+//! | 2
+//! | 1
+// §12 rule 6 (Lyric 5 12 §Iterators): `find(p)` is the index of the first value `p` holds for,
+// `firstWhere(p)` that value, `null` for none; on a list and on an iterator alike. A list's
+// `indexOf(x)` stays (the exception of 12 rule 6), a string's `find(pattern)` is an index already.
+let xs = [3, 4, 5]
+println(f"{xs.find((x) => x > 3)} {xs.firstWhere((x) => x > 3)}")
+println(f"{xs.find((x) => x > 9)} {xs.firstWhere((x) => x > 9)}")
+println(f"{xs.iter().find((x) => x == 5)} {xs.iter().firstWhere((x) => x == 5)}")
+println(xs.indexOf(5)!)
+println("abc".find("b"))

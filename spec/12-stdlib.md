@@ -45,7 +45,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    an answer. `count()`; `fold(init, f)` and `reduce(f)`, the latter `null` without a value;
    `first()`, `last()` and `nth(n)`, `null` where there is no such value, a negative `n`
    included; `any(p)`, `all(p)` (`true` for none) and `none(p)`, stopping at the value that
-   decides; `find(p)` and `position(p)`; `forEach(f)`, a function as any — there is no `inline
+   decides; `find(p)`, the index of the first value `p` holds for, and `firstWhere(p)`, that value, each
+   `null` without one; `forEach(f)`, a function as any — there is no `inline
    fn` ([03](03-types.md) rule 11), so a `return` in its lambda leaves the lambda; `toArray()` and
    `toList()`, the values in a list in one pass, a `List<T>` being a `T[]`; `minBy(key)` and
    `maxBy(key)` over a `TotalOrder` key, the first of equal ones, `null` without a value;
@@ -128,7 +129,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    `stripPrefix(p)` and `stripSuffix(p)`, the rest or `null`; `replace(p, with)` and
    `replaceN(p, with, n)` — a pattern that matches the empty text panics. `split(sep)` gives the
    parts in order, empty ones kept, `splitN(sep, n)` at most `n`, the last the rest,
-   `splitOnce(sep)` the parts before and after the first or `null`, `matches(p)` the matches,
+   `splitOnce(sep)` the parts before and after the first or `null`, `findAll(p)` the matches,
    `lines()` the lines — split at `\n`, a `\r` before it taken off, no empty line after a last
    `\n` —, each a new string; a separator that matches the empty text panics (S7e2). `trim()`,
    `trimStart()`, `trimEnd()` take off the white space — the property White_Space —, `isBlank()`
@@ -183,26 +184,28 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    `max`, `bitWidth`, `isSigned`) and `Float` (`Signed`; `epsilon`, `infinity`, `nan`, `min`,
    `max`, `leastPositive`, `fromBits(b)`). `int` is a `Num`, a `Signed` and the `Integer`, `float`
    a `Num`, a `Signed` and the `Float`. A constant stands at the scalar's name, `int.max`,
-   `float.epsilon` (`LYS-SEM0012` for one it has not). An integer's `checkedAdd` … `checkedRem` give
-   `null` where the result does not fit — a zero divisor, `min / -1`; a remainder by `-1` is `0` —,
-   `saturatingAdd`, `…Sub`, `…Mul` hold at `min` or `max` by the sign the result would have,
-   `wrappingAdd` … `wrappingRem` reduce as `+%`, `-%`, `*%` do, `min / -1` wrapping to `min`;
-   `pow(n)` multiplies by squaring, an overflow panicking as `*` does; `leadingZeros()`,
-   `trailingZeros()`, `popCount()` count bits at the width, `bitWidth` for zero, and
-   `rotateLeft(n)`, `rotateRight(n)` rotate modulo it, a negative `n` the other way. A float's
+   `float.epsilon` (`LYS-SEM0012` for one it has not). What else an integer does is a free function
+   of `std.math` over `Integer`, as in Lyric 5.0: `checkedAdd(a, b)` … `checkedRem` give `null` where the result does not fit — a zero divisor, `min / -1`; a remainder by `-1` is `0` —,
+   `saturatingAdd(a, b)`, `…Sub`, `…Mul` hold at `min` or `max` by the sign the result would have,
+   `wrappingAdd(a, b)` … `wrappingRem` reduce as `+%`, `-%`, `*%` do, `min / -1` wrapping to `min`;
+   `leadingZeros(x)`, `trailingZeros(x)`, `popCount(x)` count bits at the width, `bitWidth` for zero, and
+   `rotateLeft(x, n)`, `rotateRight(x, n)` rotate modulo it, a negative `n` the other way. A float's
    `isNan()`, `isInfinite()`, `isFinite()` tell the value, `toBits()` gives its 64 bits.
-   `x.clamp(lo, hi)` is a default of `Ordered`: `lo` below it, `hi` above it, the value itself
-   between, a value unordered with the bounds as it is; `lo` above `hi` panics (`LYS-RT0008`).
+   The member names these had, and `toBytes`, `matches`, `position` and `clamp`, are gone: a use is
+   `LYS-SEM0012` with the name it has now as its help.
 14. **What one computes with numbers** (Lyric 5 12 §`std.math`; S7f2). `std.math` holds free
    functions, generic over the tower, and the constants `pi`, `e` and `tau`, typed `float`. Over
    `Float`: `floor(x)`, `ceil(x)`, `round(x)` — a half away from zero —, `trunc(x)`; `sqrt(x)`,
    `cbrt(x)`, `exp(x)`, `ln(x)`, `log2(x)`, `log10(x)`; `sin`, `cos`, `tan`, `asin`, `acos`,
    `atan`, `sinh`, `cosh`, `tanh`, in radians; `atan2(y, x)`, the angle of the point (x, y), -π to
-   π; `hypot(x, y)`; `pow(x, e)`. They are Lyric 5's own functions: a script computes the bits a
+   π; `hypot(x, y)`. `pow(x, e)` is over `interface Pow { type Exponent; fn pow(e: Self.Exponent): Self }`,
+   which `std.math` gives to `int` and `float`, `x.pow(e)` being the same call; an `int`'s multiplies by
+   squaring, an overflow panicking as `*` does. They are Lyric 5's own functions: a script computes the bits a
    compiled program does, on every platform. `lerp(a, b, t)` is `a` at `t = 0` and `b` at `t = 1`
    exactly. Over `Signed`: `abs(x)`, `0.0` for `-0.0`, and `signum(x)`, `-1`, `0` or `1` in the
    type, a float's NaN staying NaN. Over `Ordered`: `min(a, b)` and `max(a, b)`, `a` where the two
-   are equal or unordered. Over `Integer`: `gcd(a, b)` and `lcm(a, b)`, never negative, `gcd(0, 0)`
+   are equal or unordered, and `clamp(x, lo, hi)`: `lo` below it, `hi` above it, the value itself between,
+   a value unordered with the bounds as it is; `lo` above `hi` panics (`LYS-RT0008`). Over `Integer`: `gcd(a, b)` and `lcm(a, b)`, never negative, `gcd(0, 0)`
    is `0`; a result beyond the type overflows and panics (`LYS-RT0002`), as `abs(int.min)` does.
    A program's own `Float` reaches what is written over the tower — `lerp`, `abs`, `signum`,
    `min`, `max` —; an elementary function computes in `float`, and such a value at one is
@@ -246,18 +249,18 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    `FromArrayLiteral<int>`. It compares by its elements, then its length, and prints as the list of its
    numbers, `[65, 0]`. `Bytes.new()`, `Bytes.withCapacity(n)`, `Bytes.zeroed(n)`, `Bytes.of(xs)`,
    `Bytes.from(it)`; `length`, `isEmpty`, `get`, `first`, `last`, `push`, `pop`, `pushAll`, `clear`,
-   `truncate`, `fill`, `reverse`, `reversed`, `indexOf`, `contains`, `startsWith`, `endsWith`, `iter`,
-   `toList`, of a list's meaning. What else a list can do goes through `toList()` and `Bytes.of`. What
+   `truncate`, `fill`, `reverse`, `reversed`, `find`, `contains`, `startsWith`, `endsWith`, `iter`,
+   `toList`, of a list's meaning, `find(x)` being a list's `indexOf(x)`. What else a list can do goes through `toList()` and `Bytes.of`. What
    the field of a `Bytes` or a `BigInt` holds is the VM's object: a script can read it and give it back,
    but asking it for anything, its Debug form too, panics (`LYS-RT0007`).
 
-   `s.toBytes()` gives a string's bytes as a new `Bytes`. `string.fromUtf8(b)` gives the text the bytes
+   `s.bytes()` gives a string's bytes as a new `Bytes`. `string.fromUtf8(b)` gives the text the bytes
    are and throws a **`Utf8Error`** with its `offset`, the first byte that is not well-formed, an
    `Error` as Lyric 5's is. `string.fromUtf8Lossy(b)` replaces each maximal part that is not
    well-formed by U+FFFD.
 
    **What it costs.** A native of `Bytes` that walks `n` bytes costs `1 + n / 32` and takes it before
-   it works, as rule 16 says: `Bytes.zeroed`, `toBytes`, `Bytes.of`, `toList`, a slice of `n` bytes,
+   it works, as rule 16 says: `Bytes.zeroed`, `s.bytes()`, `Bytes.of`, `toList`, a slice of `n` bytes,
    `pushAll` of `n` bytes, a comparison over the shorter's `n`, a hash, `fill`, a byte string's making.
    `fromUtf8` is two such natives, the check and the text; `fromUtf8Lossy` one. `length`, an index, a
    set and a push cost nothing of their own. The rest is written in Script and costs what its loops
@@ -573,7 +576,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     `mapNotNull`, `take`, `skip`, `takeWhile`, `skipWhile`, `enumerate`, `zip`, `chunks`,
     `windows`, `dedup`. `xs.map(f)` is `xs.iter().map(f).toList()`, element for element and
     error for error. They have the terminators too, with an iterator's answers: `any`, `all`,
-    `none`, `count`, `find`, `position`, `fold`, `reduce`, `sum`, `product`, `min`, `max`,
+    `none`, `count`, `find`, `firstWhere`, `fold`, `reduce`, `sum`, `product`, `min`, `max`,
     `minBy`, `maxBy`, `join`, `groupBy`, `toMap`, `toSet`, `sorted`, `sortedBy` — `sum` and
     `product` of every `Num`, `sorted` of a `TotalOrder`, `min` and `max` of an `Ordered`, as
     on an iterator. A member a list already has keeps its meaning: a list's `dedup()` works in
@@ -625,6 +628,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
   throw what they throw, without a `throws` clause ([12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 - `join` takes every item, written as `{x}` writes it — a `Display` its `show()`, any other
   value its Debug form —, where Lyric 5's asks a `Display`: every value prints in Script.
+- A list's `indexOf(x)` keeps its name, where Lyric 5.0 calls it `find(x)`: a list here has the
+  terminator `find(p)` too (rule 37), and the two would differ by the argument's type alone
+  ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
 - One integer and one float type (03 K3): `Integer`'s and `Float`'s members are `int`'s and
   `float`'s, written there, no defaults of the interface; no `exact` and `clamping`, which narrow
   to another integer type; `fromBits` and `toBits` take and give the bits as an `int`, Script
@@ -633,7 +639,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 - A builder has none of Lyric 5's `sized`, `putInt` and the other members f-strings write
   through: Script's f-strings concatenate. `Format.format` takes the spec as a `string`, Script
   having no `StringView`; a width or a precision of more than nine digits is no spec.
-- A string's slice is a new string, never a view (03 Str); `toBytes()` and `string.fromUtf8` take and
+- A string's slice is a new string, never a view (03 Str); `bytes()` and `string.fromUtf8` take and
   give a `Bytes` (rule 17). A string's parts and lines are new strings, not views; `T.parse(s)`
   takes a string. A string's `contains` takes every pattern; `c in s` asks it for a character,
   but a string is no `Contains<char>` to a constraint (STATUS P29).

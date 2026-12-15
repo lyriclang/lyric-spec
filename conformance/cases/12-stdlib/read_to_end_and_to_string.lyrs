@@ -23,5 +23,5 @@ class OneByOne :: [Reader] {
 }
 println(OneByOne { b = b"abc" }.readToEnd())
 println(ByteReader.new(Bytes.zeroed(20000)).readToEnd().length())
-println(ByteReader.new("äö".toBytes()).readToString())
+println(ByteReader.new("äö".bytes()).readToString())
 println(ByteReader.new(b"").readToEnd().length())

@@ -1,0 +1,6 @@
+//! check
+//! error: LYS-SEM0012
+//! stderr-has: it is 'bytes()' since Lyric 5.0
+//! since: 1.0.0
+// §12 rule 17: no alias for the old name; the diagnostic says what it is called now.
+println("abc".toBytes())

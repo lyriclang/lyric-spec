@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+//! | null
+//! | true
+// §12 rule 6 (Lyric 5 12 §Collections): `Bytes.find(x)` is the first index or `null`; `Bytes` has
+// no terminator `find(p)`, so it follows Lyric 5.
+let b = "abc".bytes()
+println(b.find(99))
+println(b.find(1))
+println(b.contains(98))

@@ -12,7 +12,7 @@
 //! | 0
 // §12 rule 17: UTF-8 there and back
 let s = "hé😀"
-let b = s.toBytes()
+let b = s.bytes()
 println(b.length())
 println(b)
 println(string.fromUtf8(b))
@@ -21,5 +21,5 @@ println(string.fromUtf8Lossy(b) == s)
 b[0] = 72
 println(string.fromUtf8(b))
 println(s)
-println("".toBytes())
+println("".bytes())
 println(string.fromUtf8(b"").length())

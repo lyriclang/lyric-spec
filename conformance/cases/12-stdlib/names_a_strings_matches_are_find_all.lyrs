@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+//! | 1 22
+// §12 rule 4 (Lyric 5 12 §Strings): `s.findAll(p)` gives the matches in order, none overlapping.
+let s = "a1b22c"
+println("a-b-c".findAll("-").count())
+println(f"{s.findAll(re"[0-9]+").toArray()[0]} {s.findAll(re"[0-9]+").toArray()[1]}")

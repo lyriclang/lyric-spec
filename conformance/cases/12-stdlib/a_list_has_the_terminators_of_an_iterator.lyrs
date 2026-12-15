@@ -18,7 +18,7 @@ let xs = [3, 1, 4, 1, 5, 9, 2, 6]
 let none: int[] = []
 println(f"{xs.any((x) => x > 8)} {xs.all((x) => x > 0)} {xs.none((x) => x > 8)} {xs.count()}")
 println(f"{xs.any((x) => x > 8) == xs.iter().any((x) => x > 8)} {xs.count() == xs.iter().count()}")
-println(f"{xs.find((x) => x > 4)} {xs.find((x) => x > 40)} {xs.position((x) => x == 1)} {xs.position((x) => x == 7)}")
+println(f"{xs.firstWhere((x) => x > 4)} {xs.firstWhere((x) => x > 40)} {xs.find((x) => x == 1)} {xs.find((x) => x == 7)}")
 println(f"{xs.fold(0, (a, x) => a * 2 + x)} {xs.reduce((a, b) => a - b)} {[0].skip(1).reduce((a, b) => a)}")
 println(f"{xs.sum()} {xs.product()} {xs.min()} {xs.max()} {[1.5, 2.5].sum()} {none.sum()} {none.max()}")
 println(f"{xs.minBy((x) => -x)} {xs.maxBy((x) => -x)} {["bb", "a", "cc"].minBy((s) => s.length())} {["bb", "a", "cc"].maxBy((s) => s.length())}")

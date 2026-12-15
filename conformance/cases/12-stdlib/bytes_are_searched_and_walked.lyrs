@@ -24,8 +24,8 @@
 //! | [100, 99, 98, 97]
 // §12 rule 17: an element is an `int` wherever one is read
 let b = b"abca"
-println(b.indexOf(99))
-println(b.indexOf(100))
+println(b.find(99))
+println(b.find(100))
 println(b.contains(97))
 println(100 in b)
 println(b.startsWith(b"ab"))

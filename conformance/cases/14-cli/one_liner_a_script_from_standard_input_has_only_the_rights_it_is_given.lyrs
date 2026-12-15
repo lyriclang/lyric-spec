@@ -29,7 +29,7 @@ struct Ran {
 fn tool(args: string[], input: string = ""): Ran {
     let child = Command { program = me, args = args, stdin = Stdio.Piped, stdout = Stdio.Piped, stderr = Stdio.Piped }.spawn()
     let writer = child.stdin ?? unreachable("piped")
-    writer.writeAll(input.toBytes())
+    writer.writeAll(input.bytes())
     writer.close()
     let out = child.stdout ?? unreachable("piped")
     let err = child.stderr ?? unreachable("piped")

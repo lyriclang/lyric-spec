@@ -27,10 +27,10 @@ class OneByOne :: [Reader] {
         return 1
     }
 }
-for (c in TextReader.new(OneByOne { b = "aé€😀".toBytes() }).chars()) {
+for (c in TextReader.new(OneByOne { b = "aé€😀".bytes() }).chars()) {
     println(c)
 }
-let t = TextReader.new(OneByOne { b = "é\nü".toBytes() })
+let t = TextReader.new(OneByOne { b = "é\nü".bytes() })
 println(t.readLine())
 println(t.readToEnd())
 println(t.readToEnd().length())

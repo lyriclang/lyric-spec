@@ -13,7 +13,7 @@
 //! | 3
 // §12 rule 19: a `\n` or a `\r\n` ends one, a `\r` alone is text, a last line without an end is one.
 import std.io { ByteReader, TextReader }
-let t = TextReader.new(ByteReader.new("a\nb\r\nc\rd\n\ne".toBytes()))
+let t = TextReader.new(ByteReader.new("a\nb\r\nc\rd\n\ne".bytes()))
 println(t.readLine())
 println(t.readLine())
 println((t.readLine() ?? "").length())

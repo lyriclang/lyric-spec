@@ -25,16 +25,16 @@
 // §12 rule 16: a `Signed`, a `TotalOrder`, a `Hashable`, a `Clone`, a `Default`: `std.math`'s functions and
 // `std.iter`'s take it, a list sorts it, a map keys it; a struct that holds it compares through its
 // `equals`. No `Integer`: that one is a fixed width.
-import std.math { BigInt, abs, signum, max, min }
+import std.math { BigInt, abs, signum, max, min, clamp }
 let huge = BigInt.parse("1000000000000000000000000000000")
 println(abs(-huge))
 println(signum(-huge))
 let three: BigInt = 3
-println(three.clamp(1, 5))
+println(clamp(three, 1, 5))
 let two64 = BigInt.parse("18446744073709551616")
 println(max(BigInt.from(2).pow(64), two64))
 println(min(two64, two64 * BigInt.from(2)))
-println(BigInt.from(11).clamp(0, 10))
+println(clamp(BigInt.from(11), 0, 10))
 let xs: BigInt[] = [1, 2, 3]
 println(xs.iter().sum())
 println(xs.iter().product())
