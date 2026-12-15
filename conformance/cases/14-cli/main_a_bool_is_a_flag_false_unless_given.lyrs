@@ -1,0 +1,10 @@
+//! run
+//! args: --verbose
+//! stdout:
+//! | true false
+//! since: 1.0.0
+
+// §14 rule 5.1: a `bool` is a flag `--name`, `false` unless it is given.
+fn main(verbose: bool, quiet: bool) {
+    println(f"{verbose} {quiet}")
+}

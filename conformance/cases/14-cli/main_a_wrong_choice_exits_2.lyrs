@@ -1,0 +1,17 @@
+//! run
+//! args: fastest
+//! exit: 2
+//! stderr:
+//! | error: invalid value 'fastest' for '<mode>': expected one of: fast-run, slow
+//! since: 1.0.0
+
+// §14 rule 5.4: an argument that does not fit is said with the usage line and ends with 2; a
+// choice names the variants it takes.
+enum Mode {
+    FastRun,
+    Slow,
+}
+
+fn main(mode: Mode) {
+    println("not reached")
+}

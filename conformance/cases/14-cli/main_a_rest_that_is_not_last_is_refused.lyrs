@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0912
+//! since: 1.0.0
+
+// §14 rule 5.1: a `string[]` takes the rest, so it is the last parameter.
+fn main(files: string[], pattern: string) {
+    println("x")
+}

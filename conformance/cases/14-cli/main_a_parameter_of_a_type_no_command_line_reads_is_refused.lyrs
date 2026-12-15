@@ -1,0 +1,14 @@
+//! check
+//! error: LYS-SEM0021
+//! since: 1.0.0
+
+// §14 rule 5.2, §4 rule 16: the types are `string`, `int`, `float`, `bool`, `char`, an enum
+// without payloads, `?T` of these and `string[]` for the rest; another is refused.
+struct Point {
+    x: int,
+    y: int,
+}
+
+fn main(at: Point) {
+    println(at.x)
+}

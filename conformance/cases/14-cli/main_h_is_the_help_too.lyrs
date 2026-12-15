@@ -1,0 +1,23 @@
+//! run
+//! args: -h
+//! exit: 0
+//! stdout:
+//! | Says hello.
+//! |
+//! | usage: main_h_is_the_help_too [options] <name>
+//! |
+//! | arguments:
+//! |   <name>      who to greet
+//! |
+//! | options:
+//! |   -h, --help  show this help
+//! since: 1.0.0
+
+// §14 rule 5.4: `-h` is `--help`; a script without a documentation comment gets the help of its
+// signature alone.
+
+/// Says hello.
+/// name: who to greet
+fn main(name: string) {
+    println("not reached")
+}

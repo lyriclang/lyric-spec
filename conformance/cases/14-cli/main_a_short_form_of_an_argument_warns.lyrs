@@ -1,0 +1,11 @@
+//! check
+//! warning: LYS-SEM0911
+//! since: 1.0.0
+
+// §14 rule 5.3: only a flag or an option has a short form.
+
+/// Does things.
+/// name (-n): who
+fn main(name: string) {
+    println("x")
+}

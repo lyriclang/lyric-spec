@@ -1,0 +1,11 @@
+//! run
+//! args: --nope
+//! exit: 2
+//! stderr:
+//! | error: unknown option '--nope'
+//! since: 1.0.0
+
+// §14 rule 5.4: an option the signature does not have is said with the usage line, exit 2.
+fn main(verbose: bool) {
+    println("not reached")
+}

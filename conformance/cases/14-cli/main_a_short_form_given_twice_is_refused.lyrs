@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0910
+//! since: 1.0.0
+
+// §14 rule 5.3: a short form twice is refused.
+
+/// Does things.
+/// verbose (-v): say more
+/// version2 (-v): the other
+fn main(verbose: bool, version2: bool) {
+    println("x")
+}

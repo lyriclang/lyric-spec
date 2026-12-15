@@ -1,0 +1,10 @@
+//! run
+//! args: a b c d
+//! stdout:
+//! | a ["b", "c", "d"]
+//! since: 1.0.0
+
+// §14 rule 5.1: a last `string[]` takes the rest.
+fn main(first: string, others: string[]) {
+    println(f"{first} {others}")
+}

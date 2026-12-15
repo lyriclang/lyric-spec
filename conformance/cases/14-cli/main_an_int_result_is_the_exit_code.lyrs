@@ -1,0 +1,12 @@
+//! run
+//! args: 4
+//! exit: 4
+//! stdout:
+//! | 4
+//! since: 1.0.0
+
+// §14 rule 5, §4 rule 16: `fn main(…): int` gives the exit code, with parameters too.
+fn main(n: int): int {
+    println(n)
+    return n
+}

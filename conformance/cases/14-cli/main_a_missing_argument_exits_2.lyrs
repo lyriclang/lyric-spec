@@ -1,0 +1,11 @@
+//! run
+//! args: one
+//! exit: 2
+//! stderr:
+//! | error: missing <second>
+//! since: 1.0.0
+
+// §14 rule 5.4: an argument that is not given is said with the usage line, exit 2.
+fn main(first: string, second: string) {
+    println("not reached")
+}

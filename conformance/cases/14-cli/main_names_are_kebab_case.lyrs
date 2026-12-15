@@ -1,0 +1,12 @@
+//! run
+//! args: --dry-run --out-dir=build --maxDepth=2
+//! exit: 2
+//! stderr:
+//! | error: unknown option '--maxDepth'
+//! since: 1.0.0
+
+// §14 rule 5.2: a name is written in kebab case, `dryRun` is `--dry-run`; the name as written in
+// the script is no option.
+fn main(dryRun: bool, outDir: string = "out", maxDepth: int = 1) {
+    println("not reached")
+}

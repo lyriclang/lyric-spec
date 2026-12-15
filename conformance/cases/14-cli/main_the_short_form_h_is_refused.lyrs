@@ -1,0 +1,11 @@
+//! check
+//! error: LYS-SEM0914
+//! since: 1.0.0
+
+// §14 rule 5.4: `-h` is the command line's own.
+
+/// Does things.
+/// host (-h): the host
+fn main(host: string = "x") {
+    println("x")
+}

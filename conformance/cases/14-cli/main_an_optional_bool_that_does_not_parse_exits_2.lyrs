@@ -1,0 +1,11 @@
+//! run
+//! args: --on maybe
+//! exit: 2
+//! stderr:
+//! | error: invalid value 'maybe' for '--on': expected true or false
+//! since: 1.0.0
+
+// §14 rule 5.1–2, 5.4: a `?bool` is an option with a value, read by `bool.parse`.
+fn main(on: ?bool) {
+    println("not reached")
+}

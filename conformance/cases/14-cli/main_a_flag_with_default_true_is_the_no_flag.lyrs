@@ -1,0 +1,11 @@
+//! run
+//! args: --no-color
+//! stdout:
+//! | false true
+//! since: 1.0.0
+
+// §14 rule 5.1: a `bool` with the default `true` is the flag `--no-name`; without it the value
+// stays `true`.
+fn main(color: bool = true, bold: bool = true) {
+    println(f"{color} {bold}")
+}

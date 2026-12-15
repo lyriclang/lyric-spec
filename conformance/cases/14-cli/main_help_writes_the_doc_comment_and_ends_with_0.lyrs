@@ -1,0 +1,49 @@
+//! run
+//! args: --help
+//! exit: 0
+//! stdout:
+//! | Copies the files.
+//! |
+//! | usage: main_help_writes_the_doc_comment_and_ends_with_0 [options] <source> [more...]
+//! |
+//! | arguments:
+//! |   <source>             the file to copy
+//! |   [more...]            further files
+//! |
+//! | options:
+//! |   -v, --verbose        say what is copied
+//! |   -m, --mode <mode>    how to copy (one of: fast, slow) (default: fast)
+//! |       --count <count>  how often (default: 2)
+//! |       --label <label>  a name
+//! |       --no-sync        do not sync
+//! |       --dry-run
+//! |   -h, --help           show this help
+//! since: 1.0.0
+
+// §14 rule 5.3–4: `--help` writes the documentation comment above `main` as the help — its first
+// line the description, each parameter's text, the short forms, the defaults — and ends with 0.
+enum Mode {
+    Fast,
+    Slow,
+}
+
+/// Copies the files.
+/// source: the file to copy
+/// verbose (-v): say what is copied
+/// mode (-m): how to copy
+/// count: how often
+/// label: a name
+/// sync: do not sync
+/// more: further files
+fn main(
+    source: string,
+    verbose: bool,
+    mode: Mode = Mode.Fast,
+    count: int = 2,
+    label: ?string,
+    sync: bool = true,
+    dryRun: bool,
+    more: string[]
+) {
+    println("not reached")
+}

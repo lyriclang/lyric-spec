@@ -94,7 +94,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     runs its bindings and statements first and `main` after them; `LYS-SEM0906` is retired. The
     entry's `main` returns `void` or `int`, and it may take parameters — those of
     [§14](14-cli.md) rule 5, another type refused (`LYS-SEM0021`). Embedded, a `main` is an
-    ordinary function.
+    ordinary function. Built (SCh).
 
 ## Deviations
 

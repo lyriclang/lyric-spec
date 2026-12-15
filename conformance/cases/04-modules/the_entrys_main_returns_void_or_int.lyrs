@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0021
+//! since: 1.0.0
+
+// §4 rule 16: the entry's `main` returns `void` or `int`.
+fn main(): string {
+    return "no"
+}

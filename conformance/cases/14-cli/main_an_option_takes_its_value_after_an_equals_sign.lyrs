@@ -1,0 +1,10 @@
+//! run
+//! args: --count=5 --name=a=b
+//! stdout:
+//! | 5 a=b
+//! since: 1.0.0
+
+// §14 rule 5.1: an option is also `--name=value`; the value is what follows the first `=`.
+fn main(count: int = 3, name: string = "x") {
+    println(f"{count} {name}")
+}

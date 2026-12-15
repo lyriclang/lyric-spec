@@ -1,0 +1,20 @@
+//! run
+//! args: fast-run --level=high
+//! stdout:
+//! | Mode.FastRun Level.High
+//! since: 1.0.0
+
+// §14 rule 5.2: an enum without payloads is a choice, its variants in kebab case.
+enum Mode {
+    FastRun,
+    Slow,
+}
+
+enum Level {
+    Low,
+    High,
+}
+
+fn main(mode: Mode, level: Level = Level.Low) {
+    println(f"{mode:?} {level:?}")
+}

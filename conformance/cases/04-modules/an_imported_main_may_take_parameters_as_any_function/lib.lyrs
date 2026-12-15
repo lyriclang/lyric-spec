@@ -1,0 +1,1 @@
+fn main(x: int, label: int[]): int = x * 2 + label.length()

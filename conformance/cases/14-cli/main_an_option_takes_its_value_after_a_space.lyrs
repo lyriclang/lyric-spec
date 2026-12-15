@@ -1,0 +1,10 @@
+//! run
+//! args: --count 5 --name abc
+//! stdout:
+//! | 5 abc
+//! since: 1.0.0
+
+// §14 rule 5.1: a parameter with a default is an option, `--name value`.
+fn main(count: int = 3, name: string = "x") {
+    println(f"{count} {name}")
+}

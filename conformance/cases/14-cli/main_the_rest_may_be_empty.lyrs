@@ -1,0 +1,10 @@
+//! run
+//! args: a
+//! stdout:
+//! | a 0
+//! since: 1.0.0
+
+// §14 rule 5.1: the rest is every argument the others leave, none included.
+fn main(first: string, others: string[]) {
+    println(f"{first} {others.length()}")
+}

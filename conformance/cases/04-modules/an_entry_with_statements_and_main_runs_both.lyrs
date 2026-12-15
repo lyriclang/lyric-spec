@@ -1,0 +1,15 @@
+//! run
+//! exit: 3
+//! stdout:
+//! | top
+//! | main
+//! since: 1.0.0
+
+// §4 rule 16 (07 Top): an entry that holds statements and `fn main` runs its statements first and
+// `main` after them; `fn main(): int` gives the exit code.
+println("top")
+
+fn main(): int {
+    println("main")
+    return 3
+}

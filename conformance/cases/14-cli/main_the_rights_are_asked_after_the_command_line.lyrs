@@ -1,0 +1,13 @@
+//! run
+//! args: a.txt
+//! exit: 2
+//! stderr-has: error[LYS-CAP0001]: the right 'file' was not given: import std.fs
+//! since: 1.0.0
+
+// §14 rule 5.5: where the command line fits, the rights follow: the right the script asks for
+// is missing.
+import std.fs { readText }
+
+fn main(path: string) {
+    println(readText(path))
+}

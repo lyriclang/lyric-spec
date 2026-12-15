@@ -1,0 +1,24 @@
+//! run
+//! args: --help
+//! exit: 0
+//! stdout:
+//! | Reads a file.
+//! |
+//! | usage: main_help_needs_no_arguments_and_no_right [options] <path>
+//! |
+//! | arguments:
+//! |   <path>      the file
+//! |
+//! | options:
+//! |   -h, --help  show this help
+//! since: 1.0.0
+
+// §14 rule 5.5: the help is written before the rights are asked for: the script imports
+// `std.fs` and is given no `--allow`, and ends with 0 — not with `LYS-CAP0001`.
+import std.fs { readText }
+
+/// Reads a file.
+/// path: the file
+fn main(path: string) {
+    println(readText(path))
+}

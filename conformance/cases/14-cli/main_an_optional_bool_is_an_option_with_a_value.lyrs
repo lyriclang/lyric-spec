@@ -1,0 +1,10 @@
+//! run
+//! args: --on true
+//! stdout:
+//! | true null
+//! since: 1.0.0
+
+// §14 rule 5.1–2: a `?bool` is no flag: it takes `true` or `false` as its value.
+fn main(on: ?bool, off: ?bool) {
+    println(f"{on} {off}")
+}

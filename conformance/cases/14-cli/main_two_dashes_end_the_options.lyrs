@@ -1,0 +1,10 @@
+//! run
+//! args: --loud -- --not-an-option -x
+//! stdout:
+//! | true ["--not-an-option", "-x"]
+//! since: 1.0.0
+
+// §14 rule 5.1: `--` ends the options; what follows is arguments, what looks like an option too.
+fn main(loud: bool, rest: string[]) {
+    println(f"{loud} {rest}")
+}

@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | statement
+//! | computed
+//! | 12
+//! since: 1.0.0
+
+// §14 rule 5.1, 5.5: the default of an option that is computed is evaluated where `main` is
+// called, after the statements, and not while the command line is read.
+fn pick(): int {
+    println("computed")
+    return 12
+}
+
+println("statement")
+
+fn main(n: int = pick()) {
+    println(n)
+}

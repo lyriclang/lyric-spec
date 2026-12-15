@@ -1,0 +1,12 @@
+//! run
+//! args: 12x
+//! exit: 2
+//! stderr:
+//! | error: invalid value '12x' for '<n>': expected an integer
+//! since: 1.0.0
+
+// §14 rule 5.2, 5.4: a value is read by its type's parse; one that does not read is said with the
+// usage line and ends with 2.
+fn main(n: int) {
+    println("not reached")
+}

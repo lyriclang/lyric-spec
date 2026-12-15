@@ -1,0 +1,11 @@
+//! run
+//! args: a b
+//! exit: 2
+//! stderr:
+//! | error: unexpected argument 'b'
+//! since: 1.0.0
+
+// §14 rule 5.4: without a rest, one argument more than the signature takes does not fit.
+fn main(first: string) {
+    println("not reached")
+}

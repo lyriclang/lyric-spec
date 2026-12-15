@@ -1,0 +1,11 @@
+//! run
+//! args: hello 7 2.5 x
+//! stdout:
+//! | hello|7|2.5|x
+//! since: 1.0.0
+
+// §14 rule 5.1–2: a parameter without a default is an argument, in order; each is read by its
+// type's parse (`char` as one character).
+fn main(word: string, count: int, ratio: float, letter: char) {
+    println(f"{word}|{count}|{ratio}|{letter}")
+}

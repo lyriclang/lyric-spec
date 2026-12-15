@@ -1,0 +1,14 @@
+//! run
+//! stdout:
+//! | true
+//! since: 1.0.0
+
+// §14 rule 5.1–2: `?T` of an enum is an option that is `null` unless it is given.
+enum Level {
+    Low,
+    High,
+}
+
+fn main(level: ?Level) {
+    println(level == null)
+}

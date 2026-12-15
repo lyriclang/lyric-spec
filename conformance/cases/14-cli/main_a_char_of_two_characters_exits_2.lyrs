@@ -1,0 +1,11 @@
+//! run
+//! args: ab
+//! exit: 2
+//! stderr:
+//! | error: invalid value 'ab' for '<letter>': expected one character
+//! since: 1.0.0
+
+// §14 rule 5.2, 5.4: a `char` is one character.
+fn main(letter: char) {
+    println("not reached")
+}

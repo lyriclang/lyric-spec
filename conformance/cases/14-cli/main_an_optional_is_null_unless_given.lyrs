@@ -1,0 +1,9 @@
+//! run
+//! stdout:
+//! | null null
+//! since: 1.0.0
+
+// §14 rule 5.1: a `?T` is an option that is `null` unless it is given.
+fn main(max: ?int, label: ?string) {
+    println(f"{max} {label}")
+}

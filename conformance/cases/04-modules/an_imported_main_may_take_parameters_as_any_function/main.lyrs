@@ -1,0 +1,9 @@
+//! run
+//! stdout:
+//! | 44
+//! since: 1.0.0
+
+// §4 rule 16: a `main` of an imported module is an ordinary function, whatever it takes.
+import lib as l
+
+println(l.main(21, [1, 2]))

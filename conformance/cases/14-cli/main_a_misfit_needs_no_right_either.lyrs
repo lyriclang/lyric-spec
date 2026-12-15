@@ -1,0 +1,15 @@
+//! run
+//! args: --nope
+//! exit: 2
+//! stdout:
+//! stderr:
+//! | error: unknown option '--nope'
+//! since: 1.0.0
+
+// §14 rule 5.5: a misfit is said before the rights are asked for: exit 2 for the misfit, no
+// `LYS-CAP0001` for the right the script lacks.
+import std.fs { readText }
+
+fn main(path: string = "x") {
+    println(readText(path))
+}

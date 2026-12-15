@@ -1,0 +1,12 @@
+//! run
+//! args: 2
+//! stdout:
+//! | 42
+//! since: 1.0.0
+
+// §4 rule 16: `main` may take parameters (§14 rule 5); it runs after the bindings.
+let base = 40
+
+fn main(n: int) {
+    println(base + n)
+}

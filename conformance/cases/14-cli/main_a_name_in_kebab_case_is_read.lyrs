@@ -1,0 +1,10 @@
+//! run
+//! args: --dry-run --out-dir=build --max-depth 2
+//! stdout:
+//! | true build 2
+//! since: 1.0.0
+
+// §14 rule 5.2: `dryRun` is `--dry-run`, `outDir` `--out-dir`, `maxDepth` `--max-depth`.
+fn main(dryRun: bool, outDir: string = "out", maxDepth: int = 1) {
+    println(f"{dryRun} {outDir} {maxDepth}")
+}

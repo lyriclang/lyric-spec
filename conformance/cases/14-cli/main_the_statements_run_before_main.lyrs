@@ -1,0 +1,17 @@
+//! run
+//! args: 3
+//! stdout:
+//! | statement 1
+//! | statement 2
+//! | main 3 2
+//! since: 1.0.0
+
+// §14 rule 5.5: the entry's bindings and statements run first, then `main` with the values.
+let twice = 2
+
+println("statement 1")
+println("statement 2")
+
+fn main(n: int) {
+    println(f"main {n} {twice}")
+}

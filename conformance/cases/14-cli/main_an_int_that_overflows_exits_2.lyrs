@@ -1,0 +1,11 @@
+//! run
+//! args: --n 99999999999999999999
+//! exit: 2
+//! stderr:
+//! | error: invalid value '99999999999999999999' for '--n': the integer is out of range
+//! since: 1.0.0
+
+// §14 rule 5.2, 5.4: a well-formed number beyond the type's range is a misfit too.
+fn main(n: int = 1) {
+    println("not reached")
+}

@@ -1,0 +1,15 @@
+//! run
+//! args: -v -n 4 -t x
+//! stdout:
+//! | true 4 x
+//! since: 1.0.0
+
+// §14 rule 5.3: `/// name (-x): text` gives the parameter the short form `-x`.
+
+/// Says things.
+/// verbose (-v): say more
+/// count (-n): how many
+/// tag (-t): a label
+fn main(verbose: bool, count: int = 1, tag: string = "") {
+    println(f"{verbose} {count} {tag}")
+}

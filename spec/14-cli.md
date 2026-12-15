@@ -46,6 +46,15 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       `-x`. A short form twice is refused; a line for a name `main` does not have is warned.
    4. `--help` and `-h` write the help and end with 0; an argument that does not fit is said
       with the usage line and ends with 2, as `std.cli` says it ([§12](12-stdlib.md) rule 36).
+   6. **What else holds.** A `char` is one character. A `bool`'s default is `true` or
+      `false` as written; the rest takes none; `?T` with a default is an option with it; a
+      `?bool` is an option with a value. A default is computed where `main` is called, after
+      the statements, and the help shows it where it is a literal. A `string[]` that is not
+      last is `LYS-SEM0912`; two parameters of one name on the command line `LYS-SEM0913`; a
+      parameter `help` or `version`, or the short form `-h`, `LYS-SEM0914`; a short form twice
+      `LYS-SEM0910`; a line for no parameter, and a short form of an argument, are warned
+      (`LYS-SEM0911`). The usage line names the script by its file's name without the
+      ending. Built (SCh).
    5. **Order.** The script is compiled; the command line is read — for the help and for a
       misfit nothing runs and no right is asked for; the rights ([§17](17-host.md)); the
       entry's bindings and statements; `main` with the values.

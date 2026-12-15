@@ -1,0 +1,11 @@
+//! run
+//! args: --ratio=abc
+//! exit: 2
+//! stderr:
+//! | error: invalid value 'abc' for '--ratio': expected a number
+//! since: 1.0.0
+
+// §14 rule 5.2, 5.4: a float is read by `float.parse`.
+fn main(ratio: float = 1.0) {
+    println("not reached")
+}

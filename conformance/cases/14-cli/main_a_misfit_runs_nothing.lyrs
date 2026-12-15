@@ -1,0 +1,14 @@
+//! run
+//! args: x
+//! exit: 2
+//! stdout:
+//! stderr:
+//! | error: invalid value 'x' for '<n>': expected an integer
+//! since: 1.0.0
+
+// §14 rule 5.5: for a misfit nothing runs: not the entry's statements.
+println("statement")
+
+fn main(n: int) {
+    println("main")
+}

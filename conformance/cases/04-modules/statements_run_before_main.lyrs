@@ -1,0 +1,12 @@
+//! run
+//! stdout:
+//! | top
+//! | main
+//! since: 1.0.0
+// §4 rule 16 (07 Top): the entry's statements and `fn main` run in that order; they are no longer
+// two entries (`LYS-SEM0906` is retired). The name no longer fits: statements_run_before_main.lyrs.
+println("top")
+
+fn main() {
+    println("main")
+}
