@@ -1,0 +1,13 @@
+//! run
+//! option: --allow=clock,file
+//! stdout:
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §17 rule 2.1: `clock` is a class like the others: `--allow` names it, between commas
+import std.fs { exists }
+import std.time.instant { Instant }
+
+println(exists("."))
+println(Instant.now().epochSecs() > 0)

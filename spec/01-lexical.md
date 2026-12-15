@@ -62,7 +62,10 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 2. **A pattern literal** ([15 C4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `re"…"` denotes a `Regex` ([§12](12-stdlib.md) rule
    39); its text is read as a raw string's, and the pattern is compiled when the script is: a
    pattern that does not compile is refused at its place within the literal. The prefix is the
-   contextual word `re` right before a `"`, as `r`, `b` and `f` are.
+   contextual word `re` right before a `"`, as `r`, `b` and `f` are: `re` elsewhere is a
+   name. The refusal is `LYS-LEX0902`, at the character of the pattern the engine names. A
+   `"` cannot stand in the literal (`Regex.parse` takes such a pattern), and there is no
+   form of several lines. A run compiles a pattern's text once. Built (SCd2).
 3. **A command literal** ([15 C2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `` $` `` opens it and the next `` ` `` closes it, on
    one line. Its text is a sequence of **words** apart by blanks. A word is made of bare text,
    of `"…"` and `'…'`, which keep blanks, and of holes `{expr}`, in any order without a blank

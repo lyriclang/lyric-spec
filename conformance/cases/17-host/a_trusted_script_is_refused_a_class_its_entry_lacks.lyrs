@@ -1,0 +1,27 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | trust 0
+//! | run 2
+//! | file refused true
+//! | os refused false
+//! since: 1.0.0
+
+// §17 rule 2.3: for a class its entry does not have, a trusted script is asked as any script is, for
+// that class alone; with no terminal that is `LYS-CAP0001`
+import std.fs { absolute, writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+writeText("tool.lyrs", "import std.os\nimport std.fs\n")
+let trust = Command { program = me, args = ["trust", "tool.lyrs", "--allow", "os"], env = config }.output()
+println(f"trust {trust.status.code() ?? -1}")
+let run = Command { program = me, args = ["run", "tool.lyrs"], env = config }.output()
+let said = string.fromUtf8(run.stderr)
+println(f"run {run.status.code() ?? -1}")
+println(f"file refused {said.contains("error[LYS-CAP0001]: the right 'file' was not given: import std.fs")}")
+println(f"os refused {said.contains("the right 'os'")}")

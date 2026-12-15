@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | true
+//! | false
+//! | 1
+//! | ["a", "b", "c"]
+//! | a#b#c
+//! | "abc"
+//! | "12"
+//! | "abc12"
+//! | null
+//! since: 1.0.0
+// §1 D3a rule 2: `re"…"` is a Regex, a Pattern, with no import; the string members that take a
+// pattern take it, and its own member gives the groups of the first match (§12 rule 39).
+println("v 42".contains(re"\d+"))
+println("v".contains(re"\d+"))
+println("a1b22c".find(re"\d+"))
+println("a1b22c".split(re"\d+").toArray())
+println("a1b22c".replace(re"\d+", "#"))
+if (let c = re"(?P<word>[a-z]+)(\d+)".captures("xx abc12 yy")) {
+    println(c["word"])
+    println(c[2])
+    println(c[0])
+    println(c["missing"])
+}

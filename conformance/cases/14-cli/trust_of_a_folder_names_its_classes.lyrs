@@ -1,0 +1,35 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | bare 2 true
+//! | allowed 0
+//! | listed true
+//! | word 2 true
+//! | missing 2 true
+//! since: 1.0.0
+
+// §14 rule 7: a folder asks for nothing itself, so its entry is made with `--allow`; a word that is
+// no class is `LYS-CLI0007`, and a path to trust is needed
+import std.fs { absolute, createDirAll }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+fn lyricScript(args: string[]): (int, string, string) {
+    let done = Command { program = me, args = args, env = config }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd(), string.fromUtf8(done.stderr))
+}
+
+createDirAll("tools")
+let bare = lyricScript(["trust", "tools"])
+println(f"bare {bare.0} {bare.2.contains("LYS-CLI0008")}")
+println(f"allowed {lyricScript(["trust", "tools", "--allow", "file,clock"]).0}")
+let listed = lyricScript(["trust", "--list"])
+println(f"listed {listed.1.startsWith("clock,file  ") && listed.1.endsWith("/tools")}")
+let word = lyricScript(["trust", "tools", "--allow", "disk"])
+println(f"word {word.0} {word.2.contains("LYS-CLI0007")}")
+let missing = lyricScript(["trust"])
+println(f"missing {missing.0} {missing.2.contains("LYS-CLI0008")}")

@@ -1,0 +1,17 @@
+//! run
+//! stdout:
+//! | 1
+//! | 11
+//! | 5
+//! | true
+//! since: 1.0.0
+// §1 D3a rule 2: the prefix is the contextual word `re` right before a `"`, as `r`, `b` and `f`
+// are; where no quote follows it, `re` is a name, a variable or a function, and a literal and
+// the name stand in one script.
+let re = 1
+println(re)
+fn are(n: int): int = n + 10
+println(are(re))
+let pre = 5
+println(pre)
+println("a1".contains(re"\d"))

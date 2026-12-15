@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | 0: 1
+//! | 1: 22
+//! | 2: 7
+//! | 3: none
+//! since: 1.0.0
+// §1 D3a rule 2: a literal evaluated again gives a pattern that matches as it did the turn
+// before: nothing the matching does is kept in it.
+let lines = ["a1", "b22", "c7", "none"]
+var i = 0
+while (i < lines.length()) {
+    if (let c = re"(\d+)".captures(lines[i])) {
+        println(f"{i}: {c[1] ?? "?"}")
+    } else {
+        println(f"{i}: none")
+    }
+    i += 1
+}

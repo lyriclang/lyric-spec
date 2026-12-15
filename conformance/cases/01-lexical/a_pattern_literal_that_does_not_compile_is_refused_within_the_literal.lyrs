@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-LEX0902
+//! stderr-has: :9:14
+// §1 D3a rule 2: a pattern that does not compile is refused when the script is compiled, at its
+// place within the literal: the `(` that never closes, line 9, column 14, the third character of
+// the pattern, not the start of the literal and not a run-time failure. The first literal is fine.
+println("x1".contains(re"\d+"))
+let p = re"ab(c"
+println("x".contains(p))

@@ -1,0 +1,38 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | trust 0 true
+//! | file true
+//! | list 0 true true
+//! | revoke 0
+//! | emptied 0 true
+//! | again 2 true
+//! since: 1.0.0
+
+// §14 rule 7: `trust PATH` writes an entry with the classes the script asks for — the clock, which a
+// run holds, apart —, `--list` prints the entries, `--revoke PATH` takes one away; the list is
+// `trust.toml` in the directory `LYRIC_SCRIPT_CONFIG` names
+import std.fs { absolute, exists, writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+fn lyricScript(args: string[]): (int, string, string) {
+    let done = Command { program = me, args = args, env = config }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd(), string.fromUtf8(done.stderr))
+}
+
+writeText("tool.lyrs", "import std.os\nimport std.fs\nimport std.time.instant { Instant }\n")
+let made = lyricScript(["trust", "tool.lyrs"])
+println(f"trust {made.0} {made.1.startsWith("trusted ") && made.1.endsWith("/tool.lyrs: file,os")}")
+println(f"file {exists("config/trust.toml")}")
+let listed = lyricScript(["trust", "--list"])
+println(f"list {listed.0} {listed.1.startsWith("file,os  ")} {listed.1.endsWith("/tool.lyrs")}")
+println(f"revoke {lyricScript(["trust", "--revoke", "tool.lyrs"]).0}")
+let emptied = lyricScript(["trust", "--list"])
+println(f"emptied {emptied.0} {emptied.1 == ""}")
+let again = lyricScript(["trust", "--revoke", "tool.lyrs"])
+println(f"again {again.0} {again.2.contains("LYS-CLI0009")}")

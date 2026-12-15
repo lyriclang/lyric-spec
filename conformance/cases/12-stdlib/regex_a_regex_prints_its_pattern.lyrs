@@ -1,0 +1,16 @@
+//! run
+//! stdout:
+//! | re"\d+"
+//! | [re"x", re"y+"]
+//! | re"a"b"
+//! | Captures { texts = ["a", "a", null], names = {} }
+//! since: 1.0.0
+// §12 rule 39: a Regex prints as the literal that makes it, its pattern between `re"` and `"` as
+// it stands; a value that holds one (a list of them) prints with it, and the groups of a match
+// print as the texts they took, `null` for a group that took no part.
+import std.regex { Regex }
+
+println(re"\d+")
+println([re"x", re"y+"])
+println(try! Regex.parse("a\"b"))
+println(re"(a)(b)?".captures("a"))

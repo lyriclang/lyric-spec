@@ -1,0 +1,13 @@
+//! run
+//! stdout:
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §17 rule 2.1: `std.time` and `std.random.system` ask for the class `clock`, which a run from the
+// command line holds: no `--allow`, no question — there is no terminal here to ask at
+import std.random.system { fresh }
+import std.time.instant { Instant }
+
+println(Instant.now().epochSecs() > 0)
+println(fresh().nextInt() != fresh().nextInt())

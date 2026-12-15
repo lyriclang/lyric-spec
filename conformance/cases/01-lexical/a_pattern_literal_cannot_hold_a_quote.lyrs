@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | true
+//! | false
+//! | ["say ", "hi", ""]
+//! since: 1.0.0
+// §1 D3a rule 2: a raw string ends at its first `"`, and a backslash does not escape it, so a
+// literal cannot hold a quote. A pattern with one is read from text: `Regex.parse`, whose string
+// carries the quote as any string does (or `\x22` in the pattern's own syntax).
+import std.regex { Regex }
+
+let quoted = try! Regex.parse("\"[a-z]+\"")
+println("say \"hi\"".contains(quoted))
+println("say hi".contains(quoted))
+println("say \"hi\"".split(try! Regex.parse("\"")).toArray())

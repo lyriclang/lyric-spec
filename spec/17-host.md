@@ -9,7 +9,7 @@ allocation budget, ownership and reload come with S8 — until then the design d
 
 1. **Rights** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [12 Rechte](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). A module of the standard
    library that reaches outside the script belongs to a **class of rights** — `file`, `net`,
-   `process`, `os` (the environment, signals, the clock, unseeded randomness), `native`; a
+   `process`, `os` (the environment, signals), `clock` (rule 2), `native`; a
    program asks for the classes its imports reach, each with its import, and the module's
    bytecode carries them, so a cached module asks as the compiled one does. They are checked
    when the module is loaded, before anything runs: nothing is given unless the run gives it —
@@ -18,8 +18,8 @@ allocation budget, ownership and reload come with S8 — until then the design d
    its import, and asks once; else every missing right is reported at once, with its import
    (`LYS-CAP0001`), exit 2. `check` asks for none. A script holds no rights of its own: not in
    its frontmatter, not in a manifest. The standard library's table: `std.fs` asks for `file`;
-   `std.net` and `std.http` for `net`; `std.process` for `process`; `std.os`, `std.time` and
-   `std.random.system` for `os`; every other module of it for none, `std.random` among them; a module of it
+   `std.net` and `std.http` for `net`; `std.process` for `process`; `std.os` for `os`; `std.time` and
+   `std.random.system` for `clock` (rule 2); every other module of it for none, `std.random` among them; a module of it
    that imports another asks for nothing by that import (S7h3: `std.process` imports `std.os`)
    ([§12 rule 18](12-stdlib.md)) — a module below a row counts as the row (`std.fs.glob` asks for
    `file`).
@@ -47,6 +47,15 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    4. **Own text.** The texts of `-e`, `--begin` and `--end` hold the classes they ask for
       ([§14](14-cli.md) rule 6). A script read from standard input holds what the run gives.
    5. **A command literal** asks for `process` ([§8](08-expressions.md) rule 7).
+   6. **The list's shape.** A table per path, `[trust."C:/dir/tool.lyrs"]` with `classes =
+      ["file", "os"]`; paths canonical with `/`, classes sorted. The directory is
+      `LYRIC_SCRIPT_CONFIG`, else `%APPDATA%\lyric-script` on Windows and
+      `$XDG_CONFIG_HOME/lyric-script` or `~/.config/lyric-script` elsewhere. Several entries
+      that cover a script give it the classes of all. *Always* adds the classes asked for to
+      an entry there is; classes the run was given by `--allow` are not written. The list is
+      read only where a run lacks a right; a list that cannot be read ends that run
+      (`LYS-CLI0010`, exit 2). `clock` is never written. An empty answer is `N`; `y` is `j`.
+      Items 1–3 and 6 are built (SCg); item 4 comes with one-liners, item 5 with the literal.
 
 ## Scope
 

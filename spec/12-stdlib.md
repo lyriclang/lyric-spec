@@ -598,7 +598,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     The syntax is RE2's: no backreference and no lookaround, each a `RegexError`, whose
     `offset` counts the pattern's bytes. `matchBefore` is the earliest start of a match that
     ends at the byte, and `^`, `$` and `\b` see the end of the text there. `replace` takes its
-    replacement as written, no `$1`. The adapter is built (SCd1), the literal not yet.
+    replacement as written, no `$1`. A `Regex` prints as its literal, `re"…"`, its text unescaped. Built (SCd1, SCd2).
 40. **`ProcessError`**, in `std.process`: `struct ProcessError :: Error { program: string, code:
     ?int, signal: ?Signal }`, what a command literal throws ([§8](08-expressions.md) rule 7);
     its message names the program and the code or the signal.

@@ -1,0 +1,12 @@
+//! run
+//! exit: 2
+//! stderr-has: error[LYS-CAP0001]: the right 'os' was not given: import std.os
+//! since: 1.0.0
+
+// §17 rule 2.1: `os` keeps the environment and what names the machine; the clock a run holds does not
+// give it
+import std.os { env }
+import std.time.instant { Instant }
+
+println(Instant.now().epochSecs() > 0)
+println(env("HOME") ?? "")

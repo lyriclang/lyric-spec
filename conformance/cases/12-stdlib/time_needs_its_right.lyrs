@@ -1,9 +1,9 @@
 //! run
-//! exit: 2
-//! stderr-has: LYS-CAP0001
+//! stdout:
+//! | true
 //! since: 1.0.0
 
-// §12 rule 29: of the right `os`, and so is the moment alone
+// §12 rule 29: of the right `clock`, which a run from the command line holds, and so is the moment alone
 import std.time.instant { Instant }
 
 println(Instant.now().epochSecs() > 0)

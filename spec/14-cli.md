@@ -69,7 +69,10 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       it has the rights `--allow` and `-A` give it.
 7. **`lyric-script trust`** ([01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)): `trust PATH [--allow CLASSES]` writes an entry
    for a script or a folder, with the classes named or those the script asks for; `trust
-   --list` prints the entries; `trust --revoke PATH` removes one ([§17](17-host.md) rule 2).
+   --list` prints the entries, a line `classes  path` each, `-` for none; `trust --revoke
+   PATH` removes one, and a path that is no entry is refused (`LYS-CLI0009`), a script below
+   a trusted folder among them ([§17](17-host.md) rule 2). `trust PATH` replaces the classes
+   of an entry there is. A folder needs `--allow` (`LYS-CLI0008`). Built (SCg).
 
 ## Deviations (skeleton, written with later milestones)
 

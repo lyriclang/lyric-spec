@@ -1,0 +1,16 @@
+//! run
+//! stdout:
+//! | true
+//! | false
+//! | 3.14
+//! | a b c
+//! since: 1.0.0
+// §1 D3a rule 2: the text of `re"…"` is read as a raw string's, no escape is processed by the
+// lexer: `re"\d+\.\d+"` is the pattern `\d+\.\d+`, so the dot is a dot and not any character.
+println("pi is 3.14".contains(re"\d+\.\d+"))
+println("pi is 3x14".contains(re"\d+\.\d+"))
+let found = "pi is 3.14 or so".find(re"\d+\.\d+")
+if (let at = found) {
+    println("pi is 3.14 or so"[at..at + 4])
+}
+println("a \t b\tc".replace(re"\s+", " "))
