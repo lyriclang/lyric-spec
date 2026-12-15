@@ -1,0 +1,19 @@
+//! check
+//! error: LYS-PAR0066
+//! stderr-has: :14:16
+//! stderr-has: I & J
+//! since: 1.0.0
+// §1 rule 2 (Lyric 5 02 §1 rule 6): several interfaces after `::` as a list in brackets are refused
+// once, at the list, with `&` as the fix; the declaration is read as if written with `&`.
+interface Named {
+    fn name(): string
+}
+interface Shown {
+    fn show(): string
+}
+struct User :: [Named, Shown] {
+    fn name(): string = "u"
+    fn show(): string = "U"
+}
+fn main() {
+}

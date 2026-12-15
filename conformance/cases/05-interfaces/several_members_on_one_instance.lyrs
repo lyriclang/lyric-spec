@@ -29,7 +29,7 @@ extend Cell<int> {
     fn g(): int = 10
     fn g(a: int): int = a * 2
 }
-extend Cell<int> :: [From<string>, From<bool>] {
+extend Cell<int> :: From<string> & From<bool> {
     static fn from(s: string): Cell<int> = Cell<int> { v = 1 }
     static fn from(b: bool): Cell<int> = Cell<int> { v = 2 }
 }
@@ -59,7 +59,7 @@ println(e.v)
 interface Show<T> {
     fn show(x: T): string
 }
-extend Cell<int> :: [Show<int>, Show<string>] {
+extend Cell<int> :: Show<int> & Show<string> {
     fn show(x: int): string = f"int {x}"
     fn show(x: string): string = f"str {x}"
 }

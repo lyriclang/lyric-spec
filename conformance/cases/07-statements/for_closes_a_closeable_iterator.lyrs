@@ -8,7 +8,7 @@
 //! | 7
 //! since: 1.0.0
 // §7 rule 7: a Closeable iterator is closed at the loop's end, at a `break`, at a `return`.
-class Lines :: [Iterator, Closeable] {
+class Lines :: Iterator & Closeable {
     type Item = string
     var left: int = 2
     fn next(): ?string {

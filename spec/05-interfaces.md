@@ -12,7 +12,7 @@ S7, `Debug` and `Display` (S7e3).
 
 1. **Interfaces and conformance.** Lyric 5 §1 rules 1–3 apply: `interface I :: [P] { … }` with
    abstract members and defaults, parents; a struct, a class or an enum conforms in its list —
-   one interface bare, `:: I`, several in brackets — or in `extend T :: [I] { … }`; every
+   one interface bare, `:: I`, several joined by `&`, `:: I & J`, each of which the type is (Lyric 5.0 §2 §1 rule 6; a list, `:: [I, J]` or `:: I, J`, is refused, `LYS-PAR0066`; `:: [I]` stays) — or in `extend T :: [I] { … }`; every
    abstract member of the chain with its exact signature (`LYS-SEM0020`, `LYS-SEM0042`); a
    list names interfaces only (`LYS-SEM0078`). A default's `this` is the interface value, so a
    call on it dispatches again (§2 rule 3).
@@ -217,7 +217,7 @@ S7, `Debug` and `Display` (S7e3).
    blocks belongs to each block: the unqualified call is refused (`LYS-SEM0122`); the qualified
    call, an interface value, a constraint and a default of the interface reach each. Members of one
    name and count stand side by side where each answers its own instance of one generic interface
-   — `struct Label :: [From<int>, From<string>]`, or an operator's conformance block,
+   — `struct Label :: From<int> & From<string>`, or an operator's conformance block,
    `extend V :: [Mul<float>]`, beside the type's own `mul` —; two answering one instance are
    refused (`LYS-SEM0085`). A call chooses among them by the arguments' types: the member whose
    parameters take them, of several the one whose parameters are those types, a literal its
@@ -230,7 +230,7 @@ S7, `Debug` and `Display` (S7e3).
    conformance's — `Mul<float>` answers `Out = float` beside the type's `Mul`, and `T :: [Mul<float>]`
    reads that answer. The prelude gives `int` `Add<float>`, `Sub<float>`, `Mul<float>`,
    `Div<float>` and `Rem<float>`, `Out = float`, and `float` the same over `int` ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)):
-   `T :: [Add<float, Out = float>]` takes either. A block on one instance (`extend Box<int>`;
+   `T :: Add<float, Out = float>` takes either. A block on one instance (`extend Box<int>`;
    S7f3) holds several as well, beside its template's at another count: the set is the instance's,
    and a conformance of the template still reaches the template's member.
 19. **`Clone` and `Default`** (Lyric 5 §14 rules 1–4; Script [05 D13](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md); S7c6c1). The prelude declares

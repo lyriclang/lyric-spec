@@ -18,13 +18,13 @@ interface Make {
     static fn make(n: int): Self
     static fn twice(n: int): Self = Self.make(n * 2)
 }
-struct P :: [Equal, Make] {
+struct P :: Equal & Make {
     x: int
 
     fn same(o: P): bool = this.x == o.x
     static fn make(n: int): P = P { x = n }
 }
-extend int :: [Equal, Make] {
+extend int :: Equal & Make {
     fn same(o: int): bool = this == o
     static fn make(n: int): int = n
 }

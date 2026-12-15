@@ -9,6 +9,6 @@ interface A {
 interface B {
     fn d(): int = 2
 }
-struct S :: [A, B] {
+struct S :: A & B {
     x: int
 }

@@ -17,7 +17,7 @@
 struct Meters {
     v: int
 }
-struct Cm :: [From<Meters>, From<int>] {
+struct Cm :: From<Meters> & From<int> {
     v: int,
     static fn from(m: Meters): Cm = Cm { v = m.v * 100 }
     static fn from(n: int): Cm = Cm { v = n }

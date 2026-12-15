@@ -22,7 +22,7 @@ struct Cm :: [From<Meters>] {
     v: int,
     static fn from(m: Meters): Cm = Cm { v = m.v * 100 }
 }
-struct Mm :: [From<Cm>, From<Meters>] {
+struct Mm :: From<Cm> & From<Meters> {
     v: int,
     static fn from(c: Cm): Mm = Mm { v = c.v * 10 }
     static fn from(m: Meters): Mm = Mm { v = m.v * 1000 }
@@ -39,7 +39,7 @@ enum Tag :: [From<int>] {
 extend string :: [From<Meters>] {
     static fn from(m: Meters): string = f"{m.v}m"
 }
-struct Label :: [From<(int, int)>, From<?int>, From<int[]>] {
+struct Label :: From<(int, int)> & From<?int> & From<int[]> {
     v: int,
     static fn from(p: (int, int)): Label = Label { v = p.0 }
     static fn from(p: ?int): Label = Label { v = p ?? 0 }

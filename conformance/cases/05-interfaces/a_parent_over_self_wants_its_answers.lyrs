@@ -9,7 +9,7 @@
 // §5 rule 22 (Lyric 5 §8 rule 7): a type that lists an interface implements its parents over
 // `Self` and answers as they are fixed; a parent not fixed answers its own way, so through a
 // constraint `a + b` is a `T.Out`, no `T`.
-interface Ring :: [Add<Out = Self>, Mul<Out = Self>] {
+interface Ring :: Add<Out = Self> & Mul<Out = Self> {
     static let zero: Self
 }
 struct V :: Ring {
@@ -17,7 +17,7 @@ struct V :: Ring {
     static let zero: V = V { x = 0 }
     fn add(o: V): V = V { x = this.x + o.x }
 }
-struct W :: [Ring, Add] {
+struct W :: Ring & Add {
     x: int
     type Out = int
     static let zero: W = W { x = 0 }

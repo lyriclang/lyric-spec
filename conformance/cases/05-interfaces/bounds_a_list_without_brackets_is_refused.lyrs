@@ -1,0 +1,21 @@
+//! check
+//! error: LYS-PAR0066
+//! stderr-has: :15:16
+//! stderr-has: I & J
+//! since: 1.0.0
+// §1 rule 2 (Lyric 5 02 §1 rule 6): several interfaces after `::` as a list without brackets are
+// refused as well, once, at the list; in a type parameter's constraint a comma begins the next
+// parameter, so `fn pick<T :: Named, U>` is no list.
+interface Named {
+    fn name(): string
+}
+interface Shown {
+    fn show(): string
+}
+struct User :: Named, Shown {
+    fn name(): string = "u"
+    fn show(): string = "U"
+}
+fn pick<T :: Named, U>(a: T, b: U): T = a
+fn main() {
+}

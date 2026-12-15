@@ -8,7 +8,7 @@
 // fix a parent's associated type to it — through `T :: [Ring]`, `a + b` is a `T`; a type that
 // lists `Ring` takes `Add<Self>` and `Mul<Self>` along, its members from the same list; in the
 // interface's own defaults `Self` is one too.
-interface Ring :: [Add<Out = Self>, Mul<Out = Self>] {
+interface Ring :: Add<Out = Self> & Mul<Out = Self> {
     static let zero: Self
     static let one: Self
     fn twice(): Self = this + this

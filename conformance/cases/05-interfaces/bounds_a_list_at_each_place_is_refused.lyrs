@@ -1,0 +1,32 @@
+//! check
+//! error: LYS-PAR0066
+//! stderr-has: :20:12
+//! stderr-has: :21:11
+//! stderr-has: :22:16
+//! stderr-has: :24:13
+//! stderr-has: :25:11
+//! stderr-has: :27:13
+//! stderr-has: :29:18
+//! since: 1.0.0
+// §1 rule 2 (Lyric 5 02 §1 rule 6): the list is refused at every place a bound stands — a class, an
+// enum, an interface, an extend block, a function's type parameter, an extend block's type
+// parameter and an associated type's bound — each once, at its list, and nothing else is said.
+interface Named {
+    fn name(): string
+}
+interface Shown {
+    fn show(): string
+}
+class C :: [Named, Shown] { }
+enum E :: [Named, Shown] { X }
+interface I :: [Named, Shown] { }
+struct S { }
+extend S :: [Named, Shown] { }
+fn f<T :: [Named, Shown]>(x: T): int = 0
+struct Box<T> { v: T }
+extend<T :: [Named, Shown]> Box<T> { }
+interface Source {
+    type Item :: Named, Shown
+}
+fn main() {
+}

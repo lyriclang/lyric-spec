@@ -15,7 +15,7 @@ interface A {
 interface B {
     fn d(): int = 2
 }
-struct T :: [A, B] {
+struct T :: A & B {
     x: int
 
     fn d(): int = 3

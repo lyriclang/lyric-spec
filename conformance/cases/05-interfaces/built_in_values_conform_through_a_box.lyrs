@@ -15,7 +15,7 @@ interface Named {
 interface Num {
     fn twice(): int
 }
-extend int :: [Named, Num] {
+extend int :: Named & Num {
     fn name(): string = if (this > 0) "pos" else "neg"
     fn twice(): int = this * 2
 }

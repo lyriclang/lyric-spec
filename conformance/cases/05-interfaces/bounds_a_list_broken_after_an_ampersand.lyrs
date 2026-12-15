@@ -1,0 +1,41 @@
+//! run
+//! stdout:
+//! | 6
+//! | 6
+//! | 6
+//! since: 1.0.0
+// 01 D1 (a line end after or before `&` continues the line): a long list of bounds may be broken
+// after its `&`, or before it, over several lines, in a conformance and in a type parameter's
+// constraint; the bitwise `&` of an expression is the same token.
+interface A {
+    fn a(): int
+}
+interface B {
+    fn b(): int
+}
+interface D {
+    fn d(): int
+}
+struct S :: A &
+    B &
+    D {
+    fn a(): int = 1
+    fn b(): int = 2
+    fn d(): int = 3
+}
+class K :: A
+    & B
+    & D {
+    fn a(): int = 1
+    fn b(): int = 2
+    fn d(): int = 3
+}
+fn total<T :: A &
+    B &
+    D>(x: T): int = x.a() + x.b() + x.d()
+fn main() {
+    println(total(S { }))
+    println(total(K { }))
+    println(7 &
+        6)
+}

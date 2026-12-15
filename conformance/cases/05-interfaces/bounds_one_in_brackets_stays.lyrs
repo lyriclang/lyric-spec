@@ -1,0 +1,27 @@
+//! run
+//! stdout:
+//! | 3
+//! | 6
+//! | 3
+//! since: 1.0.0
+// §1 rule 2 (Lyric 5 02 §1 rule 6): one interface in brackets, `:: [I]`, is the set of one and so
+// that interface; it stands beside the bare form, and a comma after it, `[I,]`, keeps the one.
+interface Named {
+    fn n(): int
+}
+struct A :: [Named] {
+    fn n(): int = 1
+}
+struct B :: [Named,] {
+    fn n(): int = 2
+}
+class C :: Named {
+    fn n(): int = 3
+}
+fn twice<T :: [Named]>(x: T): int = x.n() * 2
+fn plain<T :: Named>(x: T): int = x.n()
+fn main() {
+    println(A { }.n() + B { }.n())
+    println(twice(C { }))
+    println(plain(C { }))
+}

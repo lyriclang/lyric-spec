@@ -1,0 +1,95 @@
+//! run
+//! stdout:
+//! | 18
+//! | 5
+//! | 9
+//! | rex 10 1
+//! | 30
+//! | 3
+//! | 3
+//! | int 1 str a
+//! since: 1.0.0
+// §1 rule 2 (Lyric 5 02 §1 rule 6): after `::` stands what a type is, one interface or several
+// joined by `&`, each of which it is — at a type parameter of a function, of an extend block and of
+// a type, after an extend block's `::`, a struct's, a class's, an enum's, an interface's, an
+// associated type's bound, with its own `by` for each element, and as two instances of one interface.
+interface Named {
+    fn name(): string
+}
+interface Aged {
+    fn age(): int
+}
+interface Walker {
+    fn walk(): int
+}
+struct Legs :: Walker {
+    fn walk(): int = 10
+}
+struct Cat :: Named & Aged {
+    fn name(): string = "tom"
+    fn age(): int = 3
+}
+class Owl :: Named & Aged {
+    fn name(): string = "hoot"
+    fn age(): int = 5
+}
+enum Mood :: Named & Aged {
+    Calm, Wild
+    fn name(): string = "mood"
+    fn age(): int = match (this) {
+        .Calm => 1,
+        .Wild => 2,
+    }
+}
+interface Pet :: Named & Aged {
+    fn tag(): string = f"{this.name()}{this.age()}"
+}
+struct Fish { }
+extend Fish :: Named & Aged {
+    fn name(): string = "nemo"
+    fn age(): int = 1
+}
+class Dog :: Walker by legs & Named {
+    var legs: Legs = Legs { }
+    fn name(): string = "rex"
+}
+// a type parameter of a function
+fn sum<T :: Named & Aged>(a: T, b: T): int = a.age() + b.age()
+// a type parameter of a type
+struct Pair<T :: Named & Aged> {
+    first: T
+    second: T
+}
+// a type parameter of an extend block, and an extend block's own `::`
+extend<T :: Named & Aged> Pair<T> :: Aged & Named {
+    fn age(): int = this.first.age() + this.second.age()
+    fn name(): string = this.first.name()
+}
+// an associated type's bound
+interface Source {
+    type Item :: Named & Aged
+    fn first(): Self.Item
+}
+struct Cats :: Source {
+    type Item = Cat
+    fn first(): Cat = Cat { }
+}
+fn firstAge<S :: Source>(s: S): int = s.first().age()
+// two instances of one interface
+struct Label :: From<int> & From<string> {
+    text: string
+    static fn from(v: int): Label = Label { text = f"int {v}" }
+    static fn from(v: string): Label = Label { text = f"str {v}" }
+}
+fn make<T :: From<int> & From<string>>(): T = T.from(1)
+fn main() {
+    println(sum(Cat { }, Cat { }) + sum(Owl { }, Owl { }) + sum(Mood.Calm, Mood.Wild) - 1)
+    println(Owl { }.age())
+    println(Pair { first = Cat { }, second = Cat { } }.age() + firstAge(Cats { }))
+    let d = Dog { }
+    println(f"{d.name()} {d.walk()} {Fish { }.age()}")
+    println(sum(Fish { }, Fish { }) * 15)
+    println(firstAge(Cats { }))
+    println(Pair { first = Mood.Calm, second = Mood.Wild }.age())
+    println(f"{make<Label>().text} {Label.from("a").text}")
+}

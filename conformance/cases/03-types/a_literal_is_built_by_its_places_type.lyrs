@@ -11,14 +11,14 @@
 //! | -1
 // §3 rule 14 (03 Lit): a literal where its place's type conforms is built by the type's member —
 // a binding, an optional's value, an argument, a type parameter's; `true` and `null` too.
-struct Money :: [FromIntLiteral, FromStringLiteral, FromFloatLiteral] {
+struct Money :: FromIntLiteral & FromStringLiteral & FromFloatLiteral {
     cents: int
 
     static fn fromIntLiteral(v: int): Money = Money { cents = v * 100 }
     static fn fromStringLiteral(v: string): Money = Money { cents = 1 }
     static fn fromFloatLiteral(v: float): Money = Money { cents = (v * 100.0) as int }
 }
-class Flag :: [FromBoolLiteral, FromNullLiteral] {
+class Flag :: FromBoolLiteral & FromNullLiteral {
     var on: int = 0
 
     static fn fromBoolLiteral(v: bool): Flag {

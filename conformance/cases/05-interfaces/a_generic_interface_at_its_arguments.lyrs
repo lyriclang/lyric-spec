@@ -15,7 +15,7 @@ interface Source<T> {
 interface Sink<T> {
     fn put(x: T): int
 }
-class Counter :: [Source<int>, Sink<string>] {
+class Counter :: Source<int> & Sink<string> {
     var n: int = 0
     fn take(): int {
         this.n += 1

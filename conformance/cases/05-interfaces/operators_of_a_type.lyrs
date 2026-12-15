@@ -6,7 +6,7 @@
 //! since: 1.0.0
 // §5 rule 17 (Lyric 5 §12 rules 1–2, 7): `a + b` through the conformance the right operand's type
 // picks, an `int` literal adapting; over `T :: [Add<Out = T>]` the scalars and a type alike.
-struct V :: [Add, Sub, Mul<float>] {
+struct V :: Add & Sub & Mul<float> {
     x: float,
     y: float,
     fn add(rhs: V): V = V { x = this.x + rhs.x, y = this.y + rhs.y }

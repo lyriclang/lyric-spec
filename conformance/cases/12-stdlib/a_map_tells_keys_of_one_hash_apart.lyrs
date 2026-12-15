@@ -7,7 +7,7 @@
 //! since: 1.0.0
 // §12 rule 5: keys of one hash stand apart by their `equals` — a key's own `hash` (§5 rule 20)
 // may give every key the same.
-class K :: [Hashable, Equatable] {
+class K :: Hashable & Equatable {
     id: int,
     fn hash(h: Hasher) {
         h.writeInt(0)

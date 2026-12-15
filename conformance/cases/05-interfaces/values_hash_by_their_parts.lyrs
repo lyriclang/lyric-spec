@@ -20,7 +20,7 @@ enum E {
     A(int),
     B(int),
 }
-class Key :: [Hashable, Equatable] {
+class Key :: Hashable & Equatable {
     id: int
 }
 println(f"{hashOf(1) == hashOf(1)} {hashOf(1) == hashOf(2)} {hashOf("ab") == hashOf("ab")} {hashOf("ab") == hashOf("ba")} {hashOf('c') == hashOf('c')}")
