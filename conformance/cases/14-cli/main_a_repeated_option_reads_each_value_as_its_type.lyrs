@@ -1,0 +1,10 @@
+//! run
+//! args: --n 1 --n=2 --n 30
+//! stdout:
+//! | 33
+//! since: 1.0.0
+
+// §14 rule 5.1–2: a repeated option's elements are `int`, `float`, `char`, an enum… read as a single option's are.
+fn main(n: int[], label: string = "x") {
+    println(n.sum())
+}

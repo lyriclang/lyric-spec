@@ -1,0 +1,6 @@
+import self.util { base }
+import self { net.http }
+
+pub fn seven(): int = base() + 1
+
+pub fn viaSelf(): int = http.get() + 1

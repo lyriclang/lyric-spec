@@ -1,0 +1,11 @@
+//! check
+//! warning: LYS-SEM0072
+//! since: 1.0.0
+// §4 rule 3 (rule 1b): an import nothing uses is warned in a block too, at the leaf: `thrice` is
+// never used there.
+fn first(): int {
+    import tools { math { twice, thrice } };
+    return twice(1)
+}
+
+println(first())

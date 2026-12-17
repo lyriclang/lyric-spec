@@ -1,0 +1,10 @@
+//! check
+//! warning: LYS-SEM0072
+//! since: 1.0.0
+// §4 rule 3 (rule 1): an import nothing uses is warned in every form, a leaf of a group at the
+// leaf: `thrice` is never used.
+import tools {
+    math { twice, thrice },
+}
+
+println(twice(1))

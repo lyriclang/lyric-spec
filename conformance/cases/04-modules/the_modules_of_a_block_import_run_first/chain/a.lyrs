@@ -1,0 +1,8 @@
+import chain.log { mark }
+
+fn viaBlock(): string {
+    import chain.b { B };
+    return mark("a+" + B)
+}
+
+pub let A = viaBlock()

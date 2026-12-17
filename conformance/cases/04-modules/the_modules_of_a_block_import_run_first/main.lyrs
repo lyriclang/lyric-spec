@@ -1,0 +1,24 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | init b
+//! | init a+b
+//! | main
+//! | a+b
+// §2 rule 2 (§4 rule 1b): a module only a block imports is a module of the program: its bindings
+// are filled before the entry runs, each module after the ones it imports, in the order a top-level
+// import would give — also where the import stands in a lambda, a method or another module.
+struct Holder {
+    n: int,
+
+    fn get(): string {
+        let read = (): string => {
+            import chain.a { A };
+            A
+        };
+        return read()
+    }
+}
+
+println("main")
+println(Holder { n = 1 }.get())

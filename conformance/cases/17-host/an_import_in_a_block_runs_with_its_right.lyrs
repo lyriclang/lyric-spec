@@ -1,0 +1,13 @@
+//! run
+//! option: --allow=file
+//! stdout:
+//! | true
+//! since: 1.0.0
+// §17 rule 1 (04 §4 rule 1b): with the right given, the block's import runs; the right is the
+// module's class, whether the import stands at the top or in a block.
+fn present(): bool {
+    import std.fs { exists };
+    return exists(".")
+}
+
+println(present())

@@ -1,0 +1,10 @@
+//! run
+//! args: --files a --files b
+//! stdout:
+//! | ["a", "b"]
+//! since: 1.0.0
+
+// §14 rule 5.1: a last list WITH a default is such an option too (a default makes an option); without one it stays the rest.
+fn main(files: string[] = []) {
+    println(f"{files}")
+}

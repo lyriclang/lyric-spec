@@ -1,0 +1,11 @@
+//! run
+//! stdout:
+//! | [1, 2] ["x"]
+//! since: 1.0.0
+
+// §14 rule 5.1: a repeated option not given is its default expression, any list of its type.
+fn pair(): int[] = [1, 2]
+
+fn main(n: int[] = pair(), s: string[] = ["x"]) {
+    println(f"{n} {s}")
+}

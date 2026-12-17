@@ -1,0 +1,14 @@
+//! check
+//! error: LYS-RES0001
+//! since: 1.0.0
+// §4 rule 1a (rule 1b): the rules of a single import hold in a block: a name bound again to what it
+// already names is refused. The same name in two blocks, or in a block and at the top, is no repeat.
+import tools.math { twice }
+
+fn first(): int {
+    import tools.math { twice };
+    import tools.math { twice };
+    return twice(1)
+}
+
+println(first() + twice(2))

@@ -1,0 +1,8 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 6 9
+// §4 rule 2: `pub import` of a group passes on what each of its leaves binds.
+import front { twice, three }
+
+println(f"{twice(3)} {three(3)}")

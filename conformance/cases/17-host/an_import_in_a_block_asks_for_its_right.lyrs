@@ -1,0 +1,23 @@
+//! run
+//! exit: 2
+//! stderr-has: error[LYS-CAP0001]: the right 'file' was not given: import std.fs
+//! stderr-has: error[LYS-CAP0001]: the right 'os' was not given: import std.os
+//! since: 1.0.0
+// §17 rule 1 (04 §4 rule 1b): an import in a block asks for the right of its module as one at the
+// top does — in a function, a lambda's body, a nested block — before anything runs, at the line of
+// the import, with no terminal every missing right at once.
+fn present(): bool {
+    import std.fs { exists };
+    return exists(".")
+}
+
+let home = (): string => {
+    if (true) {
+        import std.os { env };
+        return env("HOME") ?? ""
+    }
+    return ""
+}
+
+println(present())
+println(home())

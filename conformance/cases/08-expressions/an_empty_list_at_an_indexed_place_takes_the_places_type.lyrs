@@ -1,0 +1,24 @@
+//! run
+//! stdout:
+//! | {"a": {1: [1.0], 2: []}}
+//! | [[], [3]]
+//! | {1: {}, 2: {"x": 1}}
+//! | 6
+//! since: 1.0.0
+// §8 (an assignment to an index): the value written at `x[k]` is read with the place's element type as its expected type:
+// `[]`, `[:]` and a lambda say nothing of their own, the place says it — in a list, in a map (whose
+// `setIndex` takes `?V`) and in a map in a map.
+let samples: Map<string, Map<int, float[]>> = ["a": [1: [1.0]]]
+samples["a"]![2] = []
+println(samples)
+var rows = [[1, 2], [3]]
+rows[0] = []
+println(rows)
+let nested: Map<int, Map<string, int>> = [:]
+nested[1] = [:]
+nested[2] = ["x": 1]
+println(nested)
+let ops: Map<int, fn(int) -> int> = [:]
+ops[1] = { x => x + 1 }
+ops[2] = (x) => x * 2
+println(ops[1]!(1) + ops[2]!(2))

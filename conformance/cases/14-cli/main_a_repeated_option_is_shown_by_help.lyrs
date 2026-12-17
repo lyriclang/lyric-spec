@@ -1,0 +1,22 @@
+//! run
+//! args: --help
+//! exit: 0
+//! stdout:
+//! | Tags.
+//! |
+//! | usage: main_a_repeated_option_is_shown_by_help [options] <file>
+//! |
+//! | arguments:
+//! |   <file>
+//! |
+//! | options:
+//! |       --tag <tag>  a tag (can be repeated)
+//! |   -h, --help       show this help
+//! since: 1.0.0
+
+// §14 rule 5.3: `--help` says that a list parameter's option can be repeated.
+/// Tags.
+/// tag: a tag
+fn main(tag: string[], file: string) {
+    println("not reached")
+}

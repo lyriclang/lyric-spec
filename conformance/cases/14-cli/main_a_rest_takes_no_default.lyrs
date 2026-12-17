@@ -1,8 +1,10 @@
-//! check
-//! error: LYS-SEM0021
+//! run
+//! stdout:
+//! | 0
 //! since: 1.0.0
 
-// §14 rule 5.1: the rest is whatever the others leave: it has no default.
+// §14 rule 5.1: a last `string[]` WITH a default is no rest but an option given several times (a default makes an
+// option); the rest is a last `string[]` without one. Not given, the option is its default.
 fn main(files: string[] = []) {
-    println("x")
+    println(files.length())
 }

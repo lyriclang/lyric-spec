@@ -1,0 +1,27 @@
+//! run
+//! option: -A
+//! since: 1.0.0
+//! stdout:
+//! | exit 0
+//! | got 6
+//! | outside 1
+// §15 rule 2: a script in a folder below the package's `src/` is the package's: `self.` is its
+// name there, and reaches a module of a folder above the script. A script outside `src/` is no
+// package's, and `self.` there is refused (`LYS-RES0003`).
+import std.fs { createDirAll, writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+fn run(path: string): (int, string) {
+    let done = Command { program = me, args = ["run", path] }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd())
+}
+
+let inside = run("src/tools/run.lyrs")
+println(f"exit {inside.0}")
+println(inside.1)
+createDirAll("scripts")
+writeText("scripts/run.lyrs", "import self.net.http { get }\nprintln(get())\n")
+println(f"outside {run("scripts/run.lyrs").0}")

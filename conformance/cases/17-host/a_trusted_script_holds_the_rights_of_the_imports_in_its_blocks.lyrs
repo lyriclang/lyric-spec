@@ -1,0 +1,28 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | before 2
+//! | trust 0
+//! | trusted 0 true
+//! since: 1.0.0
+// §17 rule 2.3 (04 §4 rule 1b): the classes a trust entry holds are those of the script's imports,
+// those in its blocks too: without the entry the run is refused, with it it runs with no terminal.
+// The list is the case's own folder, never the user's.
+import std.fs { absolute, writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+fn lyricScript(args: string[]): (int, string) {
+    let done = Command { program = me, args = args, env = config }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd())
+}
+
+writeText("tool.lyrs", "fn home(): string {\n    import std.os { env };\n    return env(\"LYRIC_SCRIPT_NEVER_SET_9F2\") ?? \"ran\"\n}\nprintln(home())\n")
+println(f"before {lyricScript(["run", "tool.lyrs"]).0}")
+println(f"trust {lyricScript(["trust", "tool.lyrs"]).0}")
+let first = lyricScript(["run", "tool.lyrs"])
+println(f"trusted {first.0} {first.1 == "ran"}")

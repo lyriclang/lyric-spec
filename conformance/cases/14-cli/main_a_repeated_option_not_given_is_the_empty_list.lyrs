@@ -1,0 +1,10 @@
+//! run
+//! args: x
+//! stdout:
+//! | 0 x
+//! since: 1.0.0
+
+// §14 rule 5.1: a repeated option not given is its default, the empty list where it has none.
+fn main(tag: string[], file: string) {
+    println(f"{tag.length()} {file}")
+}

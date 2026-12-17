@@ -23,7 +23,8 @@ documents decide.
    `src/main.lyrs` ([14](14-cli.md); `LYS-CLI0005` where there is none). There Lyric 5's path rule
    holds instead of [04](04-modules.md) rule 1's: `app.a.b` is the file `src/a/b.lyrs` of the
    package `app`, and `app` alone its `src/lib.lyrs`, the package's root module — there is no
-   module `app.lib` (`LYS-RES0003`). The package's own modules write their paths the same way.
+   module `app.lib` (`LYS-RES0003`). The package's own modules write their paths the same way,
+   or with `self.` for the package's name ([04](04-modules.md) rule 17).
 3. **Path dependencies** (Lyric 5 §2 rules 1, 5, 6). `[dependencies]` names them, each
    `geo = { path = "../geo" }`, the folder relative to the manifest; it holds a manifest that
    names the package so (`LYS-PKG0004`). A version alone, `geo = "1.2"`, is a registry's form,

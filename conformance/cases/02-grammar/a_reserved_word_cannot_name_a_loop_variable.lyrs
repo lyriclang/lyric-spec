@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-PAR0020
+//! since: 1.0.0
+// §2 (names): a loop variable is a name like another: `inline` is reserved.
+for (inline in [1, 2]) {
+    println(inline)
+}

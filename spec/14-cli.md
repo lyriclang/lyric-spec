@@ -37,10 +37,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       **flag** `--name`, `false` unless given, and with the default `true` the flag is
       `--no-name`; one with a default is an **option** `--name value` or `--name=value`; one of
       type `?T` is an option that is `null` unless given; a last parameter of type `string[]`
-      takes the **rest**. `--` ends the options.
+      without a default takes the **rest**; any other list, one that is not last or has a
+      default, is an option that may be **given several times**, `--tag a --tag b` being
+      `["a", "b"]` in order, and where it is not given its default, else the empty list (SCk2b). `--` ends the options.
    2. A name is written in kebab case: `dryRun` is `--dry-run`. The types are `string`, `int`,
       `float`, `bool`, `char` and an enum without payloads — its variants in kebab case —,
-      `?T` of these, and `string[]` for the rest; a value is read by its type's `parse`.
+      `?T` of these, a list of these but `bool` for an option given several times, and
+      `string[]` for the rest; a value is read by its type's `parse`.
    3. The documentation comment above `main` is the help: its first line the description, a
       line `/// name: text` a parameter's, and `/// name (-x): text` gives it the short form
       `-x`. A short form twice is refused; a line for a name `main` does not have is warned.
@@ -49,8 +52,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    6. **What else holds.** A `char` is one character. A `bool`'s default is `true` or
       `false` as written; the rest takes none; `?T` with a default is an option with it; a
       `?bool` is an option with a value. A default is computed where `main` is called, after
-      the statements, and the help shows it where it is a literal. A `string[]` that is not
-      last is `LYS-SEM0912`; two parameters of one name on the command line `LYS-SEM0913`; a
+      the statements, and the help shows it where it is a literal. The help marks an option
+      that may be given several times `(can be repeated)`. A last list of another type than
+      `string` without a default is refused (`LYS-SEM0021`), `LYS-SEM0912` is retired; two parameters of one name on the command line `LYS-SEM0913`; a
       parameter `help` or `version`, or the short form `-h`, `LYS-SEM0914`; a short form twice
       `LYS-SEM0910`; a line for no parameter, and a short form of an argument, are warned
       (`LYS-SEM0911`). The usage line names the script by its file's name without the

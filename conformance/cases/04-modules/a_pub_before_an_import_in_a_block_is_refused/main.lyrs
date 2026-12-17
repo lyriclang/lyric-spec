@@ -1,0 +1,10 @@
+//! check
+//! error: LYS-PAR0053
+//! since: 1.0.0
+// §4 rule 1b: `pub` before an import in a block is refused: what a block imports is its own.
+fn first(): int {
+    pub import tools.math { twice };
+    return twice(1)
+}
+
+println(first())

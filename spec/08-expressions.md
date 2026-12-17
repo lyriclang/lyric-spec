@@ -31,6 +31,8 @@
    `x.index(k)` where `x`'s type is an `Index` — on the type, through a constraint, through an
    interface value —, else `LYS-SEM0007`; `x[k] = v` is `x.setIndex(k, v)` where it is an
    `IndexSet`, else `LYS-SEM0019`; `x[k] op= v` reads and writes with `x` and `k` evaluated once.
+   The place's element type is what the right side is written for, a map's value type too:
+   `m[k] = []` and `m[k] = [:]` need no type of their own (SCk2b).
    `x[^n]` is `x.index(x.length() - n)`, and a write `x.setIndex(…)`, on a type that is an
    `Index<int>` and conforms to the prelude's `interface Length { fn length(): int }`, `x`
    evaluated once (Lyric 5.0 §5 §12 rule 9; SC0c). A list, a `Deque` and `Bytes` conform, a string

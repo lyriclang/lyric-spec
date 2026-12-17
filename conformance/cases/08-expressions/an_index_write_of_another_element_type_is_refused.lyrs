@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0001
+//! since: 1.0.0
+// §8 (an assignment to an index): what is written at `x[k]` must be of the place's element type: `[1.5]` is no `int[]`, though the
+// place now says what `[]` holds.
+let m: Map<int, int[]> = [:]
+m[1] = [1.5]

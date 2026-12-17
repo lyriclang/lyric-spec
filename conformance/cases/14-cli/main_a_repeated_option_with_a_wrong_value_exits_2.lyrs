@@ -1,0 +1,11 @@
+//! run
+//! args: --n 1 --n z
+//! exit: 2
+//! stderr:
+//! | error: invalid value 'z' for '--n': expected an integer
+//! since: 1.0.0
+
+// §14 rule 5.2, 5.4: a value of a repeated option that does not read as its type is reported as for a single option.
+fn main(n: int[], label: string = "x") {
+    println("not reached")
+}

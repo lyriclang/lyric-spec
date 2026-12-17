@@ -1,0 +1,18 @@
+//! run
+//! args: --mode slow -m fast --mode=slow
+//! stdout:
+//! | [Mode.Slow, Mode.Fast, Mode.Slow]
+//! since: 1.0.0
+
+// §14 rule 5.1–2: the elements of a repeated option are the enum's variants, each picked by its kebab-case name; a short
+// form of the doc comment names it too.
+enum Mode {
+    Fast,
+    Slow,
+}
+
+/// Runs.
+/// mode (-m): how to run
+fn main(mode: Mode[] = [Mode.Fast]) {
+    println(f"{mode}")
+}

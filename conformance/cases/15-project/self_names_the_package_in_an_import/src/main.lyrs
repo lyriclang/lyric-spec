@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | get 6 post 12
+//! | inner 7 7
+//! | block 12 6
+// §15 rule 2 (Lyric 5 04 §2 rule 1): within a package an import may write `self.` in place of the
+// package's own name — alone, with a path, in a group, in a block — also in a module of a folder
+// below `src/`, which names a module of a folder above it.
+import self.net.http { get }
+import self { net { http.post }, util { base }, deep.inner as inner }
+
+fn viaBlock(): int {
+    import self.util as u;
+    return u.base() * 2
+}
+
+println(f"get {get()} post {post()}")
+println(f"inner {inner.seven()} {inner.viaSelf()}")
+println(f"block {viaBlock()} {base()}")

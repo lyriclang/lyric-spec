@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-RES0003
+//! stderr-has: manifest
+//! since: 1.0.0
+// §2 rule 1 (Lyric 5 §2 rule 1): `self.` stands for the package's own name; a program without a
+// manifest has no package, so `self.` names no module, and the report says a manifest is needed.
+import self.util { twice }
+
+println(twice(1))

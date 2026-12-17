@@ -95,6 +95,16 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     entry's `main` returns `void` or `int`, and it may take parameters — those of
     [§14](14-cli.md) rule 5, another type refused (`LYS-SEM0021`). Embedded, a `main` is an
     ordinary function. Built (SCh).
+17. **Grouped imports, imports in a block, `self.`** (Lyric 5.0 §4 rules 1 and 1b, §2 rule 1;
+    SC0d). A list may hold paths, and paths lists of their own, `import std { io { println }, fs
+    as f, math.abs, self }`: a leaf is the module its whole path names, else a name of the module
+    before its last segment, `self` the module before the list; each is bound, warned and refused
+    as an import of its own, at the leaf (`LYS-RES0003`, `LYS-RES0004`). An `import` may stand in
+    a block: what it binds holds from there to the block's end, over what the module and the
+    blocks around bind, and `pub` before it is refused (`LYS-PAR0053`). Its module is loaded,
+    initialized and asked a right for as one imported at the top ([§17](17-host.md) rule 1).
+    `self.` stands for the name of the file's own package; a file of no package has none
+    (`LYS-RES0003`).
 
 ## Deviations
 

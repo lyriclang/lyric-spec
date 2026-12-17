@@ -1,0 +1,15 @@
+//! check
+//! error: LYS-SEM0002
+//! since: 1.0.0
+// §4 rule 1b: what a block imports lives in that block alone: `twice` is no name after the block,
+// nor in the function beside it.
+fn first(): int {
+    if (true) {
+        import tools.math { twice };
+        return twice(1)
+    }
+    return 0
+}
+
+println(first())
+println(twice(2))

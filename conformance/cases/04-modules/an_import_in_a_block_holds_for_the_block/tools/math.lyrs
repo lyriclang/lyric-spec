@@ -1,0 +1,2 @@
+pub fn twice(x: int): int = x * 2
+pub fn thrice(x: int): int = x * 3

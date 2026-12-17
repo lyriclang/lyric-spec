@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-RES0001
+//! since: 1.0.0
+// §4 rule 1a: each leaf is bound under the rules of a single import, so a name bound again — here
+// `twice` by a leaf of two groups — is refused.
+import tools { math { twice } }
+import tools.math { twice }
+
+println(twice(1))

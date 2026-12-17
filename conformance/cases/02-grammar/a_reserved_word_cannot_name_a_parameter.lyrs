@@ -1,0 +1,6 @@
+//! check
+//! error: LYS-PAR0026
+//! since: 1.0.0
+// §2 (names): a reserved word names no parameter, function, field or type either; the message says that it is reserved.
+fn show(macro: int): int = macro
+println(show(1))

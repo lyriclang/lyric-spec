@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0002
+//! since: 1.0.0
+// §8 (calls): a named argument is written `name: value`; `errors = true` is an assignment to a variable called `errors`,
+// and where none is in scope the diagnostic says that the argument is written with a colon.
+fn run(path: string, errors: bool = false) {
+    println(f"{path} {errors}")
+}
+run("a", errors = true)

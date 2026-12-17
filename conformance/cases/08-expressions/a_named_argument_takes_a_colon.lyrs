@@ -1,0 +1,13 @@
+//! run
+//! stdout:
+//! | a true
+//! | b true
+//! since: 1.0.0
+// §8 (calls): `errors: true` names the argument; `errors = true` where a variable of that name is in scope assigns it, as an
+// expression, and passes the value.
+fn run(path: string, errors: bool = false) {
+    println(f"{path} {errors}")
+}
+run("a", errors: true)
+var errors = false
+run("b", errors = true)

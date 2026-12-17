@@ -1,0 +1,11 @@
+//! run
+//! args: --tag a --tag b
+//! stdout:
+//! | 2 a,b
+//! since: 1.0.0
+
+// §4 rule 16: a list parameter of the entry's `main` that is not the last, or that has a default, is an option given
+// several times, its values in the order given.
+fn main(tag: string[] = ["none"]) {
+    println(f"{tag.length()} {tag.join(",")}")
+}

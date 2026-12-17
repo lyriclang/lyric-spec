@@ -1,0 +1,19 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 6
+// §4 rule 1b: an import in a block shadows the module's imports, so the same name there is no
+// repeat; two blocks beside each other each bind it.
+import tools.math { twice }
+
+fn first(): int {
+    import tools.math { twice };
+    return twice(1)
+}
+
+fn second(): int {
+    import tools.math { twice };
+    return twice(2)
+}
+
+println(first() + second() + twice(0))

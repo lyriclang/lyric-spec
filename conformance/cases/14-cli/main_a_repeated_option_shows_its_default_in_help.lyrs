@@ -1,0 +1,19 @@
+//! run
+//! args: --help
+//! exit: 0
+//! stdout:
+//! | Tags.
+//! |
+//! | usage: main_a_repeated_option_shows_its_default_in_help [options]
+//! |
+//! | options:
+//! |       --tag <tag>  a tag (default: a, b) (can be repeated)
+//! |   -h, --help       show this help
+//! since: 1.0.0
+
+// §14 rule 5.3: `--help` shows a list default where its elements can be shown, as it shows a single option's.
+/// Tags.
+/// tag: a tag
+fn main(tag: string[] = ["a", "b"]) {
+    println("not reached")
+}

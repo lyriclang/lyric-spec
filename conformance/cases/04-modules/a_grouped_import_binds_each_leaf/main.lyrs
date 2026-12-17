@@ -1,0 +1,22 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3 2 6 9 4
+//! | 1 1
+// §4 rule 1 (Lyric 5 §4 rule 1): a grouped import — a path with `{ … }` descends, each leaf is an
+// import of its own: a name of a module, a module, a module under another name, a path of several
+// segments, and `self`, the prefix module itself; to any depth, over several lines, a comma at the
+// end of a list.
+import std {
+    io { println },
+    math.abs,
+    math { max as larger, },
+}
+import tools {
+    math { twice, thrice as three, self },
+    deep.inner as inner,
+    deep { inner { one } },
+}
+
+println(f"{abs(-3)} {larger(1, 2)} {twice(3)} {three(3)} {math.twice(2)}")
+println(f"{inner.one()} {one()}")

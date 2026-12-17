@@ -1,8 +1,11 @@
-//! check
-//! error: LYS-SEM0912
+//! run
+//! args: --files a x
+//! stdout:
+//! | 1 x
 //! since: 1.0.0
 
-// §14 rule 5.1: a `string[]` takes the rest, so it is the last parameter.
+// §14 rule 5.1: a `string[]` that is not the last parameter takes no rest: it is an option given several times
+// (LYS-SEM0912 is retired).
 fn main(files: string[], pattern: string) {
-    println("x")
+    println(f"{files.length()} {pattern}")
 }

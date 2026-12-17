@@ -1,0 +1,4 @@
+pub fn mark(s: string): string {
+    println(f"init {s}")
+    return s
+}

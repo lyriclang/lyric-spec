@@ -1,0 +1,7 @@
+//! run
+//! stdout:
+//! | (1, 1)
+//! since: 1.0.0
+// §3 (function types): the `=>` that follows a lambda's result type is the lambda's own, a tuple type before it included.
+let pair = (a: int): (int, int) => (a, a)
+println(pair(1))

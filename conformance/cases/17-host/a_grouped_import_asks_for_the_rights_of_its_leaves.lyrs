@@ -1,0 +1,15 @@
+//! run
+//! exit: 2
+//! stderr-has: error[LYS-CAP0001]: the right 'file' was not given: import std.fs
+//! stderr-has: error[LYS-CAP0001]: the right 'os' was not given: import std.os
+//! since: 1.0.0
+// §17 rule 1 (04 §4 rule 1): each leaf of a grouped import is an import of its own: `fs` and
+// `os.env` ask for the classes of `std.fs` and `std.os`, a leaf of `std.io` for none.
+import std {
+    io { println },
+    fs { exists },
+    os.env,
+}
+
+println(exists("."))
+println(env("HOME") ?? "")

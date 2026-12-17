@@ -1,0 +1,23 @@
+//! run
+//! stdout:
+//! | {"b":1,"a":2}
+//! | {"x":{"y":[1.5,2.5]}}
+//! | {"k":null,"j":"v"}
+//! | [{"b":1,"a":2}]
+//! | {}
+//! since: 1.0.0
+
+// §12 rule 41: a `Map<string, T>` whose values are `Into<Json>` is one: an object, its members in the map's order,
+// nested maps and lists included.
+import std.json { Json, format, of }
+
+let m: Map<string, int> = ["b": 1, "a": 2]
+println(format(of(m)))
+let n: Map<string, Map<string, float[]>> = ["x": ["y": [1.5, 2.5]]]
+println(format(of(n)))
+let o: Map<string, ?string> = ["k": null, "j": "v"]
+println(format(of(o)))
+let l: Map<string, int>[] = [m]
+println(format(of(l)))
+let e: Map<string, Json> = [:]
+println(format(of(e)))

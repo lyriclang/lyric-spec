@@ -622,7 +622,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     `j.string()`, `j.int()`, `j.float()`, `j.bool()`, `j.array()`, `j.object()` give `?T`,
     `j.float()` an `Int`'s value too — methods, Script having no computed member (STATUS P52).
     `json.of(v)` builds a `Json` from a value that is `Into<Json>`: an `int`, a `float`, a `string`, a
-    `bool`, a `Json`, a `T[]` and a `?T` of such, and a type of the program that says so (SCk2a).
+    `bool`, a `Json`, a `T[]`, a `?T` and a `Map<string, T>` of such, the map's order kept, and a type of the
+    program that says so (SCk2a, SCk2b); a map of another key is `LYS-SEM0028`.
     A whole number that does not fit an `int` is a `Float`. Two values are equal where they
     are of one kind and hold the same: an `Int` is no `Float`, an object's order does not
     count. A member named twice keeps its last value at its first place. Nesting deeper than

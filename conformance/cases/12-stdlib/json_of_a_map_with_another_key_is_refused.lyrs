@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0028
+//! since: 1.0.0
+
+// §12 rule 41: an object's members are named by text: a `Map<int, T>` is no `Into<Json>`.
+import std.json { format, of }
+
+let m: Map<int, int> = [1: 2]
+println(format(of(m)))

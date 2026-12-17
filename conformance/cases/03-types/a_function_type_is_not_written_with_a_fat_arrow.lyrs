@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-PAR0015
+//! since: 1.0.0
+// §3 (function types): a function type is written `fn(A) -> R`; `() => string` is no type, and the diagnostic says how
+// the type is written, once.
+fn make(): () => string = () => "x"
+println(make()())

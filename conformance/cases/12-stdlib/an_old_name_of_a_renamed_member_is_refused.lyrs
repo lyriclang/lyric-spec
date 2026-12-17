@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0012
+//! error: LYS-SEM0012
+//! since: 1.0.0
+// 12 (renamed members): `position` is `find(p)` and `clamp` is std.math's since Lyric 5.0: the old names are no members,
+// and no alias keeps them working.
+let xs = [1, 2]
+println(xs.position { it > 1 })
+println(5.clamp(1, 3))

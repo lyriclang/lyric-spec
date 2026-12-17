@@ -1,0 +1,2 @@
+pub fn get(): int = 6
+pub fn post(): int = 12

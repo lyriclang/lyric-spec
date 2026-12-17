@@ -1,0 +1,10 @@
+//! check
+//! error: LYS-RES0004
+//! since: 1.0.0
+// §4 rule 1: a leaf is a module or a name of the module before it; `tools.math` has no `cube`, and
+// there is no module `tools.math.cube`, so the leaf is refused where it stands.
+import tools {
+    math { twice, cube },
+}
+
+println(twice(1))

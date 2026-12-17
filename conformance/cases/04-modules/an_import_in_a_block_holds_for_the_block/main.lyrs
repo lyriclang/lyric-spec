@@ -1,0 +1,50 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 1 6 8
+//! | 10 12 1
+//! | 14 3 10
+// §4 rule 1b (Lyric 5 §4 rule 1b): an `import` may stand in any statement block — a function, an
+// `if`, a loop, a lambda's body, a value block. Its names and aliases hold for that block alone and
+// shadow the module's own and the outer blocks': `one` is the outer import's again once the block
+// ends.
+import tools { math { thrice as one } }
+import tools.deep as outer
+
+fn viaFunction(): int {
+    import tools.math { twice };
+    return twice(4)
+}
+
+fn viaMethod(): int {
+    return Holder { n = 2 }.double()
+}
+
+struct Holder {
+    n: int,
+
+    fn double(): int {
+        import tools.math as m;
+        return m.twice(this.n)
+    }
+}
+
+println(f"{one(0) + outer.one()} {one(2)} {viaFunction()}")
+var total = 0
+if (total == 0) {
+    import tools.math { twice as one };
+    println(f"{one(5)} {one(6)} {outer.one()}")
+    for (i in 0..2) {
+        import tools.math as outer;
+        total += outer.twice(i + 1);
+    }
+}
+let lambda = (x: int): int => {
+    import tools.math { twice };
+    twice(x)
+};
+let value = {
+    import tools.math { thrice };
+    thrice(1)
+};
+println(f"{lambda(7)} {value} {total + viaMethod()}")

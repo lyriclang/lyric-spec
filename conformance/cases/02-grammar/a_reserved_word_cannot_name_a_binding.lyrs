@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-PAR0020
+//! since: 1.0.0
+// §2 (names): `quote` is a reserved word of Lyric 5 that Script does not use: where a name is wanted it is refused
+// as what it is, `'quote' is a reserved word: it cannot name a binding`, not as a binding without a name.
+let quote = 1
+println(quote)

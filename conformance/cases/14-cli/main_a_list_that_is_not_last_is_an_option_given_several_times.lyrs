@@ -1,0 +1,11 @@
+//! run
+//! args: --tag a --tag b x
+//! stdout:
+//! | ["a", "b"] x
+//! since: 1.0.0
+
+// §14 rule 5.1: a list parameter that is not the last, `tag: string[]`, is an option that may be given several times:
+// `--tag a --tag b` is `["a", "b"]`, in order.
+fn main(tag: string[], file: string) {
+    println(f"{tag} {file}")
+}
