@@ -646,7 +646,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     with its operands pays for it before it starts, as `Bytes` does (rule 17): printing, joining,
     comparing, searching, cutting, trimming, changing the case of, repeating or formatting text, a
     builder's text and what is appended to it, a text made of characters — a unit for every 32 bytes
-    it reads or writes, and one for the call; sorting a list — a unit for every 32 of the n·⌈log₂ n⌉
+    it reads or writes, and one for the call; a format's width and precision count as bytes it
+    writes; sorting a list — a unit for every 32 of the n·⌈log₂ n⌉
     comparisons it may make, and one for the call. A native that cannot pay does nothing, and the
     call halts before it; what the budget had left stays for the call's `resume`. What the standard
     library does in Script pays its fuel as any script does.

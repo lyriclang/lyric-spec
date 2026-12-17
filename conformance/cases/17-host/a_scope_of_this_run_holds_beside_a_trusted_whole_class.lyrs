@@ -1,0 +1,30 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | trust 0
+//! | whole 0 outside written
+//! | scoped 0 outside refused
+//! since: 1.0.0
+
+// §17 rule 2.3 and rule 6: a trust entry gives its classes whole, and a scope of this run's `--allow`
+// is the narrower statement: it holds beside the entry, and nothing is asked for the class. The list
+// is the case's own folder, never the user's.
+import std.fs { absolute, writeText }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+fn lyricScript(args: string[]): (int, string) {
+    let done = Command { program = me, args = args, env = config }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd())
+}
+
+writeText("tool.lyrs", "import std.fs { createDirAll, writeText }\ncreateDirAll(\"data\")\nwriteText(\"data/in.txt\", \"x\")\ntry {\n    writeText(\"out.txt\", \"y\")\n    println(\"outside written\")\n} catch (e: IoError) {\n    println(\"outside refused\")\n}\n")
+println(f"trust {lyricScript(["trust", "tool.lyrs"]).0}")
+let whole = lyricScript(["run", "tool.lyrs"])
+println(f"whole {whole.0} {whole.1}")
+let scoped = lyricScript(["run", "--allow", "file=data", "tool.lyrs"])
+println(f"scoped {scoped.0} {scoped.1}")

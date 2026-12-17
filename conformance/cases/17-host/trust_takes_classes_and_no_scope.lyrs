@@ -1,0 +1,32 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | scope 2 true
+//! | clock 2 true
+//! | classes 0
+//! | listed true
+//! since: 1.0.0
+
+// §17 rule 2.6 and rule 6: a trust entry holds classes whole, so `lyric-script trust PATH --allow` takes
+// no scope — `LYS-CLI0007`, exit 2, nothing written —, and `clock`, which takes none either.
+import std.fs { absolute, createDirAll }
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let config = [("LYRIC_SCRIPT_CONFIG", absolute("config"))]
+
+fn lyricScript(args: string[]): (int, string, string) {
+    let done = Command { program = me, args = args, env = config }.output()
+    return (done.status.code() ?? -1, string.fromUtf8(done.stdout).trimEnd(), string.fromUtf8(done.stderr))
+}
+
+createDirAll("tools")
+let scope = lyricScript(["trust", "tools", "--allow", "file=data"])
+println(f"scope {scope.0} {scope.2.contains("LYS-CLI0007")}")
+let clock = lyricScript(["trust", "tools", "--allow", "clock=now"])
+println(f"clock {clock.0} {clock.2.contains("LYS-CLI0007")}")
+println(f"classes {lyricScript(["trust", "tools", "--allow", "net,file"]).0}")
+let listed = lyricScript(["trust", "--list"])
+println(f"listed {listed.1.contains("file,net  ")}")

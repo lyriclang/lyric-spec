@@ -1,0 +1,17 @@
+//! run
+//! option: --allow=file=data
+//! in-temp-dir
+//! stdout:
+//! | true
+//! | x
+//! since: 1.0.0
+
+// §17 rule 2.1 and rule 6: a run from the command line holds `clock` without being given it, a scope
+// on `file` changes nothing of that: no question, no `LYS-CAP0001`.
+import std.fs { createDir, readText, writeText }
+import std.time.instant { Instant }
+
+createDir("data")
+writeText("data/a.txt", "x")
+println(Instant.now().epochSecs() > 0)
+println(readText("data/a.txt"))

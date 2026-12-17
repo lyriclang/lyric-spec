@@ -1,0 +1,34 @@
+//! run
+//! option: --allow=file=data
+//! in-temp-dir
+//! stdout:
+//! | dir true
+//! | named true
+//! | file true
+//! since: 1.0.0
+
+// §17 rule 6: the system's temporary directory lies outside every scope, so under one there is no
+// temporary file and no temporary directory, with a prefix or without.
+import std.fs { tempDir, tempFile }
+
+fn dirRefused(prefix: string): bool {
+    try {
+        tempDir(prefix)
+        return false
+    } catch (e: IoError) {
+        return e.kind == IoErrorKind.PermissionDenied
+    }
+}
+
+fn fileRefused(): bool {
+    try {
+        tempFile()
+        return false
+    } catch (e: IoError) {
+        return e.kind == IoErrorKind.PermissionDenied
+    }
+}
+
+println(f"dir {dirRefused("")}")
+println(f"named {dirRefused("x-")}")
+println(f"file {fileRefused()}")

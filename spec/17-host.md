@@ -88,15 +88,18 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 6. **Scopes** ([01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A grant of `file` or `net` may name a **scope** after `=`:
    `--allow file=./data`, `net=example.com:443`, several of them between commas, each kept; a scope
    on another class, or an empty one, is `LYS-CLI0007`. A class given whole beside its scopes is
-   given whole. Under scopes of `file` the script's file calls reach only what lies at or below one
-   of them: the path a call names is resolved when the call is made — absolute, links followed,
-   `..` gone; a file to be made counts where its directory is — and compared part by part, without
-   case where the platform's file systems are (Windows, macOS). What lies outside is refused as the
-   system refuses: an `IoError` of kind `PermissionDenied`, saying it lies outside the scopes this
-   run was given. A temporary file or directory lies outside every scope. Scopes are checked when a
-   call is made; the class is checked when the program is loaded (rule 1). Scopes bind the script's
-   own calls, not a program it starts (`process`). The scopes of `net` are kept, and checked from the
-   milestone that brings the network.
+   given whole; a trust entry (rule 2) does not widen a scope the run was given. Under scopes of
+   `file` the script's file calls reach only what lies at or below one of them: the path a call
+   names is resolved when the call is made — absolute, links followed, `..` gone; a file to be made
+   counts where its directory is — and compared part by part, without case where the platform's file
+   systems are (Windows, macOS). Removing and renaming act on the entry itself, so its own place
+   counts beside what it leads to, where it is a link; a link that leads nowhere lies outside every
+   scope. What lies outside is refused as the system refuses: an `IoError` of kind
+   `PermissionDenied`, saying it lies outside the scopes this run was given. A temporary file or
+   directory lies outside every scope. Scopes are checked when a call is made; the class is checked
+   when the program is loaded (rule 1). Scopes bind the script's own calls, not a program it starts
+   (`process`). The scopes of `net` are kept, and checked from the milestone that brings the
+   network.
 
 ## Scope
 

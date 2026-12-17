@@ -90,7 +90,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    3. **Failure.** A child that ends with another code than 0, or by a signal, throws
       `ProcessError { program, code: ?int, signal: ?Signal }` ([§12](12-stdlib.md) rule 40); a
       program that cannot be started throws the `IoError` that `Command.spawn` throws. The
-      literal throws `Cancelled` as a wait does; the child is not ended by it (STATUS P54).
+      literal throws `Cancelled` as a wait does, and the child is killed first: nothing else
+      holds it. A `Command`'s `output` and `status` leave the child running, as Lyric 5's do.
       `program` is the first word as written.
    4. **The right.** A module that holds a command literal asks for `process`, as an import of
       `std.process` does, with the line of the module's first literal as its place ([§17](17-host.md) rule 1);
