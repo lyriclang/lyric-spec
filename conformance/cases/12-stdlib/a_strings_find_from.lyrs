@@ -1,0 +1,16 @@
+//! run
+//! stdout:
+//! | 3 4 null 6 null
+//! | 4 null 4 4
+//! | null 2 null
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `findFrom(p, from)` is the byte of the first `p` at or after byte `from`, `null`
+// where there is none; `from` may be the length, where only an empty `p` stands. Every pattern: a string, a
+// character, a test of characters, a regex.
+import std.regex { Regex }
+
+let s = "héllo"
+println(f"{s.findFrom("l", 0)} {s.findFrom("l", 4)} {s.findFrom("l", 5)} {s.findFrom("", 6)} {s.findFrom("l", 6)}")
+let re = try! Regex.parse("l+")
+println(f"{s.findFrom('l', 4)} {s.findFrom('h', 1)} {s.findFrom((c: char) => c == 'l', 4)} {s.findFrom(re, 4)}")
+println(f"{"".findFrom("a", 0)} {"aXa".findFrom("a", 1)} {"aXa".findFrom("a", 3)}")

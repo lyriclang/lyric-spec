@@ -152,7 +152,9 @@ S7, `Debug` and `Display` (S7e3).
    member, one function for both. `I.m(x, …)` calls the member of `I` with `x` as its receiver,
    the implementation `x`'s type has for `I`: on a value of a type, through a type parameter,
    through an interface value; the receiver conforms (`LYS-SEM0125`) and comes first
-   (`LYS-SEM0014`); a static member is not called through its interface (`LYS-SEM0231`). A
+   (`LYS-SEM0014`); a static member is not called through its interface (`LYS-SEM0231`). In the
+   type's own implementation of `m`, `I.m(this, …)` is the interface's default (Lyric 5.0 §4 rule
+   1; SC0e), refused where `I` has none (`LYS-SEM0237`). A
    name implemented apart per conformance block, and the members of several instances of one
    generic interface side by side, are rule 18's.
 14. *Informative.* An interface value is the conformer's own reference; a scalar's, a string's or

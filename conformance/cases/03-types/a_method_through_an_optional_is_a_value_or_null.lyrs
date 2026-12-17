@@ -1,0 +1,38 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 6
+//! | true
+//! | 3
+//! | 1
+//! | 2
+//! | null
+//! | false
+// §3 rule 11 (Lyric 5 §3.3 rule 4, §8.4): `a?.f` without a call is the closure bound to the value
+// `a` holds, a `?fn(…)`, and `null` where `a` holds nothing; a coroutine's own methods are values.
+struct P {
+    x: int
+    fn sum(k: int): int = this.x + k
+}
+let some: ?P = P { x = 4 }
+let none: ?P = null
+let f = some?.sum
+let g = none?.sum
+if (let h = f) {
+    println(h(2))
+}
+println(g == null)
+let list = [3, 1, 2]
+let length = list.length
+println(length())
+fn count(): Coroutine<int> {
+    yield 1
+    yield 2
+}
+let co = count()
+let next = co.next
+let done = co.isDone
+println(next() ?? 0)
+println(next() ?? 0)
+println(next())
+println(!done())

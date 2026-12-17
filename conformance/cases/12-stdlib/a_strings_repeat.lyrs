@@ -1,0 +1,10 @@
+//! run
+//! stdout:
+//! | ababab|| 6 true
+//! | éé 4
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `repeat(n)` is the text `n` times over, a new string: `0` times and the
+// empty text give the empty text, a character of several bytes is repeated whole.
+println(f"{"ab".repeat(3)}|{"ab".repeat(0)}|{"".repeat(5)} {"ab".repeat(3).length()} {"ab".repeat(3) == "ab" * 3}")
+let e = "é".repeat(2)
+println(f"{e} {e.length()}")

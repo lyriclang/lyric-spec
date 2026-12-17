@@ -1,0 +1,22 @@
+//! run
+//! stdout:
+//! | LYS-RT0008 boom
+//! | LYS-RT0001 integer division by zero
+//! | true
+//! | 4
+//! since: 1.0.0
+// §12 rule 33 (Lyric 5 12 §Testing rule 3): `assertPanics(f)` runs `f` in a task of its own and fails unless it
+// panics; it gives the `PanicInfo` the panic left — `code`, `message` and `trace`. The run goes on after it.
+import std.test { assertPanics }
+
+let p = assertPanics(() => { panic("boom") })
+println(f"{p.code} {p.message}")
+let zero = 0
+let q = assertPanics(() => { println(1 / zero) })
+println(f"{q.code} {q.message}")
+println(q.trace.length() > 0)
+let r = assertPanics(() => {
+    sleep(Duration.ofMillis(30))
+    panic("late")
+})
+println(r.message.length())

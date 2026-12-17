@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0055
+// §3 rule 11 (Lyric 5 §9.4 rule 1): an instance method through its type is no value; it becomes
+// one through its object, `obj.method`.
+struct P {
+    x: int
+    fn sum(): int = this.x
+}
+let f = P.sum

@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 150
+//! | 15
+// §3 rule 9a (Lyric 5 §3 rule 9a): two blocks that add one name in modules neither of which sees the
+// other are no refusal where they stand; each block of code that imports one gets that one.
+fn loudly(): int {
+    import loud
+    return 5.triple()
+}
+fn softly(): int {
+    import soft
+    return 5.triple()
+}
+println(loudly())
+println(softly())

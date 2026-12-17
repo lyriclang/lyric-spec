@@ -1,0 +1,45 @@
+//! run
+//! stdout:
+//! | 3 2 4
+//! | 8 8 0
+//! | 0 0 8
+//! | 80 5
+//! since: 1.0.0
+// §12 (Lyric 5 12 §Numbers): an `Integer` a script declares itself, of eight bits here, is counted and rotated at
+// its own width by the free functions, and writes nothing for it but what the interface asks.
+import std.math { leadingZeros, popCount, rotateLeft, trailingZeros }
+
+struct Octet :: Integer {
+    v: int
+    static let zero: Octet = Octet { v = 0 }
+    static let one: Octet = Octet { v = 1 }
+    static let min: Octet = Octet { v = 0 }
+    static let max: Octet = Octet { v = 255 }
+    static let bitWidth: int = 8
+    static let isSigned: bool = false
+    static fn of(v: int): Octet = Octet { v = v & 255 }
+    static fn default(): Octet = Octet.zero
+    static fn parse(s: string): Octet = Octet.of(int.parse(s))
+    fn equals(o: Octet): bool = this.v == o.v
+    fn hash(h: Hasher) { this.v.hash(h) }
+    fn compare(o: Octet): ?Ordering = this.totalCompare(o)
+    fn totalCompare(o: Octet): Ordering = this.v.totalCompare(o.v)
+    fn show(): string = f"{this.v}"
+    fn add(o: Octet): Octet = Octet.of(this.v + o.v)
+    fn sub(o: Octet): Octet = Octet.of(this.v - o.v)
+    fn mul(o: Octet): Octet = Octet.of(this.v * o.v)
+    fn div(o: Octet): Octet = Octet.of(this.v / o.v)
+    fn rem(o: Octet): Octet = Octet.of(this.v % o.v)
+    fn bitAnd(o: Octet): Octet = Octet.of(this.v & o.v)
+    fn bitOr(o: Octet): Octet = Octet.of(this.v | o.v)
+    fn bitXor(o: Octet): Octet = Octet.of(this.v ^ o.v)
+    fn bitNot(): Octet = Octet.of(~this.v)
+    fn shl(n: int): Octet = Octet.of(this.v << n)
+    fn shr(n: int): Octet = Octet.of(this.v >> n)
+}
+
+let x = Octet.of(0b00010100 | 0b1000)
+println(f"{leadingZeros(x)} {trailingZeros(x)} {popCount(Octet.of(0b01010101))}")
+println(f"{leadingZeros(Octet.zero)} {trailingZeros(Octet.zero)} {popCount(Octet.zero)}")
+println(f"{leadingZeros(Octet.max)} {trailingZeros(Octet.max)} {popCount(Octet.max)}")
+println(f"{rotateLeft(Octet.of(5), 4)} {rotateLeft(Octet.of(5), 8)}")

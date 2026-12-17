@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-RES0001
+// §4 rule 1a (Lyric 5 §4 rules 1a, 1b): a name one block binds is bound once: an import and a local
+// of one name in the same block are refused at the second, here the local.
+fn pick(): int {
+    import tools { two }
+    let two = 7
+    return two
+}
+println(pick())

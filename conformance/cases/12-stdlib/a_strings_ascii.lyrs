@@ -1,0 +1,6 @@
+//! run
+//! stdout:
+//! | true true false false false
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `isAscii()` is whether every character is below U+0080, the empty text too.
+println(f"{"".isAscii()} {"abc ~\n".isAscii()} {"aé".isAscii()} {"€".isAscii()} {"日本".isAscii()}")

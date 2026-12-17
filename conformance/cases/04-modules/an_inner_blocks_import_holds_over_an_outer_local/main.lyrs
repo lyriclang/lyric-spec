@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+//! | 10
+// §4 rule 1a (Lyric 5 §4 rule 1b): a name is bound once in a block, not once in a function: an import
+// in an inner block holds there over a local of the block around it, and the local holds again after.
+fn pick(): int {
+    let two = 7
+    {
+        import tools { two }
+        println(two())
+    }
+    let three = 3
+    return two + three
+}
+println(pick())

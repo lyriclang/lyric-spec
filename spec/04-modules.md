@@ -101,10 +101,24 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     before its last segment, `self` the module before the list; each is bound, warned and refused
     as an import of its own, at the leaf (`LYS-RES0003`, `LYS-RES0004`). An `import` may stand in
     a block: what it binds holds from there to the block's end, over what the module and the
-    blocks around bind, and `pub` before it is refused (`LYS-PAR0053`). Its module is loaded,
+    blocks around bind, a local of an outer block included; a local and an import of one name in
+    one block are refused at the second (`LYS-RES0001`), as is `pub` before it (`LYS-PAR0053`). Its module is loaded,
     initialized and asked a right for as one imported at the top ([§17](17-host.md) rule 1).
     `self.` stands for the name of the file's own package; a file of no package has none
     (`LYS-RES0003`).
+18. **The reach of a block** (Lyric 5.0 §3 rule 9a, §4 rules 1b, 3 and 5; SC0g). The functions of
+    an `extend` block without a conformance are there in the modules that import the block's
+    module — in any form, directly or through a chain of `pub import`s, for a block alone where
+    the import stands in one —, in its own, and everywhere where the prelude names the module,
+    `std.iter`. Elsewhere the type has no such member (`LYS-SEM0012`, naming the module). A block
+    in the type's own module is no exception: what is to travel with a type stands in its body,
+    as `Json`'s and `Output`'s members do. A conformance and the members of its block hold in the
+    whole program, and so do a block's constants. A generic function finds what its own module
+    sees, whoever calls it. Where the blocks of two modules, neither seeing the other, both reach
+    a call and add its name at a count the call takes, the call is refused (`LYS-SEM0235`); one
+    against the type's own member, and two a module sees where they are written, are refused
+    there (`LYS-SEM0121`). A qualified import whose block is called is used; a selective one of
+    which no name is used is warned even so, and the message says what keeps the block.
 
 ## Deviations
 

@@ -1,0 +1,19 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 15
+//! | 2
+//! | 21
+// §3 rule 9a (Lyric 5 §3 rule 9a): a block of methods reaches a module that imports the block's
+// module, directly or through a chain of `pub import`s; a block-scoped import brings the blocks for
+// its block alone, a lambda or a local function in it included.
+import far
+println(5.triple())
+println([1, 2].second())
+fn inner(): int {
+    import blocks
+    let f = () => 5.triple()
+    fn local(): int = 2.triple()
+    return f() + local()
+}
+println(inner())

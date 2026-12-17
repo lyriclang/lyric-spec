@@ -1,0 +1,10 @@
+//! run
+//! panic: LYS-RT0003
+//! stdout:
+//! | 3
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): a `from` that is no byte a character begins at, nor the length, panics: byte 2
+// of "héllo" is the second byte of `é`.
+let s = "héllo"
+println(s.findFrom("l", 1)!)
+println(s.findFrom("l", 2))

@@ -1,0 +1,3 @@
+extend int {
+    fn triple(): int = this * 3
+}

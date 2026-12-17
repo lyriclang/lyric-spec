@@ -1,0 +1,2 @@
+pub fn two(): int = 2
+pub fn three(): int = 3

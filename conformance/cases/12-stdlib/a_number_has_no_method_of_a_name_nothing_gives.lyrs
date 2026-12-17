@@ -1,0 +1,5 @@
+//! check
+//! error: LYS-SEM0012
+//! since: 1.0.0
+// §12: a member no number has is refused as on any other type.
+println(5.frobnicate())

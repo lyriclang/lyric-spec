@@ -1,0 +1,11 @@
+//! run
+//! panic: LYS-RT0002
+//! stdout:
+//! | 9223372036854
+//! since: 1.0.0
+// §12 rule 29 (Lyric 5 12 §Time rule 4): a count of milliseconds whose moment an `Instant` cannot hold panics
+// with an overflow, below the epoch too.
+import std.time { Instant }
+
+println(Instant.ofEpochMillis(9223372036854).epochMillis())
+println(Instant.ofEpochMillis(-9223372036855))

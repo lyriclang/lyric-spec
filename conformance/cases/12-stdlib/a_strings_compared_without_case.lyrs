@@ -1,0 +1,9 @@
+//! run
+//! stdout:
+//! | true false true true false
+//! | Ordering.Less Ordering.Equal Ordering.Less Ordering.Greater Ordering.Equal Ordering.Less
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `equalsIgnoreCase` and `compareIgnoreCase` compare character by character,
+// each by its simple lowercase mapping — "Straße" and "STRASSE" differ —, a text that ends first ordered first.
+println(f"{"HeLLo".equalsIgnoreCase("hello")} {"Straße".equalsIgnoreCase("STRASSE")} {"É".equalsIgnoreCase("é")} {"".equalsIgnoreCase("")} {"a".equalsIgnoreCase("ab")}")
+println(f"{"abc".compareIgnoreCase("ABD"):?} {"abc".compareIgnoreCase("ABC"):?} {"ab".compareIgnoreCase("ABC"):?} {"abc".compareIgnoreCase("AB"):?} {"".compareIgnoreCase(""):?} {"".compareIgnoreCase("a"):?}")

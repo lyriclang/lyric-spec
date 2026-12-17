@@ -1,0 +1,8 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0235
+// §3 rule 9a (Lyric 5 §3 rule 9a): where blocks of two modules both reach a call and add its name at
+// a count the call takes, the call is refused: taking one would follow the order of the imports.
+import soft
+import loud
+println(5.triple())

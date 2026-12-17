@@ -71,7 +71,13 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    the three forms — `(n: int): int => n + 1`, `x => x * 3`, a trailing block with `it` or its
    parameters named before `=>` — their parameters' types written or from the position
    (`LYS-SEM0045`), a `return` in one whose result nothing gives refused (`LYS-SEM0010`); a free
-   or static function named without a call, and `obj.method` bound to `obj`; a call through any
+   or static function named without a call — of another module by its module's name, `util.f` —,
+   and `obj.method` bound to `obj`, whatever a call on `obj` reaches (Lyric 5.0 §8.4; SC0e): the
+   type's own, a block's, an interface's through its value or a type parameter, a coroutine's, and
+   through `a?.f` a `?fn(…)`. The name of several functions is a value where the position's
+   function type says which (`LYS-SEM0089`), an instance method through its type none
+   (`LYS-SEM0055`), nor one with type parameters of its own (`LYS-SEM0060`). A parameter list may
+   hold `_` more than once, each bound to nothing; a call through any
    value of a function type, a field's included (`LYS-SEM0013` on what is none); captures — a
    `let` copied, a `var` in a box both sides share, fresh in each pass of a loop (02 C1),
    `this` copied; a local `fn` that calls itself. Two function values are not compared

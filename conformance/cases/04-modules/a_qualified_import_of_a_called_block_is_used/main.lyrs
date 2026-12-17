@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 15
+// §4 rule 3 (Lyric 5 §4 rule 3): a qualified import is used when a method of a block it brings is
+// called: no warning, at the top or in a block.
+import blocks
+fn inner(): int {
+    import blocks
+    return 5.triple()
+}
+println(5.triple() + inner() - 15)

@@ -1,0 +1,14 @@
+//! run
+//! stdout:
+//! | 1267650600228229401496703205376 1267650600228229401496703205376 true
+//! | 1 1024 -8 1024.0
+//! since: 1.0.0
+// §12 rule 16 (Lyric 5 12 §Numbers, Powers): a `BigInt` is a `Pow` with an `int` exponent: the free `pow(x, e)`
+// takes it, and `x.pow(e)` is the same call; so does the `int` and the `float`.
+import std.math { BigInt, Pow, pow }
+
+fn squared<T :: [Pow]>(x: T, e: T.Exponent): T = pow(x, e)
+
+let two = BigInt.from(2)
+println(f"{pow(two, 100)} {two.pow(100)} {pow(two, 100) == two.pow(100)}")
+println(f"{pow(two, 0)} {squared(BigInt.from(4), 5)} {pow(BigInt.from(-2), 3)} {pow(2.0, 10.0)}")

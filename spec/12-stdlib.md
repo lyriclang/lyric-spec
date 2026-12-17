@@ -124,16 +124,20 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    prelude with Lyric 5's members `matchAt`,
    `matchBefore` and `nextIn` over a string's bytes: `contains(p)`, `startsWith(p)`,
    `endsWith(p)`; `find(p)` and `rfind(p)`, the byte of the first and the last match or `null`,
-   an empty pattern at 0 and at the length; `count(p)`, none overlapping another; `c in s` for a
+   an empty pattern at 0 and at the length; `findFrom(p, from)`, the first at or after byte `from`,
+   which begins a character or is the length, else a panic (`LYS-RT0003`); `firstOf(chars)`, the byte
+   of the first character that is one of the string `chars`' or `null`; `count(p)`, none overlapping another; `c in s` for a
    character; `trimMatches(p)`, `trimStartMatches(p)`, `trimEndMatches(p)`, again and again;
    `stripPrefix(p)` and `stripSuffix(p)`, the rest or `null`; `replace(p, with)` and
    `replaceN(p, with, n)` — a pattern that matches the empty text panics. `split(sep)` gives the
    parts in order, empty ones kept, `splitN(sep, n)` at most `n`, the last the rest,
-   `splitOnce(sep)` the parts before and after the first or `null`, `findAll(p)` the matches,
+   `splitOnce(sep)` the parts before and after the first or `null`, `rsplitOnce(sep)` the last, `findAll(p)` the matches,
    `lines()` the lines — split at `\n`, a `\r` before it taken off, no empty line after a last
    `\n` —, each a new string; a separator that matches the empty text panics (S7e2). `trim()`,
    `trimStart()`, `trimEnd()` take off the white space — the property White_Space —, `isBlank()`
-   holds for nothing but it; `toUpper()` and `toLower()` map each character simply, one for one,
+   holds for nothing but it, `isAscii()` where every character is below U+0080; `repeat(n)` is
+   `s * n`; `equalsIgnoreCase(o)` and `compareIgnoreCase(o)` compare character by character, each by
+   its simple lowercase mapping (Lyric 5.0; SC0e); `toUpper()` and `toLower()` map each character simply, one for one,
    no locale; `padStart(width, fill = ' ')` and `padEnd(…)` count characters; `s * n` is the text
    `n` times, `n * s` refused, a negative `n` a panic (`LYS-RT0007`). A character has its
    `category()` (`UnicodeCategory`), `isAlpha()`, `isDigit()`, `isAlphanumeric()`,
@@ -223,7 +227,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    and `?Cm` is another target than `Cm`. `as` converts numbers only.
 16. **`BigInt`** (S7f4; Lyric 5 has none, [02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)). `std.math` holds `struct BigInt`, a
    whole number of any size up to 2^31 bits. It is a `Signed`, `TotalOrder`, `Hashable`, `Clone`,
-   `Default`, `From<int>`, `FromIntLiteral`, `Shl` and `Shr`, not an `Integer`, which is a fixed width.
+   `Default`, `From<int>`, `FromIntLiteral`, `Shl`, `Shr` and, with an `int` exponent, `Pow` (SC0e), not an `Integer`, which is a fixed width.
    `BigInt.zero` and `BigInt.one`; `+`, `-`, `*`, `/`, `%`, unary `-`, of two `BigInt`s: `/` truncates
    and `%` takes the dividend's sign, as an `int`'s do, and a zero divisor panics (`LYS-RT0001`).
    `x << n` and `x >> n` take an `int`, `>>` rounding toward negative infinity; a negative count, and a
@@ -480,7 +484,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     too, `asSecsFloat()`, the order, the hash, zero as its default, **Go's text** and **`Duration.parse`** of
     Go's form, all as Lyric 5 says. They are there where a module of the program imports `std.time`.
     **`Instant`**, a moment on the wall clock in nanoseconds since 1970 — `now()`, `epochSecs()`,
-    `epochMillis()` rounded down, `+` a `Duration`, `since`, the order —, lives in `std.time.instant`, which
+    `epochMillis()` rounded down, `ofEpochMillis(n)` its inverse, a moment it cannot hold an overflow
+    (`LYS-RT0002`; SC0e), `+` a `Duration`, `since`, the order —, lives in `std.time.instant`, which
     `std.time` hands on: `std.fs` names it alone for **`Metadata.modified`**, the moment a path was last
     written, so that a program reading a file's metadata does not pay for the calendar. **`Monotonic`**
     reads the run's own clock, the one its timers keep: `now()`, `elapsed()`.
@@ -530,7 +535,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     the message; two values too long to compare by eye get their first difference below it, as Lyric 5 names it.
     Lyric 5 writes the expression of the call before the value (`xs.length() = 2`, through `@callerExpr`);
     Script has no attributes before `lyric-script test`, and writes `got` and the value, as Lyric 5 does where no
-    call's text reaches it. `subtest`, `assertPanics` — a panic in Script ends the run (10 rule 2) — and the
+    call's text reaches it. `assertPanics(f)` (SC0e) runs `f` in a task of its own, whose panic ends the task
+    and not the run, and gives the `PanicInfo` it left; it fails where `f` returns or throws. `subtest` and the
     runners come with `lyric-script test`.
 34. **Comma-separated values** (RFC 4180; S7i2), in **`std.csv`**, a module of no right, in Script; Lyric 5 has
     none in its standard library. **`parse(text, options = CsvOptions { }): string[][]`** gives the records of

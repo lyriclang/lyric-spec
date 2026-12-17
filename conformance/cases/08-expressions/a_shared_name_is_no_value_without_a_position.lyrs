@@ -1,0 +1,19 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0089
+//! error: LYS-SEM0089
+//! error: LYS-SEM0089
+// §2 rule 11 (Lyric 5 §1.2 rule 3): `of`, `Point.of` and `v.at`, the names of shared ones, bare,
+// through a type and through an object, are values only where the position says which.
+struct Point {
+    x: int
+    static fn of(a: int): Point = Point { x = a }
+    static fn of(a: int, b: int): Point = Point { x = a + b }
+    fn at(a: int): int = a
+    fn at(a: int, b: int): int = a + b
+}
+fn of(a: int): int = a
+fn of(a: int, b: int): int = a * b
+let bare = of
+let type = Point.of
+let object = Point { x = 1 }.at

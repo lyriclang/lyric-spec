@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0060
+// §3 rule 11 (Lyric 5 §9.4 rule 3): a generic method named through its object is no value: a call
+// binds its type arguments. A lambda that calls it is the value.
+struct P {
+    x: int
+    fn pick<T>(t: T): T = t
+}
+let p = P { x = 1 }
+let f = p.pick

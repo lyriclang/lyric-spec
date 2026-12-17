@@ -1,0 +1,2 @@
+import blocks
+pub fn five(): int = 5.triple()

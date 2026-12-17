@@ -1,0 +1,22 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! | 4
+//! | 7
+//! | 5
+//! | [0, 0]
+// §3 rule 1 (Lyric 5 01 §3 rule 1): `_` alone is the wildcard where a name would bind, so one
+// parameter list — of a function, a method, a lambda — may hold it more than once; each ignores its
+// argument and none binds a name.
+struct S {
+    fn skip(_: int, _: int, c: int): int = c
+}
+fn pick(_: int, _: int, c: int): int = c
+let f = (_: int, _: string, z: int): int => z
+let g: fn(int, int) -> int = (_, _) => 7
+println(pick(1, 2, 3))
+println(f(1, "a", 4))
+println(g(1, 2))
+println(S { }.skip(1, 2, 5))
+println([1, 2].map((_) => 0))

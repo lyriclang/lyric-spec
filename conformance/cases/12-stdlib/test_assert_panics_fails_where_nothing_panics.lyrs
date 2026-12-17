@@ -1,0 +1,14 @@
+//! run
+//! panic: LYS-RT0008
+//! stdout:
+//! | held
+//! stderr:
+//! | panic [LYS-RT0008]: did not panic
+//! since: 1.0.0
+// §12 rule 33 (Lyric 5 12 §Testing rule 3): `assertPanics(f)` fails where `f` returns.
+import std.test { assertPanics }
+
+assertPanics(() => { panic("x") })
+println("held")
+assertPanics(() => { })
+println("not here")

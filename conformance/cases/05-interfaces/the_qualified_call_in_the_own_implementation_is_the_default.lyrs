@@ -1,0 +1,38 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | hello!
+//! | hello?
+//! | bye4.
+//! | hello!
+//! | p
+//! | hello
+// §13 rule 13 (Lyric 5 §4 rule 1): in the type's own implementation of `m` for `I` — its body or a
+// block — `I.m(this, …)` is the interface's default, so an implementation that adds to the default
+// reaches it; anywhere else the qualified call is the type's implementation.
+interface Greet {
+    fn hi(): string = "hello"
+    fn bye(n: int): string = f"bye{n}"
+}
+struct P :: [Greet] {
+    x: int
+    fn hi(): string = Greet.hi(this) + "!"
+}
+struct Q {
+    x: int
+}
+extend Q :: Greet {
+    fn hi(): string = Greet.hi(this) + "?"
+    fn bye(n: int): string = Greet.bye(this, n * 2) + "."
+}
+struct Own :: [Greet] {
+    fn hi(): string = "p"
+}
+struct Plain :: [Greet] { }
+fn through(g: Greet): string = g.hi()
+println(P { x = 1 }.hi())
+println(Q { x = 1 }.hi())
+println(Q { x = 1 }.bye(2))
+println(through(P { x = 1 }))
+println(Greet.hi(Own { }))
+println(Greet.hi(Plain { }))

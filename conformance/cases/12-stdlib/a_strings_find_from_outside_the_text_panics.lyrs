@@ -1,0 +1,9 @@
+//! run
+//! panic: LYS-RT0003
+//! stdout:
+//! | null
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): a `from` above the length, as one below 0, panics; the length itself does not.
+let s = "héllo"
+println(s.findFrom("l", 6))
+println(s.findFrom("l", 7))

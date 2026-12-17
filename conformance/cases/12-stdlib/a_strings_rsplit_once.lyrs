@@ -1,0 +1,22 @@
+//! run
+//! stdout:
+//! | a=b|c
+//! | null
+//! | |
+//! | hé|
+//! | a.b|c
+//! | x|y
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `rsplitOnce(sep)` gives the parts before and after the last `sep` — beside
+// `splitOnce`, which cuts at the first —, `null` where there is none. A pattern of any kind.
+let (a, b) = "a=b=c".rsplitOnce("=")!
+println(f"{a}|{b}")
+println("abc".rsplitOnce("="))
+let (c, d) = "=".rsplitOnce("=")!
+println(f"{c}|{d}")
+let (e, f) = "héé".rsplitOnce("é")!
+println(f"{e}|{f}")
+let (g, h) = "a.b.c".rsplitOnce('.')!
+println(f"{g.replace(".", ".")}|{h}")
+let (i, j) = "x1y".rsplitOnce((ch: char) => ch.isDigit())!
+println(f"{i}|{j}")

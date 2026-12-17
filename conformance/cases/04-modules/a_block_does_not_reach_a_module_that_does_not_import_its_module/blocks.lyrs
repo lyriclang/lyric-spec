@@ -1,0 +1,6 @@
+extend int {
+    fn triple(): int = this * 3
+}
+extend<T> T[] {
+    fn second(): T = this[1]
+}

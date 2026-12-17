@@ -1,0 +1,16 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0012
+//! error: LYS-SEM0012
+// §3 rule 9a (Lyric 5 §3 rule 9a, §4 rule 8): where a block does not reach, its methods are not there:
+// `near` imports `blocks`, and this module imports `near` only; and a block-scoped import is for its
+// block alone.
+import near { five }
+println(five())
+println(5.triple())
+fn inner(): int {
+    import blocks
+    return 5.triple()
+}
+fn outer(): int = 5.triple()
+println(inner() + outer())

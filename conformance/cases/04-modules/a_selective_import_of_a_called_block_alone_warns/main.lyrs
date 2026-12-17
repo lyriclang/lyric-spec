@@ -1,0 +1,7 @@
+//! check
+//! warning: LYS-SEM0072
+//! since: 1.0.0
+// §4 rule 3 (Lyric 5 §4 rule 3): a selective import of which no name is used is warned even where it
+// brings a block the file calls; `import blocks` keeps the blocks.
+import blocks { helper }
+println(5.triple())

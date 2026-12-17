@@ -1,0 +1,10 @@
+//! run
+//! stdout:
+//! | 3 1 null null null
+//! | 0 3
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `firstOf(chars)` is the byte of the first character of the text that is one
+// of `chars`' characters, `null` where there is none, for no `chars` and for no text.
+let s = "héllo"
+println(f"{s.firstOf("lo")} {s.firstOf("é")} {s.firstOf("xyz")} {s.firstOf("")} {"".firstOf("a")}")
+println(f"{"abc".firstOf("cba")} {"aé€b".firstOf("b€")}")

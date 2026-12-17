@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0089
+// §2 rule 11 (Lyric 5 §1.2 rule 3): `util.of`, the name of a shared function through a module,
+// is a value only where the position says which.
+import tools
+let f = tools.of

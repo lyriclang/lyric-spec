@@ -1,0 +1,12 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0237
+// §13 rule 13 (Lyric 5 §4 rule 1): `I.m(this)` in the type's own implementation of `m` is the
+// default, and an interface that declares `m` without one has none to reach.
+interface Greeter {
+    fn greet(): string
+}
+struct Loud :: [Greeter] {
+    fn greet(): string = Greeter.greet(this) + "!"
+}
+println(Loud { }.greet())

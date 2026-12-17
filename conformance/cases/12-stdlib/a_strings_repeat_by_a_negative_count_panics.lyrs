@@ -1,0 +1,10 @@
+//! run
+//! panic: LYS-RT0007
+//! stdout:
+//! | []
+//! stderr:
+//! | panic [LYS-RT0007]: repeat count -1 is negative
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5 12 §Strings): `repeat` by a negative count panics, as `s * n` does.
+println(f"[{"ab".repeat(0)}]")
+println("ab".repeat(-1))
