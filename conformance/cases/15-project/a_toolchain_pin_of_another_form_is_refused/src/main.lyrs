@@ -1,0 +1,5 @@
+//! check
+//! error: LYS-PKG0002
+//! since: 1.0.0
+// §15 rule 5 (Lyric 5 15 §1 rule 6): a pin is "1.1" or ">=1.1"; `~1.0` is no form of it.
+println(1)

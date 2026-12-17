@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | [1, 2] {1, 2} []
+//! | [1, 2, 3] [3, 1, 2]
+//! | [1, 2, 3] [3, 2, 1] 3 false
+//! | abc a  a
+//! since: 1.0.0
+// §12 rules 2–9 (Lyric 5.0 12 §The naming law, rows 3, 4, 8, 9, 10; informative): constructors stand on the
+// type (`of`, `withCapacity`); `toList()` copies; `length()` has parentheses; a mutation (`sort()`) is named
+// for what it does and its copying twin (`sorted()`) takes a participle; two functions, not a `bool`
+// parameter, trim either end.
+import std.collections { Set }
+var ys = [3, 1, 2]
+println(f"{List<int>.of([1, 2])} {Set.of([1, 2])} {List<int>.withCapacity(3)}")
+let sorted = ys.sorted()
+println(f"{sorted} {ys}")
+ys.sort()
+println(f"{ys} {ys.reversed()} {ys.length()} {ys.isEmpty()}")
+println(f"{"  abc ".trim()} {" a ".trimStart()}{" a".trimEnd()}")

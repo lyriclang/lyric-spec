@@ -1,6 +1,6 @@
 # 8. Expressions
 
-**Base.** Lyric 5.0 [§8](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/08-expressions.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§8](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/08-expressions.md) applies, with the deviations below.
 
 **Status.** The core written (S2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
@@ -96,9 +96,5 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       and `|` in an argument stay text. An argument with a `"` or a line end, and a line of
       more than 8000 characters, throws `IoError { kind = .InvalidInput }`. `Command` does
       the same. Built (SCf).
-
-## Deviations (skeleton, written with later milestones)
-
-- Mixed `int`/`float` arithmetic widens to `float`; `int / int` stays integer division; `as` only between `int`, `float` and `char`; no prefix `&`, no `comptime` ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [09](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
 
 **Conformance.** `conformance/cases/08-expressions/` (`since: 1.0.0`).

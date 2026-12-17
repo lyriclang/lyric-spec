@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Signal.Red
+//! | Signal.Green
+// §3 rule 10 (Lyric 5.0 §4.2 rule 1): an argument expects its parameter's type; where that is a
+// type parameter, the type argument written for it, so `.Red` names the enum there.
+enum Signal { Red, Green }
+fn show<T :: Debug>(x: T) = println(f"{x}")
+show<Signal>(.Red)
+let g: Signal = .Green
+show(g)

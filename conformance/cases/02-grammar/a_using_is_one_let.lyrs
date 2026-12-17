@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0052
+// §2 (Lyric 5 §2 §4 rule 4): `using` binds with `let` only.
+struct R { x: int }
+extend R :: Closeable { fn close() { } }
+using var r = R { x = 1 }

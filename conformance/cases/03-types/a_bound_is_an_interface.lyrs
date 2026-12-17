@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0078
+// §5 rule 1 (Lyric 5.0 §9.1 rule 1): only an interface bounds a type parameter; a struct is none.
+struct S { x: int }
+fn show<T :: S>(x: T): string = ""

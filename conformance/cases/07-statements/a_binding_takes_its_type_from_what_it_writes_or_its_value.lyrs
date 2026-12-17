@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! | 1
+//! | null
+//! | []
+// Lyric 5 §7 §4 rule 3: a type written, `var n: int;`, or a value that gives one, `let m = 1`; a binding
+// with a type and no value is assigned before it is read.
+fn f() {
+    var n: int
+    n = 3
+    println(n)
+    let m = 1
+    println(m)
+    let s: ?string = null
+    println(s)
+    let xs: int[] = []
+    println(xs)
+}
+f()

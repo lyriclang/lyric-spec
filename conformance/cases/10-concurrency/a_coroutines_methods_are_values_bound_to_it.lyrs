@@ -1,0 +1,28 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | false
+//! | 1
+//! | 2
+//! | null
+//! | true
+//! | closed
+// §1 rule 4 (Lyric 5 §10 §1 rule 5): `next`, `result`, `isDone` and `close`, named without a call, are
+// each a value bound to the coroutine: naming one pulls nothing.
+fn gen(): Coroutine<int, string> {
+    yield 1
+    yield 2
+    return "done"
+}
+let c = gen()
+let n = c.next
+let r = c.result
+let d = c.isDone
+let cl = c.close
+println(d())
+println(n())
+println(n())
+println(n())
+println(d())
+cl()
+println("closed")

@@ -1,0 +1,13 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-RES0001
+// §4 rule 7 (Lyric 5.0 §4 rule 1a): an import is written once — a selective name listed twice in
+// one list, a qualified or an aliased import repeated, a name in two imports — is refused.
+import util { answer, answer }
+import util { other }
+import util { other }
+import util
+import util
+import util as u
+import util as u
+println(answer())

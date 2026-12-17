@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0017
+// §2 (Lyric 5 §2 §4 rule 1): the body of an `if` is a block, braced around one statement too.
+let ready = true
+if (ready) println(1)

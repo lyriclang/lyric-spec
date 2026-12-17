@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0001
+// §3 rule 6 (Lyric 5.0 §3.1 rule 4): a `?T` does not stand where a `T` is expected, nor a `??T`
+// where a `?T` is; the ways down are a test, `??` and `!`.
+let a: ?int = 3
+let b: int = a
+let c: ??int = 4
+let d: ?int = c

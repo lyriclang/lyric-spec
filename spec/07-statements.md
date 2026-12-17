@@ -1,6 +1,6 @@
 # 7. Statements
 
-**Base.** Lyric 5.0 [§7](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/07-statements.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§7](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/07-statements.md) applies, with the deviations below.
 
 **Status.** The core (S2), definite assignment (S3) and the loops and jumps (S4) written; the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
@@ -50,7 +50,7 @@
    every loop. A change of the list's length while the loop walks it — a push, a pop, an
    insert, a removal — makes the next step panic, `LYS-RT0016` (Lyric 5's `List` iterator);
    writing an element is no change.
-7. **`for` over an Iterator or an Iterable** (Lyric 5 §1; S7c4a). The prelude declares
+7. **`for` over an Iterator or an Iterable** (Lyric 5 §2 rule 1; S7c4a). The prelude declares
    `interface Iterator { type Item; fn next(): ?Self.Item }` — without Lyric 5's error type
    ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md): every call may throw) — and `interface Iterable { type Iter :: [Iterator];
    fn iter(): Self.Iter }`. `for (x in e)` over an `Iterator` pulls `e.next()` until it gives
@@ -72,8 +72,11 @@
    0..3`, else the first bound's. A range of `int` or `char` is an `Iterable`: `r.iter()` gives a
    new `RangeIter<T>` or `RangeInclusiveIter<T>` each time, which walks it from both ends — a range
    of characters its scalar values, the surrogates passed over; an inclusive range up to its type's
-   last value ends there, no bound leaving the type. `for (x in a..b)` over `int` bounds stays the
-   counted loop; over a range value, or bounds of `char`, it walks `iter()`'s iterator, so a range
+   last value ends there, no bound leaving the type. A range is a value that never changes
+   ([02 T7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), an `Iterable` and not, as Lyric 5's struct with `var` bounds is, an
+   `Iterator`: `r.next()` is refused (`LYS-SEM0012`) and `r.iter()` walks it; an adapter on the range
+   itself, `(0..n).map(f)`, answers a list ([§12](12-stdlib.md) rule 37). `for (x in a..b)` over
+   `int` bounds stays the counted loop; over a range value, or bounds of `char`, it walks `iter()`'s iterator, so a range
    walked twice walks twice. A range of an ordered type contains its values, `x in r` (Lyric 5
    05 §12 rule 10): `2.5 in 1.0..3.0`. The protocol gains Lyric 5's `fn sizeHint(): (int, ?int)`
    on `Iterator`, by default `(0, null)`, and `interface DoubleEnded :: Iterator { fn nextBack():
@@ -87,14 +90,5 @@
 10. **A value block that does not come out** (Lyric 5 §3; S7g4): where the statements of a value block always
     return, break or continue, it gives no value and is worth `never`, so it stands beside one that gives a value,
     `let x = if (c) { return 1 } else { 2 }`, and may end a lambda, with a `using` or a `defer` in it too.
-
-## Deviations (skeleton, written with later milestones)
-
-- A range is a value that never changes ([02 T7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), an `Iterable`, not an `Iterator` as Lyric 5's
-  struct with `var` bounds is: `r.next()` is refused (`LYS-SEM0012`) and `r.iter()` walks it. An
-  adapter on the range itself, `(0..n).map(f)`, answers a list ([§12](12-stdlib.md) rule 37;
-  STATUS P24, P50).
-
-- No `mut fn`; class methods write `var` fields without a marker ([03](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
 
 **Conformance.** `conformance/cases/07-statements/` (`since: 1.0.0`).

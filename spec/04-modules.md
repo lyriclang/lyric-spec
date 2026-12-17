@@ -1,6 +1,6 @@
 # 4. Modules
 
-**Base.** Lyric 5.0 [§4](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/04-modules.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§4](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/04-modules.md) applies, with the deviations below.
 
 **Status.** The modules of one root written (S5a, S5a2): a program of files below the entry's
 folder, the three forms of import and `pub import`, `private` on declarations and members, the
@@ -122,9 +122,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
 ## Deviations
 
-- A module's statements are its `main`; only the entry module runs them ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).
-- Without a manifest the entry script's folder is the root, without prefix ([07 Path](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).
-- Public by default, `private` per file; `pub` and `internal` accepted; the prelude adds `print`, `println`, `eprintln`, `readLine`, `args`, `exit`; global initializers may throw ([02 V](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [07](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).
+- Global initializers may throw; the prelude's additions are [12](12-stdlib.md)'s ([07](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).
 
 **Conformance.** `conformance/cases/04-modules/` (`since: 1.0.0`), a case of several files a
 folder with its entry, `main.lyrs` ([the format](../conformance/README.md)); the forms one by one

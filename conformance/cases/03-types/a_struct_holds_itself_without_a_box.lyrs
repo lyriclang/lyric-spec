@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+// §3 rule 3 (rule 10): a struct is a reference to an immutable value, so it may hold itself through
+// an optional or a list, as it is, with no `Box`.
+struct N { v: int, next: ?N, more: N[] }
+let a = N { v = 1, next = N { v = 2, next = null, more = [] }, more = [] }
+println(a.v + a.next!.v)

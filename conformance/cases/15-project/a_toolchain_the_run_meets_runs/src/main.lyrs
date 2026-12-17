@@ -1,0 +1,7 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | app
+// §15 rule 5 (Lyric 5 15 §1 rule 6): a pin the toolchain meets — a development build of 1.0 counts
+// as 1.0 — changes nothing: the program runs.
+println("app")

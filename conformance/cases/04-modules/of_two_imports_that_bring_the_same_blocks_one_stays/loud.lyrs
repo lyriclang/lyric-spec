@@ -1,0 +1,1 @@
+extend string { fn shout(): string = this + "!" }

@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0001
+// §3 rule 12 (Lyric 5.0 §9.1 rule 8): a type may carry a parameter only its name uses, a phantom:
+// `Id<User>` and `Id<Order>` are two types.
+struct Id<T> { raw: int }
+struct User { }
+struct Order { }
+let a: Id<User> = Id<User> { raw = 1 }
+let ok: Id<User> = a
+let b: Id<Order> = a

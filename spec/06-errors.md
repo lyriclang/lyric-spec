@@ -1,6 +1,6 @@
 # 6. Errors
 
-**Base.** Lyric 5.0 [§6](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/06-errors.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§6](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/06-errors.md) applies, with the deviations below.
 
 **Status.** Written for what S4 builds: what is thrown, `throw`, the `try` block and its clauses
 with the rules among them, the record of where an error was first thrown, the error path through
@@ -133,8 +133,7 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
 
 ## Deviations
 
-- Thrown sets are inferred (rule 5); a written `throws` is a checked contract (rule 6); `try` is accepted without effect (rule 7); lint `unmarked-throw` ([02 K2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [05 Th](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)). A call through an interface member that writes no `throws` throws what the member's implementations in the script throw; Lyric 5 declares every set.
-- Function types carry no `throws`; iterators have no error type ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)).
+- Iterators have no error type ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)).
 - An error that escapes the top level ends the script with exit 1; embedded it is `.Error` at the host ([05 E6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
 - The binding of a set clause or of the clause without a type is an `Error` even where one type reaches the clause (Lyric 5 binds that type, review M5-6): the sets are inferred after the bodies are checked. A `match` over it with type patterns reaches the type.
 - A script keeps an error's frames: the report always ends with them, as a panic's does, and `e.backtrace()` is never `null` (Lyric 5 keeps them in the debug profile only, §4 rule 4, §5 rule 3). The trace form names a file only for a frame of an imported module (rule 3); Lyric 5 names it always.

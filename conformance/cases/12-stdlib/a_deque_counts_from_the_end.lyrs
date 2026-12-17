@@ -1,0 +1,11 @@
+//! run
+//! stdout:
+//! | 3 1 30
+//! | 3
+//! since: 1.0.0
+// §12 rule 7 (Lyric 5.0 12 §Collections): a deque is indexed from the front, `d[i]`, and from the back, `d[^n]`
+// (through `Length`); a list's `xs[^n]` the same.
+let d: Deque<int> = [1, 2, 3]
+let xs = [10, 20, 30]
+println(f"{d[^1]} {d[^3]} {xs[^1]}")
+println(d[d.length() - 1])

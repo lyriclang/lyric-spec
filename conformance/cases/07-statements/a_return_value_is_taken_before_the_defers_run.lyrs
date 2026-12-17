@@ -1,0 +1,48 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | f
+//! | d
+//! | 7
+//! | body
+//! | inner
+//! | outer
+//! | start
+//! | start
+//! | end
+//! | registered after
+// Lyric 5 §7 §6 rules 1, 2 and 4: a `return`'s value is evaluated before the defers run;
+// an inner scope's defers run before an outer one's; a defer not reached registers nothing.
+fn f(): int {
+    println("f")
+    return 7
+}
+fn d() {
+    println("d")
+}
+fn g(): int {
+    defer d()
+    return f()
+}
+println(g())
+fn h() {
+    if (false) {
+        defer println("never registered")
+    }
+    defer println("outer")
+    {
+        defer println("inner")
+        println("body")
+    }
+}
+h()
+fn k(n: int) {
+    println("start")
+    if (n > 0) {
+        return
+    }
+    defer println("registered after")
+    println("end")
+}
+k(1)
+k(0)

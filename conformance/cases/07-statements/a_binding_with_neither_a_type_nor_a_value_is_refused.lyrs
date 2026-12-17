@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0010
+//! error: LYS-SEM0010
+// Lyric 5 §7 §4 rule 3: a binding takes its type from what it writes or from its initializer; `var x;`
+// has neither, and `let y = null` has an initializer that fixes no type (nothing after it does either).
+fn f() {
+    var x
+    let y = null
+}
+f()

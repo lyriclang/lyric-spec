@@ -1,0 +1,11 @@
+//! run
+//! panic: LYS-RT0018
+//! since: 1.0.0
+//! stdout:
+//! | before
+// §2 rule 3 (Lyric 5 §10 §2 rule 12): the run's one task waits for a value nobody can send: no task is
+// ready, none sleeps, nothing from outside can wake it. The wait panics.
+let ch = Channel<int>.new()
+println("before")
+let v = ch.recv()
+println(f"not reached {v ?? 0}")

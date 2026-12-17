@@ -1,0 +1,22 @@
+//! run
+//! panic: LYS-RT0018
+//! since: 1.0.0
+//! stdout:
+//! | before
+// §2 rule 3 (Lyric 5 §10 §2 rule 12): two tasks each wait for what the other would send, and the top level
+// waits for them: every task waits. The oldest that waits for something other than a task panics in its
+// receive; what awaits it panics again and ends the run.
+let a = Channel<int>.new()
+let b = Channel<int>.new()
+let first = spawn {
+    let v = a.recv()
+    b.send(v ?? 0)
+}
+let second = spawn {
+    let v = b.recv()
+    a.send(v ?? 0)
+}
+println("before")
+first.await()
+second.await()
+println("not reached")

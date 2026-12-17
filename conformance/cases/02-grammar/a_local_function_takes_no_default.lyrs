@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0060
+// §2 (Lyric 5 §2 §4 rule 4): a local function has no default and no variadic parameter.
+fn outer() {
+    fn inner(a: int = 1): int = a
+    println(inner())
+}
+outer()

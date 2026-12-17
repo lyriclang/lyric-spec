@@ -1,6 +1,6 @@
 # 3. Types
 
-**Base.** Lyric 5.0 [§3](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/03-types.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§3](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/03-types.md) applies, with the deviations below.
 
 **Status.** The core (S2), the optionals, `var x = null`, tuples, enums with payloads, function
 values, generics and `with` (S3) written; the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
@@ -15,7 +15,8 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    (`LYS-SEM0001`) ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
 3. **Structs and classes.** A struct's fields are never written: an assignment to one is refused
    (`LYS-SEM0019`), and so is `var` on one (`LYS-SEM0901`). A class is the mutable reference: its
-   `var` fields are written by any code that holds it, its methods without `mut fn` (§7).
+   `var` fields are written by any code that holds it, its methods without `mut fn` (§7). A struct may hold itself through an optional or a
+   list, `struct N { v: int, next: ?N }`: it is a reference, and no `Box` stands between.
 4. **Omitted return types** (Kotlin's rule, [09 Ret](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)): `fn f(…) = e`
    has the type of `e`; a block body without a written type is `void`. Where `e` gives no
    value the function runs it and gives none, `fn say(s: string) = println(s)` (S7d2). A function whose type
@@ -205,10 +206,6 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
 
 ## Deviations (skeleton, written with later milestones)
 
-- Scalars `int` (64-bit), `float` (64-bit), `bool`, `char`; no width family; `Bytes` and `BigInt` in `std`; `int` widens to `float` ([02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
-- `struct` values are always immutable (`with`), `class` is the mutable reference; recursive structs need no `Box`; no `&T` ([02 T7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [03](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
-- One sequence type `T[]` that grows (`List<T>` an alias), copying slices; no `Slice`; `StringView` an alias of `string` ([03 S, Str](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
-- No unions; optionals as in Lyric 5; literal protocols for every literal kind; empty literals typed by their first use in the function; Kotlin's rule for omitted return types ([02 T4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [03](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [09 Ret](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
-- Structs, enums and tuples are `Equatable`/`Hashable` without asking when their fields are; `{x}` falls back to `Debug`; `float` is `TotalOrder`; `Map`/`Set` iterate in insertion order ([03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [05 Fl](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
+- `StringView` an alias of `string`; no unions ([03 S, Str](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [02 T4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
 
 **Conformance.** `conformance/cases/03-types/` (`since: 1.0.0`).

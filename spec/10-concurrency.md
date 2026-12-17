@@ -1,6 +1,6 @@
 # 10. Concurrency
 
-**Base.** Lyric 5.0 [§10](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/10-concurrency.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§10](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/10-concurrency.md) applies, with the deviations below.
 
 **Status.** Tasks and the top level's scope written (S6a), coroutines (S6b1), generator lambdas,
 `sequence` and `for` over a coroutine (S6b2), `close()` and a `yield` in a called function (S6b3),
@@ -28,7 +28,9 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
    (rule 12).
 3. Where every task waits for another and none can go on, the run panics (`LYS-RT0018`) — the
    end Lyric 5 §2 rule 12 comes to as well, where the oldest waiting task panics and what awaits
-   it panics again.
+   it panics again. A task whose wait the system ends — a native that waits (rule 18), a child
+   process, a channel of signals ([12](12-stdlib.md) rules 27, 28) — is waiting for no task:
+   nothing is said while one does.
 
 ## Written (S6b1, coroutines)
 
@@ -185,21 +187,21 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
 
 ## Not yet written
 
-- Signals as a channel (Lyric 5 §12; the right `os`): with the
-  std core (S7). A host's waits — `call`,
-  `start`, `step` — and the instance's halt on its budget with its tasks: with the embedding (S8).
+- A host's waits — `call`, `start`, `step` — and the instance's halt on its budget with its tasks:
+  with the embedding (S8). (Signals as a channel are [12](12-stdlib.md) rule 28.)
 
 ## Deviations
 
 - No threads, pools, `Mutex`, `RwLock`, `Once` or atomics (Lyric 5 §8–§11); one scheduler per
   instance; `Semaphore` guards sections across waits ([02 W](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [07](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)).
-- The top-level code is a `TaskScope` ([07 End](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)): `spawn` starts a task of it, so the
-  program does not end before its tasks (Lyric 5 §2 rule 1), and a statement that drops the
-  handle does not warn — the scope awaits it (§2 rule 8's `unused-task`).
+- A statement that drops a `spawn`'s handle does not warn: the top-level scope awaits it (rule 2;
+  Lyric 5 §2 rule 8's `unused-task`).
 - `Task<T>` carries no `throws`: `await()` throws any `Error` ([07 N4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); 03: no errors in
-  function types). Nor does `Coroutine<Y, R>`: a pull throws any `Error` (Lyric 5 §1 rule 6
-  puts the coroutine function's clause on the type).
-- *(Retired with S7c4b: a task, a coroutine, a task scope, a channel and a semaphore are
-  interface values now, rule 19.)*
+  function types). Nor does `Coroutine<Y, R>`: a pull throws any `Error`. So Lyric 5's sets of
+  errors on these types do not exist here — a coroutine function's clause on its type (§1 rule 6),
+  a task's inferred `E` and the order of sets between task types (§2 rule 8), and an `Iterator`'s
+  `Error` as the coroutine's one or several types (§1 rule 6; [07](07-statements.md) rule 7) —;
+  a function's own `throws` is accepted as in [02](02-grammar.md) D7, a `throws` after `Task<T>` or
+  `Coroutine<Y>` in a type position is not.
 
 **Conformance.** `conformance/cases/10-concurrency/` (`since: 1.0.0`).

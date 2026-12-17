@@ -1,0 +1,12 @@
+//! run
+//! panic: LYS-RT0003
+//! stdout:
+//! | null
+//! stderr:
+//! | panic [LYS-RT0003]: index 5 out of bounds for length 2
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5.0 12 §Answer forms and the panic rule, rule 5): an index the programmer writes may panic —
+// `xs[i]` outside `xs` does — where `xs.get(i)` answers `null` for the same index.
+let xs = [1, 2]
+println(xs.get(5))
+println(xs[5])

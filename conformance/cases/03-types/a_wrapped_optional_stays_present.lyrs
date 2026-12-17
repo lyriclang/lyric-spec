@@ -1,0 +1,14 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | present
+//! | outer
+// §3 rule 6 (Lyric 5.0 §3.1 rules 2 and 3): wrapping goes first — a `?int` that is `null`, where a
+// `??int` is expected, is a present `??int`; only `null` itself is the outer absence.
+fn deep(n: ??int): string = match (n) {
+    null => "outer"
+    _ => "present"
+}
+let n: ?int = null
+println(deep(n))
+println(deep(null))

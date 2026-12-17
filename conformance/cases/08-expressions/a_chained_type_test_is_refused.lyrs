@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0059
+// Lyric 5 §8 §4 rule 2: `is` stands at the comparisons' level, which does not chain: `x is A is B` would
+// test the `bool` the first test gave.
+struct A {
+    x: int
+}
+let v: Any = A { x = 1 }
+let b = v is A is bool

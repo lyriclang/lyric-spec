@@ -1,0 +1,8 @@
+//! check
+//! since: 1.0.0
+//! warning: LYS-SEM0072
+// §4 rule 3 (Lyric 5.0 §4 rule 3): two imports bring the same block, `shout`; the call uses one
+// of them, and the other, which stands second, is warned.
+import near
+import far
+println("a".shout())

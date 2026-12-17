@@ -1,6 +1,6 @@
 # 1. Lexical structure
 
-**Base.** Lyric 5.0 [§1](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/01-lexical.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§1](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/01-lexical.md) applies, with the deviations below.
 
 **Status.** Written (S2). Source of the decisions: [09 NL, Hd, Y1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md),
 [03 K3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md),

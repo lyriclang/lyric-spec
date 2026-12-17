@@ -1,6 +1,6 @@
 # 5. Interfaces
 
-**Base.** Lyric 5.0 [§5](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/05-interfaces.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§5](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/05-interfaces.md) applies, with the deviations below.
 
 **Status.** Written for what S3 builds: interfaces, their values, extends, delegation, `is`, sealed
 interfaces, equality and the Debug form, `Self` and static members, associated types; their
@@ -12,7 +12,7 @@ S7, `Debug` and `Display` (S7e3).
 
 1. **Interfaces and conformance.** Lyric 5 §1 rules 1–3 apply: `interface I :: [P] { … }` with
    abstract members and defaults, parents; a struct, a class or an enum conforms in its list —
-   one interface bare, `:: I`, several joined by `&`, `:: I & J`, each of which the type is (Lyric 5.0 §2 §1 rule 6; a list, `:: [I, J]` or `:: I, J`, is refused, `LYS-PAR0066`; `:: [I]` stays) — or in `extend T :: [I] { … }`; every
+   one interface bare, `:: I`, several joined by `&`, `:: I & J`, each of which the type is (Lyric 5.0 [02 §1](02-grammar.md) rule 6; a list, `:: [I, J]` or `:: I, J`, is refused, `LYS-PAR0066`; `:: [I]` stays) — or in `extend T :: [I] { … }`; every
    abstract member of the chain with its exact signature (`LYS-SEM0020`, `LYS-SEM0042`); a
    list names interfaces only (`LYS-SEM0078`). A default's `this` is the interface value, so a
    call on it dispatches again (§2 rule 3).

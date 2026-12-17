@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0022
+// §2 (Lyric 5 §2 §7 rule 2): no statement begins with an initializer, its value would be dropped.
+// Lyric-Script refuses it as a value computed and thrown away, `LYS-SEM0022`, not `LYR-PAR0055`.
+struct P { x: int }
+P { x = 1 }

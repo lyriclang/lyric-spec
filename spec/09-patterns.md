@@ -1,6 +1,6 @@
 # 9. Patterns
 
-**Base.** Lyric 5.0 [§9](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/09-patterns.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§9](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/09-patterns.md) applies, with the deviations below.
 
 **Status.** Written for the forms S3 builds, and list patterns (S7b3); type patterns with the
 interfaces (S3f).
@@ -40,9 +40,5 @@ interfaces (S3f).
    every pattern. For coverage a list column counts lengths: each length up to the first that
    no pattern without `..` reaches and every pattern with `..` covers, that one standing for every
    longer list — `[]` and `[_, ..]` cover all, `[]` and `[a]` leave `[_, _, ..]` out.
-
-## Deviations
-
-- `..rest` binds a copy ([09 Y6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
 
 **Conformance.** `conformance/cases/09-patterns/` (`since: 1.0.0`).

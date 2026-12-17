@@ -1,9 +1,9 @@
 # 2. Grammar
 
-**Base.** Lyric 5.0 [§2](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/02-grammar.md) applies, with the deviations below; the
+**Base.** Lyric 5.0 [§2](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/02-grammar.md) applies, with the deviations below; the
 forms of expressions and statements are Lyric 5's
-([§7](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/07-statements.md),
-[§8](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/08-expressions.md)) — the precedence table, comparisons
+([§7](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/07-statements.md),
+[§8](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/08-expressions.md)) — the precedence table, comparisons
 and ranges that do not chain, a `-` that belongs to the number right after it.
 
 **Status.** The core written (S2): D1–D6. D7 lists what later milestones write. Source of the
@@ -35,8 +35,9 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
 
 1. The fields of a struct or a class, the variants of an enum and the fields of an initializer
    end at `,` or at a line end (09 Y2). Two fields on one line without `,` are refused
-   (`LYS-PAR0029`); a variant is a name, and anything after it but `,` or a line end is refused
-   (`LYS-PAR0001`).
+   (`LYS-PAR0029`); a variant is a name with its payload, `(…)` or `{…}`, if it has one
+   ([03](03-types.md) rule 10), and anything else after it but `,` or a line end is refused
+   (`LYS-PAR0001`) — a value after `=`, which Lyric 5 takes in its grammar, is one.
 2. An enum's methods follow its variants without `;`: a method starts with its words. An enum
    holds no field (`LYS-PAR0901`).
 
@@ -55,7 +56,7 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
 ### D6. Bounds and codes
 
 1. The parser refuses nesting deeper than its bound (`LYS-PAR0045`), at least **64** levels of
-   expressions, blocks and prefix operators — Lyric 5's floor is 128 levels on a thread; a
+   expressions, blocks and prefix operators — Lyric 5's parser carries 192 (`LYR-PAR0045`); a
    script is compiled on a task's stack as well. A link of an `else if` chain is such a level
    (S7e1): past the bound a chain is refused, pointing to a `match`, whose arms nest not.
 2. A code means what Lyric 5's `LYR-PAR` code of the same number means; Lyric-Script's own
@@ -68,7 +69,5 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
   `mut fn` on class methods) and refused forms with a hint (`&x`, width types, `var` struct
   fields, `Slice`, `T[N]`, `comptime`, macros, `inline fn`, `unsafe`, `extern`, `@When`)
   ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) — with the checker.
-- Lambdas and trailing blocks, generics, interfaces, labels — with the milestones of the plan
-  that build them. Patterns and `match` are written in §9.
 
 **Conformance.** `conformance/cases/02-grammar/` (`since: 1.0.0`).

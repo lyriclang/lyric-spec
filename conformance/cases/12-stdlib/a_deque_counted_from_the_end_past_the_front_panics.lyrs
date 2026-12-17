@@ -1,0 +1,11 @@
+//! run
+//! panic: LYS-RT0003
+//! stdout:
+//! | 1
+//! stderr:
+//! | panic [LYS-RT0003]: index -1 out of bounds for length 3
+//! since: 1.0.0
+// §12 rule 7 (Lyric 5.0 12 §Collections): `d[^n]` outside the deque panics as `d[i]` does.
+let d: Deque<int> = [1, 2, 3]
+println(d[^3])
+println(d[^4])

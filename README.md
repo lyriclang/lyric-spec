@@ -12,10 +12,9 @@ the toolchain follows (its `spec.pin` names the commit here).
 
 ## Base
 
-The Lyric 5 specification at `lyric-spec` `main`
-[`38ea610e`](https://github.com/lyriclang/lyric-spec/tree/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e). The base moves to the Lyric 5.0 tag when
-it exists (S15 of the plan); a later Lyric 5 edition reaches Lyric-Script only by a decision
-written in the design.
+The Lyric 5 specification at the tag
+[`v5.0.0`](https://github.com/lyriclang/lyric-spec/tree/v5.0.0) of `lyric-spec`. A later edition of
+Lyric 5 reaches Lyric-Script only by a decision written in the design.
 
 ## Layout
 

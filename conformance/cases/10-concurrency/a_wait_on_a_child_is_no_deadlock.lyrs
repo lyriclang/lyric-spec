@@ -1,0 +1,21 @@
+//! run
+//! option: -A
+//! stdout:
+//! | main waits
+//! | child true
+//! | 1
+//! since: 1.0.0
+// §2 rule 3 (Lyric 5 §10 §2 rule 12): a wait the system ends — here the end of a child process — is no
+// deadlock, though every task waits and none sleeps.
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let done = Channel<int>.new()
+spawn {
+    let st = Command { program = me, args = ["-e", "sleep(Duration.ofMillis(300))"] }.status()
+    println(f"child {st.success()}")
+    done.send(1)
+}
+println("main waits")
+println(done.recv() ?? 0)

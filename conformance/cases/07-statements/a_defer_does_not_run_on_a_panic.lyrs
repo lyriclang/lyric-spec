@@ -1,0 +1,12 @@
+//! run
+//! panic: LYS-RT0008
+//! since: 1.0.0
+//! stdout:
+//! | go
+// Lyric 5 §7 §6 rule 1: a defer runs on every way out of its scope but a panic.
+fn p() {
+    defer println("not run on a panic")
+    panic("boom")
+}
+println("go")
+p()

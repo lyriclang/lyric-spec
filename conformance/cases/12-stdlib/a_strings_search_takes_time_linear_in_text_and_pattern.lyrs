@@ -1,0 +1,13 @@
+//! run
+//! stdout:
+//! | null false 0 1 1
+//! | 1000000 null
+//! since: 1.0.0
+// §12 rule 8 (Lyric 5.0 12 §Strings, design 10 P11): a forward search for a text — `find`, `contains`,
+// `count`, `split`, `replace`, `findFrom`, … — takes time linear in the text and the pattern together, whatever
+// they hold. Here a million characters and a pattern of a hundred thousand that fails at its last character:
+// a search that tried every start would take 10^11 steps.
+let text = "a" * 1000000
+let pat = ("a" * 100000) + "b"
+println(f"{text.find(pat)} {text.contains(pat)} {text.count(pat)} {text.split(pat).count()} {text.findAll(pat).count() + 1}")
+println(f"{text.replace(pat, "x").length()} {text.findFrom(pat, 5)}")

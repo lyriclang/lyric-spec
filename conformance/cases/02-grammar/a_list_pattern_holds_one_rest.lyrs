@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0033
+// §2 (Lyric 5 §2 §6 rule 2): a list pattern holds at most one `..`.
+let xs = [1, 2, 3]
+match (xs) {
+    [..a, ..b] => println(1),
+    _ => println(2),
+}

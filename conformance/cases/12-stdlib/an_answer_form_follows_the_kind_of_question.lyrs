@@ -1,0 +1,28 @@
+//! run
+//! stdout:
+//! | null 10 null
+//! | true false
+//! | null ParseErrorKind.Invalid
+//! | 12
+//! since: 1.0.0
+// §12 rule 8, 9 (Lyric 5.0 12 §Answer forms and the panic rule, rules 1–3): a lookup whose absence has no
+// reason answers `?T` (`get`, `first`, `Map.get`); whether something is so answers `bool` (`Set.insert`
+// says whether the value was new); a parse that may fail for a reason throws a `ParseError`, it does not
+// answer `?int`.
+import std.collections { Set }
+let xs = [10, 20]
+let m: Map<string, int> = ["a": 1]
+println(f"{xs.get(5)} {xs.first()} {m.get("z")}")
+let s = Set<int>.new()
+println(f"{s.insert(1)} {s.insert(1)}")
+let bad = try? int.parse("x")
+var kind: ?ParseErrorKind = null
+try {
+    let n = int.parse("x")
+    println(n)
+} catch (e in ParseError) {
+    kind = e.kind
+}
+println(f"{bad} {kind!}")
+let n: int = try! int.parse("12")
+println(n)

@@ -1,6 +1,6 @@
 # 12. Standard library contract
 
-**Base.** Lyric 5.0 [§12](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/12-stdlib.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§12](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/12-stdlib.md) applies, with the deviations below.
 
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
@@ -640,10 +640,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
 ## Deviations (skeleton, written with later milestones)
 
-- An adapter is a class, as Script's iterators are (a pull changes it); the functions it takes
-  throw what they throw, without a `throws` clause ([12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
-- `join` takes every item, written as `{x}` writes it — a `Display` its `show()`, any other
-  value its Debug form —, where Lyric 5's asks a `Display`: every value prints in Script.
+- The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
+  ([12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [07](07-statements.md) rule 7: an iterator has no error type).
 - A list's `indexOf(x)` keeps its name, where Lyric 5.0 calls it `find(x)`: a list here has the
   terminator `find(p)` too (rule 37), and the two would differ by the argument's type alone
   ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
@@ -655,16 +653,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 - A builder has none of Lyric 5's `sized`, `putInt` and the other members f-strings write
   through: Script's f-strings concatenate. `Format.format` takes the spec as a `string`, Script
   having no `StringView`; a width or a precision of more than nine digits is no spec.
-- A string's slice is a new string, never a view (03 Str); `bytes()` and `string.fromUtf8` take and
-  give a `Bytes` (rule 17). A string's parts and lines are new strings, not views; `T.parse(s)`
-  takes a string. A string's `contains` takes every pattern; `c in s` asks it for a character,
-  but a string is no `Contains<char>` to a constraint (STATUS P29).
-- A map keeps the order its keys came in ([03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)) and has no hasher parameter `H`: one hasher,
+- A string's `contains` takes every pattern, but a string is no `Contains<char>` to a constraint
+  (STATUS P29).
+- A map has no hasher parameter `H`: one hasher,
   the prelude's ([05](05-interfaces.md) rule 20); `Map.from` takes a list. The VM keeps where
   each hash lies; the program hashes the keys and compares them — keys of `int`, `char`, `bool`
   and `string` too, whose way through the VM alone (STATUS P27) is measured with P21 (S7k). A
-  set keeps the order its values came in and has no hasher parameter either; `Set.of` takes a
-  list.
+  set has no hasher parameter either; `Set.of` takes a list.
 - Lyric 5's API adapted to Lyric-Script's types, plus the batteries `cli`, `csv`, `log`, `fs.glob`, and `reflect`; no `sync`, `thread`, `ffi`, `meta`, `syntax`, `build` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

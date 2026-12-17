@@ -1,6 +1,6 @@
 # 14. Command line
 
-**Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/38ea610e6fcfa76dc7222b442a30c3e44eb4a00e/spec/14-cli.md) applies, with the deviations below.
+**Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/14-cli.md) applies, with the deviations below.
 
 **Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
@@ -99,6 +99,6 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
 ## Deviations (skeleton, written with later milestones)
 
-- One binary `lyric-script` with its verbs; the rights prompt, `--allow`, `-A`; `run --watch` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md), [01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
+- `run --watch` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md), [01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)); the verbs the later milestones build — `test`, `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `explain`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).
