@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0012
+//! stderr-has: 'float' has no method 'sqrt'
+//! stderr-has: it is 'sqrt(x)' of std.math
+//! since: 1.0.0
+// §12 (Lyric 5 12 §Numbers): the elementary functions are std.math's, over Float; the refusal of a method of the name says so.
+let x = 2.0.sqrt()
+println(x)

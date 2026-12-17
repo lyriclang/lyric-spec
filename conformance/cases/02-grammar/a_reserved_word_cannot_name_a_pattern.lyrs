@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-PAR0002
+//! stderr-has: 'quote' is a reserved word: it cannot name a binding
+//! since: 1.0.0
+// §2 (names): a reserved word as the name of a pattern is refused as what it is; the `}` that closes the match is the match's, and the refusal is the only one.
+let x = match (1) { quote => 2, _ => 3 }
+println(x)

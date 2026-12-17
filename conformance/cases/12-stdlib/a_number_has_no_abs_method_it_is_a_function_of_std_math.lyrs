@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0012
+//! stderr-has: 'int' has no method 'abs'
+//! stderr-has: it is 'abs(x)' of std.math
+//! since: 1.0.0
+// §12 (Lyric 5 12 §Numbers): computing with a number is done by the free functions of std.math, never by methods; the refusal of a method of that name says where it is.
+let x = 5.abs()
+println(x)

@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-PAR0026
+//! stderr-has: 'quote' is a reserved word: it cannot name an import alias
+//! since: 1.0.0
+// §2 (names): where a name is wanted a reserved word is refused as what it is.
+import std.math { abs as quote }
+println(1)

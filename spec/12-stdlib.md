@@ -196,7 +196,9 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    `rotateLeft(x, n)`, `rotateRight(x, n)` rotate modulo it, a negative `n` the other way. A float's
    `isNan()`, `isInfinite()`, `isFinite()` tell the value, `toBits()` gives its 64 bits.
    The member names these had, and `toBytes`, `matches`, `position` and `clamp`, are gone: a use is
-   `LYS-SEM0012` with the name it has now as its help.
+   `LYS-SEM0012` with the name it has now as its help. So is a function of `std.math` called as a
+   number's method, `5.abs()`, `2.0.sqrt()`, `5.min(3)`: the help names it, `it is 'abs(x)' of
+   std.math`, where the number may be given to it.
 14. **What one computes with numbers** (Lyric 5 12 §`std.math`; S7f2). `std.math` holds free
    functions, generic over the tower, and the constants `pi`, `e` and `tau`, typed `float`. Over
    `Float`: `floor(x)`, `ceil(x)`, `round(x, digits: int = 0)` — a half away from zero, with

@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0012
+//! stderr-has: 'int' has no method 'floor'
+//! since: 1.0.0
+// §12 (Lyric 5 12 §Numbers): `floor` is over Float: the refusal of `5.floor()` gives no pointer to a call that would not compile.
+let x = 5.floor()
+println(x)

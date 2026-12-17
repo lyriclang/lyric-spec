@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-PAR0026
+//! stderr-has: 'quote' is a reserved word: it cannot name a function
+//! since: 1.0.0
+// §2 (names): where a name is wanted a reserved word is refused as what it is.
+fn quote(): int {
+    return 1
+}
+println(1)
