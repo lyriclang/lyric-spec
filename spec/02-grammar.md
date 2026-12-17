@@ -69,10 +69,12 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
    `List<T>`, `mut fn` on a class's method, `StringView` ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
 2. One that has no meaning here is refused once, by what it is, with what to write instead
    (`LYS-PAR0920`): a place, `&x`, as a parameter or an argument; an inline array, `T[N]`; `comptime`;
-   `quote`, `macro` and a macro's call, `name!(…)`; `inline fn`; `extern "C"`; `module;`; an attribute,
-   before a declaration or as a value; a `throws` after a parameter's type.
+   `quote`, `macro` and a macro's call, `name!(…)`; `inline fn`; `extern "C"`; `module;`; an attribute
+   as a value, `@name`; a `throws` after a parameter's type.
 3. A name of Lyric 5's that Script has not — `Slice`, `Ptr`, `Box`, `Thread`, `Mutex`, `RwLock`, `Once`,
-   `Atomic…`, `unsafe` — is the unknown name's own error (`LYS-SEM0011`, `LYS-SEM0002`) with such a hint.
+   `Atomic…`, `unsafe`, and an attribute before a declaration, `@Test`, `@When`, that the compiler's list
+   ([11](11-metaprogramming.md) rule 1) lacks — is the unknown name's own error (`LYS-SEM0011`,
+   `LYS-SEM0002`) with such a hint.
    A script may declare it.
 
 **Conformance.** `conformance/cases/02-grammar/` (`since: 1.0.0`).

@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0011
+// §2 D7 rule 3, §11 rule 1: `@Test` is an attribute of Lyric 5 that the compiler's list lacks.
+@Test
+fn t(): void { }

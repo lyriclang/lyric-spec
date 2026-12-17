@@ -2,8 +2,9 @@
 
 **Base.** None — this chapter is Lyric-Script's own.
 
-**Status.** Rights from imports written (S5e); the class `clock` and the trust list decided (SC); scopes, fuel and deadline, suspension, the
-allocation budget, ownership and reload come with S8 — until then the design documents decide.
+**Status.** Rights from imports written (S5e); the class `clock` and the trust list written (SC); fuel and
+deadline, suspension and abort written (S8b), memory (S8c), scopes (S8e); ownership is chapter 13's, reload
+comes with S9 — until then the design documents decide.
 
 ## Written (S5e, rights from imports)
 
@@ -56,6 +57,46 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       read only where a run lacks a right; a list that cannot be read ends that run
       (`LYS-CLI0010`, exit 2). `clock` is never written. An empty answer is `N`; `y` is `j`.
       Built (SCg; item 4 with SCi, item 5 with SCf).
+
+## Written (S8b, the budget)
+
+3. **Fuel and deadline** ([01 S5a, S5b](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [07 N8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A host gives each call of an
+   instance ([§13 rule 1](13-embedding.md)) a budget: **fuel**, units a backward jump or a call
+   spends one of and a heavy native its work ([§12 rules 17, 42](12-stdlib.md)), the same every
+   time; a **deadline**, how long the call may take, which is not; either, both, or neither. The
+   first to end halts the whole instance — every task of it, wherever it stands: at a backward jump,
+   at a call, before a native, or in a wait, which does not outlast the deadline. A halted instance
+   takes only a `resume` with a new budget, which goes on where it halted, as if it had not — the
+   instruction it stood at runs then —, or an abort. What the fuel had left when it halted comes to
+   what the `resume` gives: a native dearer than one grant gets through after some. A deadline does
+   not change where the fuel halts.
+4. **Abort** ([01 S5b](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). An abort ends an instance at once, halted or not: its tasks go,
+   parked ones too, and no `defer` runs; the files and directories its script left open are closed,
+   the child processes it started are killed, its subscriptions to signals end. The instance takes
+   nothing after it.
+5. **Memory** ([01 S6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S8c). A call's budget may hold the **bytes it may allocate**, as the
+   runtime counts them on the thread the instance runs on. Its end halts the call as fuel and the
+   deadline do (rule 3), checked as often as the deadline is — at most a slice of fuel or one native
+   beyond it; while the call waits for input or output, what the runtime allocates for that wait may
+   count too. The host learns which of the three halted the call — **fuel**, **deadline** or
+   **memory** —, and a `resume` gives a new budget. Apart from it, the host may set a **limit for the
+   whole process**, the bytes the collector may hold for every instance together; beyond it an
+   allocation fails the process.
+
+## Written (S8e, scopes)
+
+6. **Scopes** ([01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A grant of `file` or `net` may name a **scope** after `=`:
+   `--allow file=./data`, `net=example.com:443`, several of them between commas, each kept; a scope
+   on another class, or an empty one, is `LYS-CLI0007`. A class given whole beside its scopes is
+   given whole. Under scopes of `file` the script's file calls reach only what lies at or below one
+   of them: the path a call names is resolved when the call is made — absolute, links followed,
+   `..` gone; a file to be made counts where its directory is — and compared part by part, without
+   case where the platform's file systems are (Windows, macOS). What lies outside is refused as the
+   system refuses: an `IoError` of kind `PermissionDenied`, saying it lies outside the scopes this
+   run was given. A temporary file or directory lies outside every scope. Scopes are checked when a
+   call is made; the class is checked when the program is loaded (rule 1). Scopes bind the script's
+   own calls, not a program it starts (`process`). The scopes of `net` are kept, and checked from the
+   milestone that brings the network.
 
 ## Scope
 
