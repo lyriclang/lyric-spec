@@ -1,0 +1,40 @@
+//! check
+//! error: LYR-SEM0029
+//! since: 5.1.1
+// 09 §2.5, §2.6: 'Opt<string>' is no 'Opt<int>': an alias of another instance of the matched
+// generic type is refused, an alias with parameters that fixes none of them included.
+enum Opt<T> {
+    Some(T),
+    None,
+}
+
+struct G<T> {
+    v: T,
+}
+
+type OS = Opt<string>;
+type Fixed<T> = Opt<int>;
+type GS = G<string>;
+
+fn a(o: Opt<int>): int {
+    return match (o) {
+        OS.Some(_) => 1,
+        OS.None => 0,
+    };
+}
+
+fn b(o: Opt<string>): int {
+    return match (o) {
+        Fixed.Some(_) => 1,
+        Fixed.None => 0,
+    };
+}
+
+fn c(g: G<int>): int {
+    return match (g) {
+        GS { v } => 1,
+    };
+}
+
+fn main(): void {
+}

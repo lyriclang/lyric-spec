@@ -1,0 +1,26 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: 'U' has no bound, so 'Ranked<U>' in a field is refused as it is in a parameter.
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+struct W<U> {
+    a: Ranked<U>,
+}
+
+fn main(): void {
+}

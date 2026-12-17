@@ -758,7 +758,8 @@ Type parameters, their inference, and what an instance is
    the type with the block's own parameters, and those carry the type's constraints with them:
    `extend<I, E> MapIter<I, E>` is checked as `MapIter` is declared. An alias's right side is
    checked where the alias is used, with the use's arguments in place: `type Table<K> = Map<K, int>`
-   asks nothing of `K`, and `Table<NoHash>` is the use's error.
+   asks nothing of `K`, and `Table<NoHash>` is the use's error; an alias without parameters names
+   one type, and is checked where it is declared, once.
 4. Every instance is compiled as code of its own — **monomorphization** —
    with `T` replaced throughout: an `int8` field takes one byte, a call on a `T` is a direct
    call. The compiler collects the instances of a program and compiles each once (C3). The

@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | true
+//! since: 5.1.1
+// 03 §9.1 rule 3 and §10 rule 3: an alias with parameters asks nothing of them where it is declared
+// - 'U' has no bound there -, and everything of the arguments where it is used.
+import std.io { println };
+
+interface Rank {
+    fn rank(): int;
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+}
+
+struct One {
+    v: int,
+}
+
+extend One :: [Rank] {
+    fn rank(): int {
+        return this.v;
+    }
+}
+
+type Wrapped<U> = Ranked<U>;
+
+fn main(): void {
+    let w: Wrapped<One> = Ranked<One> { a = One { v = 1 } };
+    println(f"{w.a.rank() == 1}");
+}

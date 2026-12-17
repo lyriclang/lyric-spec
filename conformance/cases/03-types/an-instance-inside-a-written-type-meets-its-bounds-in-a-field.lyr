@@ -1,0 +1,31 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: an instance inside an array, an optional, a tuple or a function type of a field is
+// written there, and checked there.
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+struct Inside {
+    a: Ranked<X>[],
+    o: ?Ranked<X>,
+    t: (int, Ranked<X>),
+    f: fn(Ranked<X>) -> int,
+    g: fn(int) -> Ranked<X>,
+}
+
+fn main(): void {
+}

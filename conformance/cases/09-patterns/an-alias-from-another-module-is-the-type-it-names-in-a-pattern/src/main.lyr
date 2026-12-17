@@ -1,0 +1,27 @@
+//! run
+//! stdout:
+//! | 1 7 4 4
+//! since: 5.1.1
+// 09 §2.5, §2.6: an alias another module exports is the type it names in a pattern, imported by
+// name or written behind its module: 'C.Red', 'shapes.C.Num(n)', 'Q { x }'.
+import std.io { println };
+import app.shapes;
+import app.shapes { C, Q };
+
+fn name(c: C): int {
+    return match (c) {
+        C.Red => 1,
+        shapes.C.Num(n) => n,
+    };
+}
+
+fn read(p: shapes.Q): int {
+    let shapes.Q { x } = p;
+    return x;
+}
+
+fn main(): void {
+    let p = Q { x = 4 };
+    let Q { x } = p;
+    println(f"{name(shapes.red())} {name(.Num(7))} {x} {read(shapes.point(4))}");
+}
