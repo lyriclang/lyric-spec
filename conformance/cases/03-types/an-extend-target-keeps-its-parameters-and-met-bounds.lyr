@@ -1,0 +1,62 @@
+//! run
+//! since: 5.1.1
+//! stdout:
+//! | 5
+// 03 §9.1 rule 3: a block that names its own parameters takes the type's bounds with it, an
+// argument the block writes meets them through another extend, and neither is refused.
+import std.io { println };
+
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct N :: [Rank] {
+    v: int,
+
+    pub fn rank(): int {
+        return this.v;
+    }
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+}
+
+struct Pair<A, B :: [Rank]> {
+    a: A,
+    b: B,
+}
+
+extend<T :: [Rank]> Ranked<T> {
+    fn top(): int {
+        return this.a.rank();
+    }
+}
+
+extend<T> Pair<T, N> {
+    fn second(): int {
+        return this.b.rank();
+    }
+}
+
+extend Ranked<X> {
+    fn twice(): int {
+        return 2;
+    }
+}
+
+extend X :: [Rank] {
+    fn rank(): int {
+        return this.v;
+    }
+}
+
+fn main(): void {
+    let r = Ranked<N> { a = N { v = 1 } };
+    let p = Pair<int, N> { a = 0, b = N { v = 2 } };
+    println(r.top() + p.second() + Ranked<X> { a = X { v = 0 } }.twice());
+}

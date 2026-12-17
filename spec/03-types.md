@@ -756,7 +756,9 @@ Type parameters, their inference, and what an instance is
    field, an annotation —, once for the place: `fn f(s: Set<NoHash>)` is
    the signature's error, not first that of a call that builds the set. A block's target names
    the type with the block's own parameters, and those carry the type's constraints with them:
-   `extend<I, E> MapIter<I, E>` is checked as `MapIter` is declared. An alias's right side is
+   `extend<I, E> MapIter<I, E>` is checked as `MapIter` is declared. A concrete argument in a
+   block's target is checked like any written instance: `extend Set<NoHash>` is refused, once, at
+   the argument. An alias's right side is
    checked where the alias is used, with the use's arguments in place: `type Table<K> = Map<K, int>`
    asks nothing of `K`, and `Table<NoHash>` is the use's error; an alias without parameters names
    one type, and is checked where it is declared, once.
