@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 100
+//! | 5
+// §3 rule 5 (Lyric 5 §3 rule 5): `T :: From<int> & Sub` with `Sub :: From<string>`: the two
+// instances of `From` are reached through two bounds, and the arguments choose.
+interface Sub :: From<string> { }
+struct L :: Sub & From<int> {
+    n: int
+
+    static fn from(v: int): L = L { n = v }
+
+    static fn from(v: string): L = L { n = 100 }
+}
+fn mk<T :: From<int> & Sub>(s: string): T = T.from(s)
+fn mk2<T :: From<int> & Sub>(s: int): T = T.from(s)
+let a: L = mk("a")
+let b: L = mk2(5)
+println(a.n)
+println(b.n)

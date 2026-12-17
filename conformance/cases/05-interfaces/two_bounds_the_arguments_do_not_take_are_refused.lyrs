@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0086
+// §3 rule 5 (Lyric 5 §3 rule 5): none of the bounds takes the arguments: refused alike.
+fn make<T :: From<int> & From<string>>(): T = T.from(true)

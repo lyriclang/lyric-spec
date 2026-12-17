@@ -1,0 +1,26 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | (3, 4)
+//! | 7
+//! | 2
+//! | 5
+// §10 rule 3 (Lyric 5 §10 rule 3): an alias takes type parameters, a use names the arguments, and
+// `Pair<int>` is `(int, int)`: no type of its own, so a value of either is the other.
+type Pair<T> = (T, T)
+type Table<V> = Map<string, V>
+struct Point {
+    x: int
+    y: int
+}
+type P = Point
+let p: Pair<int> = (3, 4)
+println(p)
+let q: (int, int) = p
+println(q.0 + q.1)
+let t: Table<int> = Table<int>.new()
+t.insert("a", 1)
+t.insert("b", 5)
+println(t.length())
+let r = P { x = 2, y = 3 }
+println(r.x + r.y)

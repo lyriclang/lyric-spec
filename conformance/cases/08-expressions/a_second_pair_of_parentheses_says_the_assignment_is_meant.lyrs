@@ -1,0 +1,13 @@
+//! check
+//! since: 1.0.0
+// §3 rule 4 (Lyric 5 §3 rule 4): a second pair of parentheses says the assignment is meant, and
+// nothing is warned; nor for a comparison.
+fn check(): bool = true
+fn a() {
+    var done = false
+    if ((done = check())) { }
+    while ((done = check())) {
+        break
+    }
+    if (done == check()) { }
+}

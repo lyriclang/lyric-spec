@@ -1,0 +1,16 @@
+//! check
+//! since: 1.0.0
+//! warning: LYS-SEM0202
+//! warning: LYS-SEM0202
+//! warning: LYS-SEM0202
+// §3 rule 4 (Lyric 5 §3 rule 4): an assignment written as the condition of an `if`, a `while` or a
+// `do … while` is warned about: a `==` is what is usually meant.
+fn check(): bool = true
+fn a() {
+    var done = false
+    if (done = check()) { }
+    while (done = check()) {
+        break
+    }
+    do { done = true } while (done = check())
+}

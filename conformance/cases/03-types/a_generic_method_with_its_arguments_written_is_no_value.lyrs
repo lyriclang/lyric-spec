@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0060
+// §9.4 rule 3 (Lyric 5 §9.4 rule 3): `c.same<int>` is no value either: nothing but a call binds.
+struct C {
+    n: int
+
+    fn same<T>(x: T): int = 1
+}
+let c = C { n = 0 }
+let k = c.same<int>

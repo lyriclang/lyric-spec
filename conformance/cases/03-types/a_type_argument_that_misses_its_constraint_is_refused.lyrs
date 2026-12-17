@@ -1,0 +1,17 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0028
+//! error: LYS-SEM0028
+// §9.1 rule 3 (Lyric 5 §9.1 rule 3): the constraints of a type's parameters are checked at the
+// use: at a written argument, `S<X>`, and where the arguments are inferred, `S { v = … }`.
+interface Named {
+    fn name(): string
+}
+struct X {
+    a: int
+}
+struct S<T :: Named> {
+    v: T
+}
+fn f(s: S<X>): int = 1
+let t = S { v = X { a = 1 } }

@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §3: `inline fn` is Lyric 5's.
+inline fn one(): int = 1

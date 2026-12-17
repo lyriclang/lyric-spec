@@ -1,0 +1,8 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0078
+// §9.1 rule 1 (Lyric 5 §9.1 rule 1): each bound is written once.
+interface A {
+    fn a(): int
+}
+fn f<T :: A & A>(x: T): int = x.a()

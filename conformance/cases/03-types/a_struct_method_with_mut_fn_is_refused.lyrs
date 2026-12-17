@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0920
+// §2.3 rule 2 (Lyric 5 §2.3 rule 2): the values of a struct do not change in Lyric-Script, so a
+// `mut fn` on a struct is refused once, the help naming `with`.
+struct P {
+    x: int
+
+    mut fn moved(): P = this with { x = 1 }
+}

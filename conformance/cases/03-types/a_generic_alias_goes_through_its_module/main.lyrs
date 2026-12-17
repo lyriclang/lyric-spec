@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | (1, 2)
+//! | 3
+// §10 rule 3 (Lyric 5 §10 rule 3): a `pub` alias with type parameters is used in another module.
+import shapes { Pair, Table }
+let p: Pair<int> = (1, 2)
+println(p)
+let t: Table<int> = Table<int>.new()
+t.insert("a", 3)
+println(t.get("a") ?? 0)

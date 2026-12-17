@@ -1,0 +1,14 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! | 6
+//! | [3, 7]
+// §8.2 rule 2 (Lyric 5 02 TuplePattern): neither `()` nor a list with `:` is a tuple pattern, so
+// a trailing block that begins with one holds a lambda as its value (Lyric 5.0.2 refuses the
+// forms; Lyric-Script accepts them). `{ (a, b) => … }` takes the tuple apart.
+fn mk(f: fn() -> (fn() -> int)): int = f()()
+fn mk2(f: fn() -> (fn(int, int) -> int)): int = f()(2, 3)
+println(mk { () => 3 })
+println(mk2 { (a: int, b: int) => a * b })
+println([(1, 2), (3, 4)].map { (a, b) => a + b })

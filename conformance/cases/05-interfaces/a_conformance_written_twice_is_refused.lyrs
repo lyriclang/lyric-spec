@@ -1,0 +1,12 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0078
+// §3 rule 2 (Lyric 5 §3 rule 2): every entry of a conformance list names an interface once.
+interface A {
+    fn a(): int
+}
+struct P :: A & A {
+    x: int
+
+    fn a(): int = 1
+}

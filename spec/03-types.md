@@ -15,7 +15,9 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    (`LYS-SEM0001`) ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
 3. **Structs and classes.** A struct's fields are never written: an assignment to one is refused
    (`LYS-SEM0019`), and so is `var` on one (`LYS-SEM0901`). A class is the mutable reference: its
-   `var` fields are written by any code that holds it, its methods without `mut fn` (§7). A struct may hold itself through an optional or a
+   `var` fields are written by any code that holds it, its methods without `mut fn` (§7) — on a class's
+   method the word is taken and has no effect (Lyric 5 §2.3 rule 2), on a struct's, an enum's or a built-in
+   type's it is refused (`LYS-SEM0920`). A struct may hold itself through an optional or a
    list, `struct N { v: int, next: ?N }`: it is a reference, and no `Box` stands between.
 4. **Omitted return types** (Kotlin's rule, [09 Ret](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)): `fn f(…) = e`
    has the type of `e`; a block body without a written type is `void`. Where `e` gives no
@@ -82,7 +84,12 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    value of a function type, a field's included (`LYS-SEM0013` on what is none); captures — a
    `let` copied, a `var` in a box both sides share, fresh in each pass of a loop (02 C1),
    `this` copied; a local `fn` that calls itself. Two function values are not compared
-   (`LYS-SEM0059`). A brace after a name that is no type's opens a trailing block (§2 D4).
+   (`LYS-SEM0059`). A brace after a name that is no type's opens a trailing block (§2 D4). A parameter
+   may be a tuple pattern that takes its value apart (Lyric 5 §8.2 rule 2; SC0h): `{ (k, v) => … }` in a
+   trailing block, `((k, v)) => …` elsewhere, where `(k, v) => …` is a lambda of two parameters. A
+   group in a block that is empty or holds a `:` is no pattern: `{ () => e }` and `{ (a: int) => e }` are
+   blocks whose value is a lambda (Lyric 5.0 refuses them). A local `fn` takes no type parameters
+   (`LYS-PAR0060`).
 12. **Generics.** Lyric 5 §9.1 rules 1–3 and 5 and §9.2 rules 1–4 apply to functions, structs,
    classes and enums: `fn f<T :: [C]>(…)`, `struct Pair<A, B> { … }`; a method of a generic
    type, of every list (`extend<T> T[]`) or of an interface may have type parameters of its own,
@@ -100,7 +107,8 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    the type the call's position expects, never overriding them (§9.2 rule 2; S7c4c2): `let xs:
    int[] = empty()`; what nothing binds is refused (`LYS-SEM0060`), as is an argument its
    constraints do not admit
-   (`LYS-SEM0028`) and a wrong count (`LYS-SEM0026`). An initializer of a generic type binds its
+   (`LYS-SEM0028`; a type's own parameters too, written or inferred, SC0h) and a wrong count (`LYS-SEM0026`). A bound is written once, `From<int>` and
+   `From<string>` being two (`LYS-SEM0078`). An initializer of a generic type binds its
    arguments from its fields' values or takes the instance the position expects; a unit variant
    of a generic enum takes it from the position. Type arguments may be written at a call,
    `none<int>()` (§9.2 rule 4), and at a method, `it.collect<int[]>()` — its own, after those its
@@ -117,7 +125,9 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    opens them where its matching `>` is followed by what no comparison goes on with — `(`, `{`, a
    closer, `,`, a line end, `.`, `==`, `!=`. A generic function is a value at its type arguments, written, `id<int>`, or bound by
    the position's function type, `let g: fn(string) -> string = id` (`LYS-SEM0060` where
-   nothing gives them). `Self`, static and associated members are 05's (rules 10–11).
+   nothing gives them). A generic method is none through its object or its type, `c.convert`, `c.convert<int>`,
+   `Counter.make`, nor is a block's member with a parameter only a call binds (§9.4 rule 3;
+   `LYS-SEM0060`); `Counter.make<int>` is one. `Self`, static and associated members are 05's (rules 10–11).
    Unlike Lyric 5 (§9.1 rule 4), an instance is not compiled per argument list: the types whose
    values are objects of the VM share one copy, whose constraint calls go through the value's
    table; every other type has a copy of its own (11 Gen). The arguments are not lost to the
@@ -204,8 +214,19 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    its elements apart: a list of `int` holds its ints unboxed, a list of tuples their slots in
    order (`list.new`, `list.push`, `list.get.*`, `list.set.*`, `list.len`, `list.pop`).
 
+## Written (SC0h, aliases)
+
+18. **Type aliases.** Lyric 5 §10 applies. An alias may take type parameters, `type Pair<T> = (T, T)`,
+   and a use names its arguments — as many as it has parameters, the trailing defaults aside
+   (`LYS-SEM0026`), each admitted by its constraints (`LYS-SEM0028`). The alias and its type are one:
+   `Table<int>.new()`, `Q { x = 1 }` and, for an enum, `C.Red` and `C.Green(3)` go through it; a pattern
+   names the enum itself (`LYS-SEM0029`). Its right side is read in its own module. One that expands to
+   itself is refused (`LYS-SEM0064`). `StringView`, where the script declares no such name, is `string`.
+
 ## Deviations (skeleton, written with later milestones)
 
+- `static let` in a generic type is read by the type's bare name, `Grid.size`, which Lyric 5 refuses
+  (`LYR-SEM0063`): it is one per type here, not one per instance.
 - `StringView` an alias of `string`; no unions ([03 S, Str](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [02 T4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
 
 **Conformance.** `conformance/cases/03-types/` (`since: 1.0.0`).

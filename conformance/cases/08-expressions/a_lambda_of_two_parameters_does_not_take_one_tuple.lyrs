@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0001
+// §8.2 rule 2 (Lyric 5 02 LambdaParam): outside a trailing block `(a, b) => …` is a lambda of two
+// parameters; where one tuple is expected it is refused once, with the form that takes it apart.
+let pairs = [(1, 2), (3, 4)]
+let sums = pairs.map((a, b) => a + b)

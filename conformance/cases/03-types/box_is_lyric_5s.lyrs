@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0011
+// Lyric 5 §5: `Box<T>` is Lyric 5's.
+fn f(b: Box<int>): void { }

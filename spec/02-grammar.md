@@ -63,11 +63,16 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
    codes start at 0900 (§16). `LYS-PAR0900` is a digit beyond its literal's
    base (`0b12`).
 
-### D7. Written with later milestones
+### D7. The forms of Lyric 5 that are none here
 
-- Accepted Lyric 5 forms with the same meaning (`throws`, `try`, `pub`, `internal`, `fn main`,
-  `mut fn` on class methods) and refused forms with a hint (`&x`, width types, `var` struct
-  fields, `Slice`, `T[N]`, `comptime`, macros, `inline fn`, `unsafe`, `extern`, `@When`)
-  ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) — with the checker.
+1. A form of Lyric 5 that means the same is taken: `;`, `throws`, `try`, `pub`, `internal`, `fn main`,
+   `List<T>`, `mut fn` on a class's method, `StringView` ([09 Cmp](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
+2. One that has no meaning here is refused once, by what it is, with what to write instead
+   (`LYS-PAR0920`): a place, `&x`, as a parameter or an argument; an inline array, `T[N]`; `comptime`;
+   `quote`, `macro` and a macro's call, `name!(…)`; `inline fn`; `extern "C"`; `module;`; an attribute,
+   before a declaration or as a value; a `throws` after a parameter's type.
+3. A name of Lyric 5's that Script has not — `Slice`, `Ptr`, `Box`, `Thread`, `Mutex`, `RwLock`, `Once`,
+   `Atomic…`, `unsafe` — is the unknown name's own error (`LYS-SEM0011`, `LYS-SEM0002`) with such a hint.
+   A script may declare it.
 
 **Conformance.** `conformance/cases/02-grammar/` (`since: 1.0.0`).

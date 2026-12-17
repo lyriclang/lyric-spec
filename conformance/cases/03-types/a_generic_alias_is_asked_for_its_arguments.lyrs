@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0026
+//! error: LYS-SEM0026
+// §10 rule 3 (Lyric 5 §10 rule 3, §9.1 rule 3): a use names as many arguments as the alias has
+// parameters, as a type's does (LYS-SEM0026).
+type Pair<T> = (T, T)
+let a: Pair<int, int> = (1, 2)
+let b: Pair = (1, 2)

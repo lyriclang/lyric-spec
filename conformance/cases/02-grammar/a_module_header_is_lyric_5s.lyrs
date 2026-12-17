@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §4: `module;` is Lyric 5's header of a file: a Lyric-Script file is a module without it.
+module;
+let n = 1

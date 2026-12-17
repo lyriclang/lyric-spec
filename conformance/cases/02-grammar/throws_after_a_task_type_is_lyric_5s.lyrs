@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §6: `Task<T> throws E` carries errors in the type: in Lyric-Script a task carries none.
+fn run(t: Task<int> throws Exception): void { }

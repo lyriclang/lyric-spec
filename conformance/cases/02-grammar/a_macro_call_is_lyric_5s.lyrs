@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §11: `name!(…)` is Lyric 5's macro call.
+println!("hi")

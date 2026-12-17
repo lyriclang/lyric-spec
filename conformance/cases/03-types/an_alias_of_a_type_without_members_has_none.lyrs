@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0012
+// §10 rule 3 (Lyric 5 §10 rule 3): an alias gives a type's members and no others; a tuple has none
+// to reach by its name.
+type Pair = (int, int)
+let x = Pair.first

@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+// §2.3 rule 2 (Lyric 5 §2.3 rule 2): `mut fn` remains optional on class methods; it has no effect.
+class Counter {
+    var n: int = 0
+
+    mut fn bump(): void {
+        this.n += 1
+    }
+
+    fn twice(): void {
+        this.bump()
+        this.bump()
+    }
+}
+let c = Counter { }
+c.twice()
+println(c.n)

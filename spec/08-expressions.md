@@ -52,6 +52,12 @@
    alone, and the branches unify as an `if`'s. A bare name takes the value of an optional. At the
    start of a statement it is the statement, as Lyric 5 §7 §3 rule 2 says.
 
+## Written (SC0h, an assignment as a condition)
+
+5b. **An assignment as the condition** of an `if`, a `while` or a `do … while` is warned about
+   (`LYS-SEM0202`; Lyric 5.0 §3 rule 4); a second pair of parentheses, `while ((x = next()))`, says it is
+   meant.
+
 ## Written (S7e4a, variadic parameters)
 
 6. **Variadic parameters** (Lyric 5 §8 §1.1 rule 1; S7e4a). `xs: T...` takes the remaining

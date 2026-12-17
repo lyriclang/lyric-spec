@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 21
+// A script's own declaration of a name that is a type of Lyric 5 works as it did: the hints are
+// for the names nothing declares.
+struct Slice {
+    n: int
+}
+class Box {
+    var v: int = 7
+}
+fn unsafe(f: fn() -> void): int = 4
+fn Thread(): int = 7
+let s = Slice { n = 3 }
+let b = Box { }
+println(s.n + b.v + unsafe(() => { }) + Thread())

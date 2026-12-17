@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §3: `@Test` and the other attributes are Lyric 5's: Lyric-Script has no attributes yet.
+@Test
+fn t(): void { }

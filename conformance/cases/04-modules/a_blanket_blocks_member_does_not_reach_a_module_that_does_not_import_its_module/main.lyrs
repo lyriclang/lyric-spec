@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0012
+//! error: LYS-SEM0012
+// §3 rule 9a (Script 04 rule 18): a blanket block `extend<T :: Named> T { … }` reaches the modules
+// that import its module: where it does not, the type has no such member, the error naming the
+// module that holds it — for a method and for a static member.
+import near { Cat }
+let c = Cat { }
+println(c.greet())
+println(Cat.make())

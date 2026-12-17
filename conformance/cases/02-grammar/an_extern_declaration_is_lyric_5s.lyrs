@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §4: `extern "C"` declares Lyric 5's foreign functions.
+extern "C" fn abs(x: int): int

@@ -1,0 +1,2 @@
+pub type Pair<T> = (T, T)
+pub type Table<V> = Map<string, V>

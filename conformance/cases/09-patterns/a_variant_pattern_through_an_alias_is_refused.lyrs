@@ -1,0 +1,15 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0029
+// §10 rule 3 (Lyric 5 §10 rule 3): as an expression `C.Green(3)` works through an alias; as a
+// pattern `C.Green(n)` names the alias, not the enum, and is refused (Lyric 5.0.2: LYR-SEM0029).
+enum Color {
+    Red
+    Green(int)
+}
+type C = Color
+let d = C.Green(3)
+match (d) {
+    C.Green(n) => println(n),
+    _ => println(0),
+}

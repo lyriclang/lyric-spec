@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0060
+// §9.4 rule 3 (Lyric 5 §9.4 rule 3): a generic method named through its type, `Counter.make`, is no value.
+struct C {
+    n: int
+
+    static fn make<T>(x: T): C = C { n = 1 }
+}
+let g = C.make

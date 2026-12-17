@@ -27,6 +27,7 @@
    the script's, what looks like an option too: `lyric-script run -A tool.lyrs --json a` gives the script
    `--json` and `a`. `lyric-script FILE.lyrs …` is the same, so no option stands after it. `--` before the
    file ends the options where no file follows, for a package's program: `lyric-script run -- a b`.
+   `-h` or `--help` among a command's own options writes the toolchain's help and ends with 0 (SC0h).
 
 ## Decided (SC, the script character)
 

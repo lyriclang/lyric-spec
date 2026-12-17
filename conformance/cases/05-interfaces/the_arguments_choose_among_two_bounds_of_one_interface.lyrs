@@ -1,0 +1,33 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 300
+//! | 7
+//! | 43
+// §3 rule 5 (Lyric 5 §3 rule 5): through two bounds of one generic interface, `T :: From<int> &
+// From<string>`, the arguments choose among them as on a type; so for an instance member.
+struct Label :: From<int> & From<string> {
+    n: int
+
+    static fn from(v: int): Label = Label { n = v }
+
+    static fn from(v: string): Label = Label { n = v.length() * 100 }
+}
+interface Put<T> {
+    fn put(x: T): int
+}
+struct Sink :: Put<int> & Put<string> {
+    n: int
+
+    fn put(x: int): int = x
+
+    fn put(x: string): int = x.length() * 10
+}
+fn make<T :: From<int> & From<string>>(s: string): T = T.from(s)
+fn makeInt<T :: From<int> & From<string>>(i: int): T = T.from(i)
+fn feed<T :: Put<int> & Put<string>>(t: T): int = t.put(3) + t.put("abcd")
+let a: Label = make("abc")
+let b: Label = makeInt(7)
+println(a.n)
+println(b.n)
+println(feed(Sink { n = 0 }))

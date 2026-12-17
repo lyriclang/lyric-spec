@@ -1,0 +1,6 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0012
+// §Strings (Lyric 5 §12 Strings): `substring(a, b)` counts characters; Lyric-Script's string has
+// no such method, and the error's help writes it with `chars()`.
+let t = "héllo".substring(1, 3)

@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0028
+// §10 rule 3 (Lyric 5 §10 rule 3, §9.1 rule 3): the constraints of an alias's parameters are
+// checked at the use.
+interface Named {
+    fn name(): string
+}
+type Named2<T :: Named> = (T, T)
+let ok: Named2<int> = (1, 2)

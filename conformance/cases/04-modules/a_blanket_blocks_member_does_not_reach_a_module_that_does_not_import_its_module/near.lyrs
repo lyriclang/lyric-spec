@@ -1,0 +1,4 @@
+import blocks { Named }
+pub struct Cat :: Named {
+    fn name(): string = "cat"
+}

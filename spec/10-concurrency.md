@@ -26,9 +26,10 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
    then ends the run with it: an error exits 1, also where it was awaited and caught; a panic
    101. A task that fails after it is none of the scope's; the first cancels the others
    (rule 12).
-3. Where every task waits for another and none can go on, the run panics (`LYS-RT0018`) — the
-   end Lyric 5 §2 rule 12 comes to as well, where the oldest waiting task panics and what awaits
-   it panics again. A task whose wait the system ends — a native that waits (rule 18), a child
+3. Where every task waits and none can go on, the run panics (`LYS-RT0018`): `deadlock: every task
+   waits, and nothing can wake one`, with the frames of the call that waits — of the oldest task that
+   waits for something other than a task's end, else of the oldest (SC0h). It is the end Lyric 5 §2
+   rule 12 comes to as well, where that task panics and what awaits it panics again. A task whose wait the system ends — a native that waits (rule 18), a child
    process, a channel of signals ([12](12-stdlib.md) rules 27, 28) — is waiting for no task:
    nothing is said while one does.
 

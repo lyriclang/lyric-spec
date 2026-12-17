@@ -1,0 +1,42 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! | 4
+//! | 10
+//! | 5
+// §10 rule 3 (Lyric 5 §10 rule 3: the alias and its type are one): a variant, a constant and a
+// static as a value are written through an alias, plain or generic.
+enum Color {
+    Red
+    Green(int)
+}
+type C = Color
+enum Choice<T> {
+    None
+    Some(T)
+}
+type Opt<T> = Choice<T>
+struct Pt {
+    x: int
+    static let origin: int = 7
+    static fn zero(): Pt = Pt { x = 5 }
+}
+type Q = Pt
+let c: C = C.Red
+let d = C.Green(3)
+let o = Opt.Some(4)
+let z = Q.zero
+match (d) {
+    .Green(k) => println(k),
+    _ => println(0),
+}
+match (o) {
+    .Some(k) => println(k),
+    _ => println(0),
+}
+match (c) {
+    .Red => println(10),
+    _ => println(0),
+}
+println(z().x)

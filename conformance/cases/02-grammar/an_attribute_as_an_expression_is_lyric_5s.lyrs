@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §3: `@name` as an expression is Lyric 5's.
+let x = @size

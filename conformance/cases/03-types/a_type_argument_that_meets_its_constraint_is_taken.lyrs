@@ -1,0 +1,23 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | y
+//! | y
+// §9.1 rule 3 (Lyric 5 §9.1 rule 3): an argument that meets the constraint, or a type parameter
+// bound by it, is taken.
+interface Named {
+    fn name(): string
+}
+struct Y :: Named {
+    a: int
+
+    fn name(): string = "y"
+}
+struct S<T :: Named> {
+    v: T
+}
+fn show<U :: Named>(s: S<U>): string = s.v.name()
+let a = S { v = Y { a = 1 } }
+let b: S<Y> = S<Y> { v = Y { a = 2 } }
+println(show(a))
+println(show(b))

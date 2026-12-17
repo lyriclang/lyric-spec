@@ -1,0 +1,17 @@
+//! run
+//! panic: LYS-RT0018
+//! since: 1.0.0
+//! stdout:
+//! | before
+//! stderr:
+//! | panic [LYS-RT0018]: deadlock: every task waits, and nothing can wake one
+//! |     at waitHere (line 12)
+// §2 rule 3 (Lyric 5 §10 §2 rule 12): the wait nothing can end panics with `deadlock: every task
+// waits, and nothing can wake one`, and the frames of the call that waits.
+fn waitHere(ch: Channel<int>): int {
+    return ch.recv() ?? 0
+}
+let ch = Channel<int>.new()
+println("before")
+let v = waitHere(ch)
+println("not reached")

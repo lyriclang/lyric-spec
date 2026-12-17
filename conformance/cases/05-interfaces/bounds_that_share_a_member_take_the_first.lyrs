@@ -1,0 +1,45 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | p
+//! | q
+//! | 10
+// §3 rule 5 (Lyric 5 §3 rule 5): the arguments choose only among two bounds of one generic
+// interface. Two interfaces that each declare `name`, or a bound that includes the other, are not
+// that: the first bound is taken, and a lambda argument keeps its expected type.
+interface A {
+    fn name(): string
+}
+interface B {
+    fn name(): string
+}
+interface C :: A {
+    fn name(): string
+}
+struct P :: A & B {
+    x: int
+
+    fn name(): string = "p"
+}
+struct Q :: C & B {
+    x: int
+
+    fn name(): string = "q"
+}
+interface Maker {
+    fn make(f: fn(int) -> int): int
+}
+interface Maker2 {
+    fn make(f: fn(int) -> int): int
+}
+struct M :: Maker & Maker2 {
+    x: int
+
+    fn make(f: fn(int) -> int): int = f(2)
+}
+fn f<T :: A & B>(t: T): string = t.name()
+fn g<T :: C & B>(t: T): string = t.name()
+fn h<T :: Maker & Maker2>(t: T): int = t.make(x => x * 5)
+println(f(P { x = 1 }))
+println(g(Q { x = 1 }))
+println(h(M { x = 1 }))

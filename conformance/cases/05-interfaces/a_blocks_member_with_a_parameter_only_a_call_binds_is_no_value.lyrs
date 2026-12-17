@@ -1,0 +1,14 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0060
+// §13 rule 9 (Lyric 5 §13 rule 9): `m.into` without a call is no value.
+struct Meters {
+    v: int
+}
+struct Cm :: From<Meters> {
+    v: int
+
+    static fn from(m: Meters): Cm = Cm { v = m.v * 100 }
+}
+let m = Meters { v = 2 }
+let i = m.into

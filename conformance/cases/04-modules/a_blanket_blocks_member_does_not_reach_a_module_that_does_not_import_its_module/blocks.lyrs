@@ -1,0 +1,8 @@
+pub interface Named {
+    fn name(): string
+}
+extend<T :: Named> T {
+    fn greet(): string = "hi " + this.name()
+
+    static fn make(): int = 3
+}

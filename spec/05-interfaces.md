@@ -14,7 +14,7 @@ S7, `Debug` and `Display` (S7e3).
    abstract members and defaults, parents; a struct, a class or an enum conforms in its list —
    one interface bare, `:: I`, several joined by `&`, `:: I & J`, each of which the type is (Lyric 5.0 [02 §1](02-grammar.md) rule 6; a list, `:: [I, J]` or `:: I, J`, is refused, `LYS-PAR0066`; `:: [I]` stays) — or in `extend T :: [I] { … }`; every
    abstract member of the chain with its exact signature (`LYS-SEM0020`, `LYS-SEM0042`); a
-   list names interfaces only (`LYS-SEM0078`). A default's `this` is the interface value, so a
+   list names interfaces only, each once (`LYS-SEM0078`). A default's `this` is the interface value, so a
    call on it dispatches again (§2 rule 3).
 2. **Interface values** (§2, §11): a value of a conforming struct, class, enum or built-in type
    where the interface is expected; a call through it runs the conformer's method. Two are not
@@ -223,7 +223,9 @@ S7, `Debug` and `Display` (S7e3).
    `extend V :: [Mul<float>]`, beside the type's own `mul` —; two answering one instance are
    refused (`LYS-SEM0085`). A call chooses among them by the arguments' types: the member whose
    parameters take them, of several the one whose parameters are those types, a literal its
-   default type (`LYS-SEM0086` where none or several are left); a constraint chooses by the
+   default type (`LYS-SEM0086` where none or several are left); through two bounds that are instances of
+   one interface, `T :: From<int> & From<string>`, the arguments choose alike (SC0h), and a member two
+   bounds of different interfaces have is the type's one function; a constraint chooses by the
    instance it names, an interface value by its table — each instance has slots of its own. A
    method read without a call is one of several where the position's function type says which
    (`LYS-SEM0089`). Any other second member of a name is refused where it is declared

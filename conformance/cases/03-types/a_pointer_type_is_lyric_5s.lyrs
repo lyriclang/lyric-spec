@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0011
+// Lyric 5 §5: `Ptr<T>` and `Slice<T>` are Lyric 5's; the error says what Lyric-Script writes.
+fn f(p: Ptr<int>): void { }

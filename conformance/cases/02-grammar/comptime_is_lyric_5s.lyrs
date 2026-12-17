@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §11: `comptime` is Lyric 5's evaluation at compile time.
+comptime let n = 3

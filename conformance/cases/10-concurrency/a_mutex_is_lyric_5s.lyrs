@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0011
+// Lyric 5 §10: `Mutex<T>` and the other thread types are Lyric 5's: Lyric-Script has tasks and channels.
+fn f(m: Mutex<int>): void { }

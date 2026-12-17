@@ -1,0 +1,8 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0060
+// §8.6 rule 2 (Lyric 5 §8.6 rule 2): a local `fn` takes no type parameters (once).
+fn outer(): int {
+    fn id<T>(x: T): T = x
+    return 1
+}

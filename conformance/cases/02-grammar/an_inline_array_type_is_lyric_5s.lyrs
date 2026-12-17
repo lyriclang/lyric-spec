@@ -1,0 +1,5 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §5: `int[4]` is Lyric 5's inline array, its length part of its type: Lyric-Script has lists.
+let a: int[4] = [1, 2, 3, 4]

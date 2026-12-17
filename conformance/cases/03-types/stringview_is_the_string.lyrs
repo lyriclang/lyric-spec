@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | abc
+//! | 3
+// §5.2 rule 6 (Lyric 5 §5.2 rule 6): `StringView` is written with the strings; in Lyric-Script it
+// is a `string`.
+fn first(s: StringView): StringView = s
+let s: string = first("abc")
+println(s)
+let v: StringView = s
+println(v.length())

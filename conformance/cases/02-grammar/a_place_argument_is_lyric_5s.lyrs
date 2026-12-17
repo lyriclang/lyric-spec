@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §8.1: `&x` as an argument is Lyric 5's place argument.
+fn bump(x: int): void { }
+var n = 1
+bump(&n)

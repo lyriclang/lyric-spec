@@ -1,0 +1,24 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Opt.None
+//! | Opt.None
+//! | 0
+// §9.2 (Lyric 5 §9.2 rule 2): `Opt.None` of a generic enum takes its arguments from the type the
+// position expects, as `.None` does — at a binding, through an alias, at an argument.
+enum Opt<T> {
+    None
+    Some(T)
+}
+type Maybe<T> = Opt<T>
+fn count(o: Opt<int>): int {
+    return match (o) {
+        .Some(n) => n,
+        _ => 0,
+    }
+}
+let a: Opt<int> = Opt.None
+let b: Maybe<string> = Maybe.None
+println(a)
+println(b)
+println(count(Opt.None))

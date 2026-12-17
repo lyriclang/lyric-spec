@@ -1,0 +1,18 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [3, 7, 11]
+//! | [6, 15]
+//! | [3, 24]
+//! | 44
+//! | 42
+// §8.2 rule 2 (Lyric 5 §8.2 rule 2): a trailing block may name its parameters before `=>` with a
+// pattern: `{ (a, b) => … }` takes a tuple apart, nested, with `_`; a block of two parameters
+// still takes two.
+let pairs = [(1, 2), (3, 4), (5, 6)]
+println(pairs.map { (a, b) => a + b })
+println([(1, (2, 3)), (4, (5, 6))].map { (a, (b, c)) => a + b + c })
+println([(1, (2, 3)), (4, (5, 6))].map { (a, (_, c)) => a * c })
+println(pairs.fold(0) { acc, (a, b) => acc + a * b })
+let f = ((a, b): (int, int)) => a * b
+println(f((6, 7)))

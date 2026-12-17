@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-PAR0920
+// Lyric 5 §8.1: `&x: T` is Lyric 5's place parameter: Lyric-Script takes values, and says so once.
+fn bump(&x: int): void {
+    x += 1
+}
