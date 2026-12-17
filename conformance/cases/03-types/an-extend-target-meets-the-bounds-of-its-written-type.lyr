@@ -1,0 +1,35 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: a concrete argument in a block's target is a written instance like any other,
+// with or without a conformance in the block; the refusal stands once, at the argument.
+interface Rank {
+    fn rank(): int;
+}
+
+interface Named {
+    fn name(): string;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+}
+
+extend Ranked<X> {
+    fn twice(): int {
+        return 2;
+    }
+}
+
+extend Ranked<X> :: [Named] {
+    fn name(): string {
+        return "ranked";
+    }
+}
+
+fn main(): void {
+}

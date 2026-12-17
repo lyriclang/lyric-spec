@@ -1,0 +1,70 @@
+//! run
+//! stdout:
+//! | true 3
+//! since: 5.1.1
+// 03 §9.1 rule 3: a field's instance that meets its bounds is accepted - a type parameter that
+// carries the bound, a bound a block of the file supplies, a type declared after the field, a type
+// that names itself, a defaulted parameter - whatever the order of the declarations.
+import std.io { println };
+
+interface Rank {
+    fn rank(): int;
+}
+
+struct Early {
+    held: Ranked<Late>,
+    all: Ranked<Late>[],
+    link: ?Node<Late>,
+    kept: Kept<int>,
+}
+
+struct Late {
+    v: int,
+}
+
+extend Late :: [Rank] {
+    fn rank(): int {
+        return this.v;
+    }
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+class Node<T :: [Rank]> {
+    var v: T,
+    var next: ?Node<T>,
+}
+
+struct Wrapper<U :: [Rank]> {
+    inner: Ranked<U>,
+}
+
+struct Kept<A, T :: [Rank] = Late> {
+    a: A,
+    t: Ranked<T>,
+}
+
+enum Choice<T :: [Rank]> {
+    One(Ranked<T>),
+    Many { all: Ranked<T>[] },
+}
+
+type Held = Ranked<Late>;
+
+struct Uses {
+    h: Held,
+    c: Choice<Late>,
+    w: Wrapper<Late>,
+}
+
+fn main(): void {
+    let a = Ranked<Late> { a = Late { v = 3 } };
+    let w = Wrapper<Late> { inner = a };
+    println(f"{w.inner.same(a)} {w.inner.a.rank()}");
+}

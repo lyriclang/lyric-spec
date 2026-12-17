@@ -55,7 +55,11 @@ Literal, binding (a bare name always binds), variant (`.Red`), field, tuple, arr
    enum is refused (`LYR-SEM0029`).
 6. **Field.** `Point { x = 0, y }` over a struct or a class names the type the scrutinee
    already has, reads the fields it names and no others, and matches when every field pattern
-   does. `Point { x, y }` tests nothing and is irrefutable.
+   does. `Point { x, y }` tests nothing and is irrefutable. A type alias stands where the type's
+   name does, in this form and in rule 5's qualified one — after `type C = Color;`, `C.Red` is
+   `Color.Red` — and is the type it names ([03 §10](03-types.md#10-aliases) rule 1): an alias of
+   another type, or of another instance of the matched generic type (`type OS = Opt<string>;`
+   over an `Opt<int>`), is refused (`LYR-SEM0029`).
 7. **Or.** `P | Q` matches when either alternative does; the alternatives are tried in order.
    Every alternative binds the **same names at the same types** (`LYR-SEM0032`).
 8. A name binds **once** in a pattern (`LYR-SEM0097`): `.Rect { w = n, h = n }` is refused,

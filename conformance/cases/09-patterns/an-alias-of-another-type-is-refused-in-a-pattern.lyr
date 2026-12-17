@@ -1,0 +1,49 @@
+//! check
+//! error: LYR-SEM0029
+//! since: 5.1.1
+// 09 §2.5, §2.6: an alias is the type it names, so an alias of another enum or struct names the
+// wrong type in a pattern, and so does one that is no enum at all; the message names the alias.
+enum Color {
+    Red,
+    Green,
+}
+
+enum Other {
+    Red,
+    Green,
+}
+
+struct P {
+    x: int,
+}
+
+struct R {
+    x: int,
+}
+
+type O = Other;
+type N = int;
+type Q = R;
+
+fn a(c: Color): int {
+    return match (c) {
+        O.Red => 1,
+        O.Green => 2,
+    };
+}
+
+fn b(c: Color): int {
+    return match (c) {
+        N.Red => 1,
+        _ => 2,
+    };
+}
+
+fn c(p: P): int {
+    return match (p) {
+        Q { x } => x,
+    };
+}
+
+fn main(): void {
+}

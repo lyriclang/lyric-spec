@@ -1,0 +1,80 @@
+//! run
+//! stdout:
+//! | 1 2 7 12 3
+//! | 9 0 true false
+//! | 3 5
+//! since: 5.1.1
+// 09 §2.5, §2.6: a type alias stands where the type's name does - a variant's qualifier, a field
+// pattern -, an alias of an alias and an alias of an instance included; an alias with parameters
+// takes them from the matched type.
+import std.io { println };
+
+enum Color {
+    Red,
+    Green,
+    Num(int),
+    Rect { w: int, h: int },
+}
+
+enum Opt<T> {
+    Some(T),
+    None,
+}
+
+struct P {
+    x: int,
+    y: int,
+}
+
+class K {
+    var v: int,
+}
+
+type C = Color;
+type CC = C;
+type OI = Opt<int>;
+type PO<T> = Opt<T>;
+type Q = P;
+type QQ = Q;
+type KA = K;
+
+fn name(c: CC): int {
+    return match (c) {
+        C.Red => 1,
+        CC.Green => 2,
+        C.Num(n) => n,
+        C.Rect { w, h = 4 } => w * 4,
+        C.Rect { w, h } => w + h,
+    };
+}
+
+fn orZero(o: Opt<int>): int {
+    return match (o) {
+        OI.Some(v) => v,
+        OI.None => 0,
+    };
+}
+
+fn present(o: Opt<string>): bool {
+    return match (o) {
+        PO.Some(_) => true,
+        PO.None => false,
+    };
+}
+
+fn sum(p: P): int {
+    let QQ { x, y } = p;
+    return x + y;
+}
+
+fn value(k: K): int {
+    return match (k) {
+        KA { v } => v,
+    };
+}
+
+fn main(): void {
+    println(f"{name(.Red)} {name(.Green)} {name(.Num(7))} {name(.Rect { w = 3, h = 4 }) * 1} {name(.Rect { w = 1, h = 2 })}");
+    println(f"{orZero(.Some(9))} {orZero(.None)} {present(.Some("a"))} {present(.None)}");
+    println(f"{sum(P { x = 1, y = 2 })} {value(K { v = 5 })}");
+}

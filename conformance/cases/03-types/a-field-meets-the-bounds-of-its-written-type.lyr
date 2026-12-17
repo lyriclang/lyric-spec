@@ -1,0 +1,38 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: a written instance is checked where it is written - a field of a struct and of a
+// class are as much that place as a parameter; the program ends in the refusal, not later.
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+struct H {
+    f: Ranked<X>,
+}
+
+class K {
+    var f: Ranked<X>,
+}
+
+fn same(h: ?H): bool {
+    if (h == null) {
+        return false;
+    }
+    return h.f.same(h.f);
+}
+
+fn main(): void {
+}

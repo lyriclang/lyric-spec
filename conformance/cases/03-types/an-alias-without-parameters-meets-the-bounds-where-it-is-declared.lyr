@@ -1,0 +1,38 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: an alias without parameters names one type, and is checked where it is
+// declared - once, not at each use; the uses are no second error, and the program ends in the
+// refusal when a method that needs the bound is reached.
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+type Held = Ranked<X>;
+type Maybe = ?Ranked<X>[];
+
+fn same(h: ?Held): bool {
+    if (h == null) {
+        return false;
+    }
+    return h.same(h);
+}
+
+fn count(m: Maybe, a: Held): int {
+    return 0;
+}
+
+fn main(): void {
+}

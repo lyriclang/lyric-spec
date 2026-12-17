@@ -1,0 +1,33 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.1.1
+// 03 §9.1 rule 3: the payload of a tuple variant and a field of a struct variant are places where an
+// instance is written.
+interface Rank {
+    fn rank(): int;
+}
+
+struct X {
+    v: int,
+}
+
+struct Ranked<T :: [Rank]> {
+    a: T,
+
+    fn same(o: Ranked<T>): bool {
+        return this.a.rank() == o.a.rank();
+    }
+}
+
+enum Tuple {
+    A(Ranked<X>),
+    B,
+}
+
+enum Named {
+    C { f: Ranked<X> },
+    D,
+}
+
+fn main(): void {
+}
