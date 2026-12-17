@@ -1,0 +1,17 @@
+//! check
+//! error: LYS-LEX0005
+//! error: LYS-LEX0005
+//! error: LYS-LEX0005
+//! error: LYS-LEX0005
+//! error: LYS-LEX0005
+//! error: LYS-LEX0005
+//! since: 1.0.0
+// Lyric 5 01 §4.1: a trailing `_` is refused: at the end (12:10), before a point (13:10) and an
+// exponent (14:10), at the end of a hex literal (15:13) and of a float's fraction (16:12) and
+// exponent (17:12).
+let a = 1_
+let b = 1_.5
+let c = 1_e3
+let d = 0xff_
+let e = 2.5_
+let f = 1e5_

@@ -1,0 +1,20 @@
+//! run
+//! stdout:
+//! | [3,4]
+//! | [[3,4],[5,6]]
+//! | [[3,4],null]
+//! since: 1.0.0
+
+// §12 rule 41: a type of the script joins `json.of` by conforming to `Into<Json>`; a list or an optional of it does too.
+import std.json { Json, format, of }
+
+struct Point :: Into<Json> {
+    x: int,
+    y: int,
+    fn into(): Json = of([this.x, this.y])
+}
+
+println(format(of(Point { x = 3, y = 4 })))
+println(format(of([Point { x = 3, y = 4 }, Point { x = 5, y = 6 }])))
+let maybe: (?Point)[] = [Point { x = 3, y = 4 }, null]
+println(format(of(maybe)))

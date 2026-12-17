@@ -6,7 +6,7 @@
 //! | 10 [11, 20] 1
 //! | 4
 //! since: 1.0.0
-// §8 rule 5 (Lyric 5 §6): `x++` is worth the old value, `++x` the new; a variable, a field, an
+// §8 rule 5 (Lyric 5 §6): `x++` on an integer is worth the old value, `++x` the new; a variable, a field, an
 // element, what leads to it evaluated once.
 var i = 1
 let first = i++
@@ -16,7 +16,7 @@ let fourth = i--
 let fifth = --i
 println(f"{first} {second} {third} {fourth} {fifth}")
 var f = 0.5
-f++
+f += 1.0
 println(f)
 class C {
     var n: int = 0

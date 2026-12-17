@@ -1,0 +1,22 @@
+//! run
+//! stdout:
+//! | 2.5 2.0 5.0
+//! | [5.0, 1.0, 3.0, 2.0]
+//! | 4.0 0.0
+//! | 1.0 2.5 4.4 5.0 7.0
+//! | 2.0 2.5 3.0
+//! | true
+//! since: 1.0.0
+
+// §12 rule 11: `median` is the middle value, the mean of the two middle ones for an even count; `geomean` is
+// `exp` of the mean of the logarithms; `percentile(xs, p)` with `p` from 0 to 100 is linearly interpolated between
+// the two nearest ranks (numpy's default); none of them changes the list.
+import std.math { geomean, median, percentile }
+
+let xs = [5.0, 1.0, 3.0, 2.0]
+println(f"{median(xs)!} {median([1.0, 9.0, 2.0])!} {median([5.0])!}")
+println(xs)
+println(f"{geomean([1.0, 4.0, 16.0])!} {geomean([0.0, 4.0])!}")
+println(f"{percentile(xs, 0.0)!} {percentile(xs, 50.0)!} {percentile(xs, 90.0)!} {percentile(xs, 100.0)!} {percentile([7.0], 33.0)!}")
+println(f"{percentile([1.0, 2.0, 3.0], 50.0)!} {percentile([1.0, 2.0, 3.0, 4.0], 50.0)!} {percentile([1.0, 5.0], 50.0)!}")
+println(percentile(xs, 50.0) == median(xs))

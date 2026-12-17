@@ -1,0 +1,20 @@
+//! run
+//! option: --allow=file
+//! in-temp-dir
+//! stdout:
+//! | true true true true
+//! | true true
+//! since: 1.0.0
+
+// §12 rule 23: `tempDir(prefix)` makes a new directory whose name begins with `prefix`; with none it is as before.
+import std.fs { metadata, removeAll, tempDir }
+import std.path { fileName, parent }
+
+let a = tempDir("bench-")
+let b = tempDir("bench-")
+let c = tempDir()
+println(f"{fileName(a).startsWith("bench-")} {a != b} {metadata(a).isDir} {parent(a) == parent(c)}")
+println(f"{fileName(b).length() > 6} {metadata(c).isDir}")
+removeAll(a)
+removeAll(b)
+removeAll(c)

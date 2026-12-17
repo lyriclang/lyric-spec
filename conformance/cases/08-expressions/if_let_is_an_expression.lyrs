@@ -1,0 +1,40 @@
+//! run
+//! stdout:
+//! | some 4
+//! | none
+//! | 30
+//! | 7
+//! | 10
+//! | <99>
+//! | 6 1
+//! | 103
+//! | null
+//! since: 1.0.0
+// Lyric 5 08 §2 rule 1: `if (let P = e) a else b` is an expression — both branches, `else`
+// required, the names of `P` in the first branch alone; it stands nested, as an argument and as the
+// `else` of another, and the value `e` is evaluated once.
+enum Shape {
+    Circle(int),
+    Square(int, int),
+}
+fn pick(o: ?int): string = if (let n = o) f"some {n}" else "none"
+println(pick(4))
+println(pick(null))
+let a: ?int = 3
+let b: ?int = null
+let r = if (let x = b) x else if (let y = a) y * 10 else -1
+println(r)
+println(if (let x = b) x + 1 else if (let y = b) y else 7)
+let s = Shape.Square(2, 5)
+println(if (let Shape.Square(w, h) = s) w * h else 0)
+fn show(n: int): string = f"<{n}>"
+println(show(if (let Shape.Circle(r2) = s) r2 else 99))
+var calls = 0
+fn get(): ?int {
+    calls += 1
+    return 5
+}
+println(f"{if (let v = get()) { v + 1 } else { 0 }} {calls}")
+println(if (let p = a) (if (let q = b) q else p + 100) else 0)
+let nul: ?string = if (let k = b) "k" else null
+println(nul ?? "null")

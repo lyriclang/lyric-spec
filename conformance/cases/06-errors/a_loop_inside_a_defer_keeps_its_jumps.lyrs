@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | 3
+//! | done
+//! since: 1.0.0
+// Lyric 5 07 §6 rule 5: a loop in a defer's body keeps its own `break` and `continue`, and a lambda
+// there its `return`; only a jump out of the defer is refused (`LYS-SEM0236`).
+fn count(): int {
+    var n = 0
+    defer {
+        for (i in 0..10) {
+            if (i == 3) {
+                break
+            }
+            n += 1
+        }
+        let f = (): int => {
+            return 1
+        }
+        n += f() - 1
+        println(n)
+    }
+    return n
+}
+count()
+println("done")

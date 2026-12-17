@@ -1,0 +1,29 @@
+//! run
+//! option: -A
+//! stdout:
+//! | median: 0 [1.5]
+//! | percentile: 0 [4.4]
+//! | geomean: 0 [4.0]
+//! | round: 0 [2.67]
+//! | json of: 0 [[1,2]]
+//! since: 1.0.0
+
+// §14 rule 6.2: the names of std.math and std.json that Script's 1.0 added (median, geomean, percentile, round with digits,
+// json.of) are found in an -e text as every other name of a module is.
+import std.os
+import std.process { Command, Stdio }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+
+fn said(label: string, text: string): void {
+    let child = Command { program = me, args = ["-e", text], stdout = Stdio.Piped }.spawn()
+    let out = child.stdout ?? unreachable("piped")
+    let said = string.fromUtf8(out.readToEnd())
+    println(f"{label}: {child.wait().code() ?? -1} [{said.trimEnd()}]")
+}
+
+said("median", "math.median([1.0, 2.0])!")
+said("percentile", "math.percentile([5.0, 1.0, 3.0, 2.0], 90.0)!")
+said("geomean", "math.geomean([1.0, 4.0, 16.0])!")
+said("round", "math.round(2.675, 2)")
+said("json of", "json.format(json.of([1, 2]))")

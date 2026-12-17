@@ -30,7 +30,9 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    panic `LYS-RT0004`), `??`, `?.`, `??=`, `== null`, narrowing after a test and after a branch
    that never comes out, `if let`, `while let`. The codes are Lyric 5's: a null operator on a
    value that is never null is `LYS-SEM0005`, `== null` there `LYS-SEM0059`, an assignment
-   through `?.` `LYS-SEM0019`.
+   through `?.` `LYS-SEM0019`. A `?T` stands where a `?U` is taken when a `T` stands where a `U`
+   is (Lyric 5.0 §3.1 rule 3; SC0c), `?Dog` at `?Walker`, `?int` at `?float`: `null` stays `null`,
+   a value is fitted as one of its own, what gives it evaluated once.
 7. **Narrowing ends at a write** (Lyric 5 §3.2). An assignment to a narrowed binding ends its
    narrowing; a loop that writes it has it narrowed in none of its turns. A module-level `var` is
    never narrowed — a script's top-level bindings are the module's (§7) — and a module-level

@@ -1,0 +1,15 @@
+//! run
+//! option: -A
+//! in-temp-dir
+//! stdout:
+//! | true 3 true
+//! since: 1.0.0
+
+// §12 rule 27: `Output.text()` is the standard output as a string, `string.fromUtf8Lossy(stdout)`, a final line break
+// stays.
+import std.os
+import std.process { Command }
+
+let me = os.env("LYRIC_SCRIPT_UNDER_TEST") ?? "lyric-script"
+let done = Command { program = me, args = ["-e", "print(\"hi\\n\")"] }.output()
+println(f"{done.text() == "hi\n"} {done.text().length()} {done.text() == string.fromUtf8Lossy(done.stdout)}")

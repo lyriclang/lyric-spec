@@ -1,0 +1,31 @@
+//! run
+//! stdout:
+//! | 1
+//! | 2.5
+//! | "s"
+//! | true
+//! | null
+//! | [1,2,3]
+//! | [["a"],[],["b","c"]]
+//! | ["x",null]
+//! | []
+//! | ["pair",[1,2]]
+//! since: 1.0.0
+
+// §12 rule 41: `json.of(v)` builds a `Json` from an `int`, `float`, `string`, `bool`, a `Json`, `?T`, `T[]`, nested.
+import std.json { Json, format, of }
+
+println(format(of(1)))
+println(format(of(2.5)))
+println(format(of("s")))
+println(format(of(true)))
+println(format(of(Json.Null)))
+println(format(of([1, 2, 3])))
+let nested: string[][] = [["a"], [], ["b", "c"]]
+println(format(of(nested)))
+let maybe: (?string)[] = ["x", null]
+println(format(of(maybe)))
+let none: int[] = []
+println(format(of(none)))
+let mixed: Json[] = ["pair", of([1, 2])]
+println(format(of(mixed)))

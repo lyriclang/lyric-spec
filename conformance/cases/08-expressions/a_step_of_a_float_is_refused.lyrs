@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0003
+//! error: LYS-SEM0003
+//! error: LYS-SEM0003
+//! since: 1.0.0
+// Lyric 5 08 §6 rule 1: `++` and `--` step an integer; on a `float` (9:1, 10:1, 12:1) they are
+// refused — `x += 1.0` says what is meant — and so on anything else.
+var x = 1.5
+x++
+--x
+var xs = [1.5]
+xs[0]--

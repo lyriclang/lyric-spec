@@ -102,7 +102,7 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
     remaining defers run. At a clause's binding `e.suppressed()` gives them, an `Error[]` in the
     order they were thrown, empty where there are none (Lyric 5 §4 rule 4). A defer runs where it was registered — under the `try`s around its
     scope, not those inside it. A `return`, or a `break` or `continue` to a loop outside it,
-    does not stand in a defer's body (`LYS-SEM0904`).
+    does not stand in a defer's body (`LYS-SEM0236`).
 11. **`using let f = e`** (§7) binds `f` like a `let` and closes it — calls `f.close()` — when
     its scope is left, in the scope's one list with its defers: `using let a = …; defer d;
     using let b = …` closes `b`, runs `d`, closes `a`. What it binds is a `Closeable`, the
@@ -136,7 +136,6 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
 - Thrown sets are inferred (rule 5); a written `throws` is a checked contract (rule 6); `try` is accepted without effect (rule 7); lint `unmarked-throw` ([02 K2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [05 Th](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)). A call through an interface member that writes no `throws` throws what the member's implementations in the script throw; Lyric 5 declares every set.
 - Function types carry no `throws`; iterators have no error type ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)).
 - An error that escapes the top level ends the script with exit 1; embedded it is `.Error` at the host ([05 E6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
-- A jump out of a defer's body is refused (`LYS-SEM0904`); Lyric 5 does not say what one does.
 - The binding of a set clause or of the clause without a type is an `Error` even where one type reaches the clause (Lyric 5 binds that type, review M5-6): the sets are inferred after the bodies are checked. A `match` over it with type patterns reaches the type.
 - A script keeps an error's frames: the report always ends with them, as a panic's does, and `e.backtrace()` is never `null` (Lyric 5 keeps them in the debug profile only, §4 rule 4, §5 rule 3). The trace form names a file only for a frame of an imported module (rule 3); Lyric 5 names it always.
 

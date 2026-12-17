@@ -1,0 +1,6 @@
+//! check
+//! error: LYS-LEX0005
+//! since: 1.0.0
+// Lyric 5 01 §4.1: a `_` right after `0x`, `0o` or `0b` is refused (`LYS-LEX0005`), at the `_`, 5:11.
+let x = 0x_ff
+println(x)

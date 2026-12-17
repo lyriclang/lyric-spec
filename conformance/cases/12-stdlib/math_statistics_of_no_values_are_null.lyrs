@@ -1,0 +1,12 @@
+//! run
+//! stdout:
+//! | null null null
+//! | null
+//! since: 1.0.0
+
+// §12 rule 11: `median`, `geomean` and `percentile` of an empty list are `null`, as `max()` of one is.
+import std.math { geomean, median, percentile }
+
+let none: float[] = []
+println(f"{median(none)} {geomean(none)} {percentile(none, 50.0)}")
+println(none.max())

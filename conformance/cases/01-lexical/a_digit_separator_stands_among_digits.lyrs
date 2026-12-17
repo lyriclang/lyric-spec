@@ -1,0 +1,6 @@
+//! run
+//! stdout:
+//! | 1000000 65535 2 1000.25 100.0
+//! since: 1.0.0
+// Lyric 5 01 §4.1: `_` may separate digits, in every base and in a float's parts, and means nothing.
+println(f"{1_000_000} {0xFF_FF} {0b1_0} {1_000.2_5} {1e1_0 / 1e8}")

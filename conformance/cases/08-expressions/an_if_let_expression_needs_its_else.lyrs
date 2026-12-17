@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-PAR0036
+//! since: 1.0.0
+// Lyric 5 08 §2 rule 1: where a value stands, `if (let P = e) a` without its `else` is refused
+// (at 7:25, where the `else` should be).
+let o: ?int = 3
+let x = if (let n = o) n
+println(x)

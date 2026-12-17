@@ -1,0 +1,20 @@
+//! run
+//! option: --allow=file
+//! in-temp-dir
+//! stdout:
+//! | true a/b
+//! | true /
+//! | true x../y
+//! since: 1.0.0
+
+// §12 rule 23: a prefix holding a path separator is an `IoError` of kind `InvalidInput`, and nothing is made.
+import std.fs { tempDir }
+
+for (bad in ["a/b", "/", "x../y"]) {
+    try {
+        tempDir(bad)
+        println("made")
+    } catch (e: IoError) {
+        println(f"{e.kind == IoErrorKind.InvalidInput} {e.path ?? ""}")
+    }
+}

@@ -1,0 +1,10 @@
+//! check
+//! error: LYS-SEM0007
+//! since: 1.0.0
+// 05 §12 rule 9: a `Length` alone is no `Index`: `x[…]` is refused for want of the `Index`
+// (`LYS-SEM0007`, at 10:9, the message names `Index`).
+class B :: Length {
+    fn length(): int = 3
+}
+let b = B { }
+println(b[^1])

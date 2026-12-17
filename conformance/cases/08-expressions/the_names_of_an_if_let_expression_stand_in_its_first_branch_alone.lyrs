@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0002
+//! since: 1.0.0
+// Lyric 5 08 §2 rule 1: the names of the pattern are in scope in the first branch, not in the
+// `else` (refused at 7:31, the second `n`).
+let o: ?int = 3
+let x = if (let n = o) n else n
+println(x)

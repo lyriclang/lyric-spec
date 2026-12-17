@@ -1,0 +1,20 @@
+//! check
+//! error: LYS-SEM0001
+//! error: LYS-SEM0001
+//! error: LYS-SEM0001
+//! since: 1.0.0
+// Lyric 5 03 §3.1 rules 3 and 4: `?T` reaches `?U` only where `T` stands for `U`; there is no way
+// down from `?U` to `?T`, and a list of optionals does not follow its element (it is invariant).
+// refused at 16:18 (`?int` for `?string`), 18:15 (`?Walker` for `?Dog`), 20:23 (the lists)
+interface Walker {
+    fn walk(): string
+}
+class Dog :: Walker {
+    fn walk(): string = "w"
+}
+let n: ?int = 1
+let s: ?string = n
+let w: ?Walker = Dog { }
+let d: ?Dog = w
+let ds: (?Dog)[] = [Dog { }]
+let ws: (?Walker)[] = ds

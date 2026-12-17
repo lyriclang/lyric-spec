@@ -195,7 +195,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    `LYS-SEM0012` with the name it has now as its help.
 14. **What one computes with numbers** (Lyric 5 12 §`std.math`; S7f2). `std.math` holds free
    functions, generic over the tower, and the constants `pi`, `e` and `tau`, typed `float`. Over
-   `Float`: `floor(x)`, `ceil(x)`, `round(x)` — a half away from zero —, `trunc(x)`; `sqrt(x)`,
+   `Float`: `floor(x)`, `ceil(x)`, `round(x, digits: int = 0)` — a half away from zero, with
+   `digits` the number `f"{x:.2f}"` shows, a negative one rounding to tens and hundreds —, `trunc(x)`; `sqrt(x)`,
    `cbrt(x)`, `exp(x)`, `ln(x)`, `log2(x)`, `log10(x)`; `sin`, `cos`, `tan`, `asin`, `acos`,
    `atan`, `sinh`, `cosh`, `tanh`, in radians; `atan2(y, x)`, the angle of the point (x, y), -π to
    π; `hypot(x, y)`. `pow(x, e)` is over `interface Pow { type Exponent; fn pow(e: Self.Exponent): Self }`,
@@ -207,7 +208,10 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
    are equal or unordered, and `clamp(x, lo, hi)`: `lo` below it, `hi` above it, the value itself between,
    a value unordered with the bounds as it is; `lo` above `hi` panics (`LYS-RT0008`). Over `Integer`: `gcd(a, b)` and `lcm(a, b)`, never negative, `gcd(0, 0)`
    is `0`; a result beyond the type overflows and panics (`LYS-RT0002`), as `abs(int.min)` does.
-   A program's own `Float` reaches what is written over the tower — `lerp`, `abs`, `signum`,
+   Of a `float[]`, which stays as it is (SCk2a; Lyric 5 has none):
+   `median(xs)`, `geomean(xs)` and `percentile(xs, p)`, `p` from 0 to 100 and the value interpolated
+   between the two nearest ranks, another `p` a panic (`LYS-RT0008`); each `null` for no values, the order
+   `totalCompare`'s. A program's own `Float` reaches what is written over the tower — `lerp`, `abs`, `signum`,
    `min`, `max` —; an elementary function computes in `float`, and such a value at one is
    `LYS-SEM0028`.
 15. **Conversions** (Lyric 5 12 §Conversions; S7f3). The prelude declares `interface From<T> { static
@@ -407,7 +411,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     error. **`fs.copy(from, to)`** answers the bytes copied; from a directory `IsDirectory`, onto the same file by
     `canonicalize` `InvalidInput`, before anything is written. **`fs.walk(path)`** gives what is under the path:
     depth first, a directory before what is in it, each directory's entries in the byte order of their names,
-    links not followed, nothing held open; an error ends it. **`fs.tempDir()`** and **`fs.tempFile()`** make
+    links not followed, nothing held open; an error ends it. **`fs.tempDir(prefix = "")`**, the name beginning with
+    `prefix` (a path separator in it `InvalidInput`), and **`fs.tempFile()`** make
     a new place under the system's directory for temporary files and answer its path; neither is removed
     by itself. These calls take from the budget as a file's do, by the bytes of their paths, before they
     start; what is put together here takes for each call it makes. A `ReadDirIter` a script built itself
@@ -456,7 +461,8 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     `exit code 3` or `signal 9`. **`kill()`** ends the child, SIGKILL on POSIX, on Windows with code 1;
     **`signal(s)`** sends it `s`, `Unsupported` on Windows; neither touches a child that has ended.
     **`output()`** starts it with no input and the other two piped, takes both to their ends at once and waits: an
-    **`Output { status, stdout, stderr }`**, the two as `Bytes`; **`status()`** starts it with the parent's
+    **`Output { status, stdout, stderr }`**, the two as `Bytes`, `text()` the first as a
+    string, `string.fromUtf8Lossy`, nothing trimmed; **`status()`** starts it with the parent's
     streams and waits. Each call runs on a task of the host as a file's (rule 22), but a wait and a pipe's read or
     write end at a cancel, as Lyric 5's do: a read a cancel ended may still take what comes next, which is then
     lost; a reader goes on reading from such a pipe at that risk.
@@ -547,14 +553,15 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2);
     to `to`, without its line break. A line has no time stamp and no fields: a message carries them.
 36. **The command line** (S7i4), in **`std.cli`**, a module of no right, in Script; Lyric 5 has none in its
     standard library. **`Cli.new(name, about = "")`** declares, a part at a time, each giving the `Cli` back:
-    **`flag(name, short = null, help = "")`**, **`option(name, short = null, help = "", default = null)`**,
-    **`positional(name, help = "", optional = false)`**, **`rest(name, help = "")`** and **`version(text)`**;
+    **`flag(name, short = null, help = "")`**, **`option(name, short = null, help = "", default = null, kind, choices,
+    repeated = false)`**, **`positional(name, help = "", optional = false)`**, **`rest(name, help = "")`** and **`version(text)`**;
     **`command(name, about = "")`** gives the command's own `Cli`, named after both. **`parse(args): Args`** reads
     `args` (rule 25): a flag `--name` or `-s`, flags bundled `-vq`; an option `--name value`, `--name=value`,
     `-s value` or `-svalue`, the last one given counting; arguments in their order, options among them, all of it
     an argument after `--`, and `-` alone one; where commands are declared the first argument names one and its
     `Cli` reads what follows. **`Args`** gives **`flag(name): bool`**, **`option(name): ?string`** (its default
-    where it is not given), **`positional(name): ?string`**, **`rest(): string[]`** and **`command(): ?(string,
+    where it is not given), **`all(name): string[]`**, every value of a `repeated` option in
+    the order given, its default or none without one (SCk2a), **`positional(name): ?string`**, **`rest(): string[]`** and **`command(): ?(string,
     Args)`**. `--help` or `-h` writes the help, made from the declarations — the about line, the usage, then the
     arguments, the options with their defaults and the commands, each beside its help in one column — to stdout,
     and `--version`, where a version is set, the version; either ends the run with 0. What does not fit — an
@@ -614,6 +621,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     give a `Json`, `Null` where there is none or the value is of another kind; the methods
     `j.string()`, `j.int()`, `j.float()`, `j.bool()`, `j.array()`, `j.object()` give `?T`,
     `j.float()` an `Int`'s value too — methods, Script having no computed member (STATUS P52).
+    `json.of(v)` builds a `Json` from a value that is `Into<Json>`: an `int`, a `float`, a `string`, a
+    `bool`, a `Json`, a `T[]` and a `?T` of such, and a type of the program that says so (SCk2a).
     A whole number that does not fit an `int` is a `Float`. Two values are equal where they
     are of one kind and hold the same: an `Int` is no `Float`, an object's order does not
     count. A member named twice keeps its last value at its first place. Nesting deeper than

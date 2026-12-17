@@ -1,0 +1,64 @@
+//! run
+//! stdout:
+//! | rex walks
+//! | nobody
+//! | cat 3
+//! | rex walks
+//! | -
+//! | cat 3
+//! | rex walks
+//! | -
+//! | 5
+//! | none
+//! | 5
+//! | 5.0
+//! since: 1.0.0
+// Lyric 5 03 §3.1 rule 3: at a coercion site `?T` stands where `?U` does when a `T` stands where
+// a `U` does; `null` stays `null`, a value is converted as a value (a box where `U` is an
+// interface), and the operand is evaluated once — at an argument, a return, an assignment, a `let`
+// with a type, a field of a struct, and `?int` at `?Display` and `?float`.
+interface Walker {
+    fn walk(): string
+}
+class Dog :: Walker {
+    fn walk(): string = "rex walks"
+}
+struct Cat :: Walker {
+    n: int
+    fn walk(): string = f"cat {this.n}"
+}
+struct Holder {
+    w: ?Walker
+}
+var made = 0
+fn dog(): ?Dog {
+    made += 1
+    return Dog { }
+}
+fn nodog(): ?Dog {
+    made += 1
+    return null
+}
+fn take(w: ?Walker): string = if (let x = w) x.walk() else "nobody"
+fn back(d: ?Dog): ?Walker = d
+fn showAll(x: ?Display): string = if (let v = x) f"{v}" else "none"
+println(take(dog()))
+println(take(nodog()))
+let c: ?Cat = Cat { n = 3 }
+println(take(c))
+println(back(dog())?.walk() ?? "-")
+println(back(null)?.walk() ?? "-")
+var v: ?Walker = null
+v = c
+println(v?.walk() ?? "-")
+let h = Holder { w = dog() }
+println(h.w?.walk() ?? "-")
+let h2 = Holder { w = nodog() }
+println(h2.w?.walk() ?? "-")
+let n: ?int = 5
+let m: ?int = null
+println(showAll(n))
+println(showAll(m))
+println(made)
+let f: ?float = n
+println(f ?? 0.0)

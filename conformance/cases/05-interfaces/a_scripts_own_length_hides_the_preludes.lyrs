@@ -1,0 +1,17 @@
+//! run
+//! warning: LYS-SEM0153
+//! stdout:
+//! | 4
+//! | 2
+//! since: 1.0.0
+// Lyric 5 04 §3 rule 5: the prelude passes `Length` on, and a script's own `Length` hides it in the
+// script, warned; the prelude keeps its own (a list's `[^1]` still counts from the end).
+interface Length {
+    fn size(): int
+}
+class M :: Length {
+    fn size(): int = 4
+}
+println(M { }.size())
+let xs = [1, 2]
+println(xs[^1])

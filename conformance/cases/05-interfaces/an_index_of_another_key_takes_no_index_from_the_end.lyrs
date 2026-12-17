@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0114
+//! since: 1.0.0
+// 05 §12 rule 9: `x[^n]` is an `int` index from the end: a type that is an `Index<string>` and a
+// `Length` is refused (`LYS-SEM0114`, at 12:11).
+class K :: Index<string> & Length {
+    type Output = int
+    fn index(i: string): int = 1
+    fn length(): int = 3
+}
+let k = K { }
+println(k[^1])

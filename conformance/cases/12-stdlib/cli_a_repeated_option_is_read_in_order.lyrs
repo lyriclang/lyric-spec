@@ -1,0 +1,28 @@
+//! run
+//! stdout:
+//! | ["a", "b"] [] ["x"]
+//! | 1,2 true
+//! | usage: t [options]
+//! |
+//! | options:
+//! |       --tag <tag>  a tag (can be repeated)
+//! |   -h, --help       show this help
+//! | invalid value 'z' for '--n': expected an integer
+//! since: 1.0.0
+
+// §12 rule 30: an option declared `repeated` may be given several times, `Args.all` gives every value in the order
+// given — its default where none, else none —, a value that does not read as its kind is refused, and the help says the
+// option can be repeated.
+import std.cli { Cli, CliError, ValueKind }
+
+let cli = Cli.new("t").option("tag", null, "a tag", null, ValueKind.Text, [], true)
+println(f"{cli.tryParse(["--tag", "a", "--tag=b"]).all("tag")} {cli.tryParse([]).all("tag")} {Cli.new("d").option("t", null, "", "x", ValueKind.Text, [], true).tryParse([]).all("t")}")
+let ints = Cli.new("t").option("n", 'n', "", null, ValueKind.Int, [], true)
+let got = ints.tryParse(["--n", "1", "-n2"]).all("n")
+println(f"{got.join(",")} {ints.tryParse(["-n", "1"]).option("n") == "1"}")
+println(cli.help())
+try {
+    ints.tryParse(["--n", "1", "--n", "z"])
+} catch (e: CliError) {
+    println(e.detail)
+}

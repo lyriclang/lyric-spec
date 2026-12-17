@@ -1,0 +1,17 @@
+//! run
+//! stdout:
+//! | [1, 2, 4] 3
+//! | [5, 2, 4]
+//! since: 1.0.0
+// Lyric 5 08 §6 rule 1 and 05 §12 rule 9: `x[^n]++` steps the integer element `^n` names, the list
+// and the index evaluated once.
+var xs = [1, 2, 3]
+var k = 0
+fn next(): int {
+    k += 1
+    return k
+}
+let old = xs[^next()]++
+println(f"{xs} {old}")
+xs[^3] += 4
+println(xs)

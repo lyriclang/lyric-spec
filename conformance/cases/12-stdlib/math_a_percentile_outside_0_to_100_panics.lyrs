@@ -1,0 +1,9 @@
+//! run
+//! panic: LYS-RT0008
+//! since: 1.0.0
+
+// §12 rule 11: a `p` outside of 0 to 100 is the program's error.
+import std.math { percentile }
+
+println(percentile([1.0, 2.0], 100.0)!)
+println(percentile([1.0, 2.0], 100.5)!)

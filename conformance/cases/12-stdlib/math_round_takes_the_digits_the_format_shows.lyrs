@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | 3.0 -3.0 2.0
+//! | 2.67 0.13 -0.13 3.142
+//! | 2.67 0.13 3.14
+//! | 1300.0 -1300.0 1200.0 20.0 10.0 0.0
+//! | 2.5 1e+300
+//! | true true true
+//! | -0.0 0.0
+//! since: 1.0.0
+
+// §12 rule 11: `round(x, digits)` is the number nearest to what `{x:.Nf}` shows (a half away from zero of the
+// value `x` has: 2.675 is a little below its text), a negative `digits` rounds to tens, hundreds, …; NaN, the
+// infinities and a number with no more places than `digits` stay; `round(x)` is `round(x, 0)`.
+import std.math { round }
+
+println(f"{round(2.5)} {round(-2.5)} {round(1.5, 0)}")
+println(f"{round(2.675, 2)} {round(0.125, 2)} {round(-0.125, 2)} {round(3.14159, 3)}")
+println(f"{2.675:.2f} {0.125:.2f} {3.14159:.2f}")
+println(f"{round(1250.0, -2)} {round(-1250.0, -2)} {round(1249.0, -2)} {round(15.0, -1)} {round(14.0, -1)} {round(0.4, -1)}")
+println(f"{round(2.5, 5)} {round(1e300, 2)}")
+let nan = 0.0 / 0.0
+let inf = 1.0 / 0.0
+println(f"{round(nan, 2).isNan()} {round(inf, 2) == inf} {round(-inf, -2) == -inf}")
+println(f"{round(-0.001, 2)} {round(0.001, 2)}")

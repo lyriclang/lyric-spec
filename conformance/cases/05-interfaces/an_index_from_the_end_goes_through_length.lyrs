@@ -1,0 +1,36 @@
+//! run
+//! stdout:
+//! | 30
+//! | [11, 5, 31]
+//! | 10 2
+//! | 31 5 9 5 1
+//! since: 1.0.0
+// Lyric 5 05 §12 rule 9: on a type that is an `Index<int>` and a `Length`, `x[^n]` is
+// `x.index(x.length() - n)` and its writes `x.setIndex(…)`, `x` and the index evaluated once; a
+// list, a `Deque` and `Bytes` conform, and a generic function over the two interfaces reads one.
+var made = 0
+class Ring :: IndexSet<int> & Length {
+    var items: int[] = [10, 20, 30]
+    type Output = int
+    fn index(i: int): int = this.items[i]
+    fn setIndex(i: int, v: int) {
+        this.items[i] = v
+    }
+    fn length(): int = this.items.length()
+}
+fn make(): Ring {
+    made += 1
+    return Ring { }
+}
+let r = make()
+println(r[^1])
+r[^2] = 5
+r[^3] += 1
+r[^1]++
+println(r.items)
+println(f"{make()[^3]} {made}")
+fn last<T :: Index<int> & Length>(x: T): T.Output = x[^1]
+let d: Deque<int> = Deque.new()
+d.pushBack(5)
+d.pushBack(9)
+println(f"{last(r)} {last(Bytes.of([4, 5]))} {d[^1]} {d[^2]} {[1, 2][^2]}")

@@ -1,7 +1,7 @@
 //! check
-//! error: LYS-SEM0007
+//! error: LYS-SEM0114
 //! since: 1.0.0
-// §12 rule 17: Bytes and a list count from the end, a type of one's own does not
+// Lyric 5 05 §12 rule 9: Bytes, a list and every type that is a Length count from the end; a type of one's own that is no Length does not (LYS-SEM0114)
 struct P :: Index<int> {
     type Output = int
     fn index(i: int): int = i

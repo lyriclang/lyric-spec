@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0005
+//! error: LYS-SEM0016
+//! since: 1.0.0
+// Lyric 5 08 §2 rules 1 and 2: `if (let n = e)` takes an optional (8:21); the two branches unify
+// as an `if`'s do, string and int do not (9:9).
+let a: ?int = 1
+let z = if (let n = 5) n else 0
+let w = if (let n = a) "s" else 1

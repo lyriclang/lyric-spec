@@ -1,0 +1,6 @@
+//! check
+//! error: LYS-LEX0005
+//! since: 1.0.0
+// Lyric 5 01 §4.1: consecutive `_` are refused (`LYS-LEX0005`), at the first, 5:12.
+let big = 1__000
+println(big)

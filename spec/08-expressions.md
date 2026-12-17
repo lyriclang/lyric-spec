@@ -23,7 +23,7 @@
    the length less `n`, `^1` the last element, `^0` past it — at an index, at a write and at an
    end of a range, the list evaluated once (Lyric 5 03 T14); a range may leave out its ends:
    `xs[a..]` is `xs[a..^0]`, `xs[..b]` is `xs[0..b]`, `xs[..]` the whole list. `^` counts from the
-   end in a list's brackets only — and as a bound of a string's range ([12](12-stdlib.md) rule
+   end in a list's brackets, in those of a `Length` (rule 4), and as a bound of a string's range ([12](12-stdlib.md) rule
    8). Indexing a map is by its key (rule 5 there), a string by its bytes (rule 8 there).
 4. **Indexing a type of one's own** (03 Index; Lyric 5 `Index<K>`, `IndexSet<K>`; S7c2). The
    prelude declares `interface Index<K> { type Output; fn index(k: K): Self.Output }` and
@@ -31,12 +31,24 @@
    `x.index(k)` where `x`'s type is an `Index` — on the type, through a constraint, through an
    interface value —, else `LYS-SEM0007`; `x[k] = v` is `x.setIndex(k, v)` where it is an
    `IndexSet`, else `LYS-SEM0019`; `x[k] op= v` reads and writes with `x` and `k` evaluated once.
-   `^` counts from the end of a list alone (`LYS-SEM0007`).
+   `x[^n]` is `x.index(x.length() - n)`, and a write `x.setIndex(…)`, on a type that is an
+   `Index<int>` and conforms to the prelude's `interface Length { fn length(): int }`, `x`
+   evaluated once (Lyric 5.0 §5 §12 rule 9; SC0c). A list, a `Deque` and `Bytes` conform, a string
+   does not. Without `Length`, or with an `Index` of another key, `^n` is `LYS-SEM0114`; in a
+   range's bounds `^` is a list's, a string's and `Bytes`' alone (`LYS-SEM0007`).
 
-5. **`++` and `--`** (Lyric 5 §6, §3 rules 2–3; S7c5c3) step a number's place — a `var`, a field,
+5. **`++` and `--`** (Lyric 5 §6, §3 rules 2–3; S7c5c3) step an `int`'s place — a `var`, a field,
    an element of a list or of an `IndexSet` —: `x++` and `x--` are worth the old value, `++x` and
    `--x` the new; what leads to the place is evaluated once; a place that cannot be written is
-   refused (`LYS-SEM0019`), one that holds no number too (`LYS-SEM0003`).
+   refused (`LYS-SEM0019`), one that holds no `int` too, a `float`
+   included (`LYS-SEM0003`, Lyric 5.0's rule; `x += 1.0` is written).
+
+## Written (SC0c, `if (let …)` as an expression)
+
+5a. **`if (let P = e) a else b`** is an expression as `if (c) a else b` is (Lyric 5.0 §2 rule 1):
+   the `else` is required (`LYS-PAR0036`), `e` is evaluated once, the names of `P` stand in `a`
+   alone, and the branches unify as an `if`'s. A bare name takes the value of an optional. At the
+   start of a statement it is the statement, as Lyric 5 §7 §3 rule 2 says.
 
 ## Written (S7e4a, variadic parameters)
 
