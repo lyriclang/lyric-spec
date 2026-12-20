@@ -678,9 +678,12 @@ specification, and the notes it gives stand in [Appendix A](appendix-a-diagnosti
 **Conformance.** The toolchain's own tests (`tests/Lyric5.Tests`, `DoctorTests`).
 
 1. **`lyric doctor`** looks at what a build needs and says what is wrong, one line each, `ok` or
-   `problem` with a `= help:` line: the toolchain that runs; the C compiler found — of the zig
+   `note` or `problem` with a `= help:` line: the toolchain that runs; the C compiler found — of the zig
    version this toolchain is tested with, and able to compile a C unit; the home and the cache
    directory writable (one not made yet is no problem); the default toolchain installed and its
-   `bin` on the `PATH`; and no process of an installed toolchain that is not the default still
-   running — a language server an editor started before an update, named with its pid.
-2. It takes no words. The exit code is 0 where nothing is wrong and 1 where anything is.
+   `bin` on the `PATH`; and the processes of an installed toolchain that is not the default, named
+   with their pid. Such a process is often wanted (a package that asks for another version starts
+   that version's compiler and language server), so it is a `note`, not a `problem`: it does not
+   change the exit code, and the line says that `toolchain remove` of that version is refused
+   until it ends.
+2. It takes no words. The exit code is 0 where no `problem` is found and 1 where one is; a `note` does not count.
