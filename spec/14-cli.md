@@ -88,7 +88,8 @@ are the conformance of this section (`tests/Lyric5.Tests`, `BuildTests`, `Driver
     work on the standard error as it starts, one line each — a word right-aligned in twelve
     columns, then what it works on —, whether or not the standard error is a terminal:
     a single **`Toolchain`** header at the start of the command naming the Lyric version, the C
-    compiler where one is used, the target triple, and the reason where a toolchain was chosen
+    compiler where one is used (with where the choice of it came from: `--cc`, `LYRIC_CC`, `installed zig`
+    or `PATH`), the target triple, and the reason where a toolchain was chosen
     explicitly or switched to; `Fetching` and
     `Updating` a package or a source tree read from git, `Running` a build script,
     `Binding` a module made from a header, `Compiling` a program's front end (`app v0.1.0
