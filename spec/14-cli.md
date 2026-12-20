@@ -45,7 +45,14 @@ are the conformance of this section (`tests/Lyric5.Tests`, `BuildTests`, `Driver
    `--debug-info`, `--deny-warnings`, `--overflow-checks`, `--fast-math`, each with its `--no-`
    form; `--cc <compiler>` selects the host C compiler (`zig`, `clang`, `gcc`, or a path); a field flag
    is over the profile ([11 C4](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/11-werkzeuge-interop.md)), and a flag with its `--no-` form is refused.
-3. The command line is strict: an unknown verb, option or value is refused.
+   **`--release`** is `--profile release` on every verb that takes a profile; given with `--profile` it is refused.
+   **`-j <n>`** (also `-jN`, `--jobs <n>`) compiles at most `n` C units at once, `n` at least 1 (default: one per
+   processor); **`--no-cache`** compiles the program's C units again instead of taking them from the cache
+   (the runtime's, which the program does not change, stay cached). Both go with the verbs that build: `build`, `run`,
+   `test` and `bench`.
+3. The command line is strict: an unknown verb, option or value is refused; where a word of the same verb or option
+   list is near the one given — a letter added, dropped or changed, or two swapped — the message ends
+   `; did you mean '<word>'?`.
 4. A binary for a target that is not this machine is built and not run: `run` refuses it and
    names the binary.
 5. Without a file and without a manifest at or above the directory there is nothing to build
@@ -81,7 +88,8 @@ are the conformance of this section (`tests/Lyric5.Tests`, `BuildTests`, `Driver
     work on the standard error as it starts, one line each — a word right-aligned in twelve
     columns, then what it works on —, whether or not the standard error is a terminal:
     a single **`Toolchain`** header at the start of the command naming the Lyric version, the C
-    compiler where one is used, the target triple, and the reason where a toolchain was chosen
+    compiler where one is used (with where the choice of it came from: `--cc`, `LYRIC_CC`, `installed zig`
+    or `PATH`), the target triple, and the reason where a toolchain was chosen
     explicitly or switched to; `Fetching` and
     `Updating` a package or a source tree read from git, `Running` a build script,
     `Binding` a module made from a header, `Compiling` a program's front end (`app v0.1.0
@@ -279,7 +287,8 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
    prints it, and the table below is printed from it (`lyric help --markdown`). An option the table
    does not give a verb is refused with exit 2 (§1.1 rule 3), as is a value missing or a value given
    to a flag (`--lto=yes`).
-2. **`lyric help`** lists the verbs and the options every verb takes; **`lyric help <verb>`** and
+2. A bare **`lyric`** says a short help — the version and the verbs a day's work starts with — and exits 0;
+   **`lyric help`** lists the verbs and the options every verb takes; **`lyric help <verb>`** and
    **`lyric <verb> --help`** (`-h`) list the verb's own. A `--help` after `run`'s `--` is the
    program's.
 3. The options every verb takes, before or after the verb: `--toolchain <version|local>` (§13 rule
@@ -290,12 +299,12 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
 
 | verb | words | options | lints | `--json` |
 |---|---|---|---|---|
-| `build` | `[<file.lyr>]` | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--emit <ir|c>`, `--lib`, `--shared` | yes | yes |
-| `run` | `[<file.lyr>] [-- <args>…]` | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
-| `check` | `[<file.lyr>]` | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
-| `expand` | `[<file.lyr>]` | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | — |
-| `test` | — | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--no-run` | yes | yes |
-| `bench` | — | `--profile <name>`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--save <file>`, `--compare <file>` | yes | — |
+| `build` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--emit <ir|c>`, `--lib`, `--shared` | yes | yes |
+| `run` | `[<file.lyr>] [-- <args>…]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
+| `check` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
+| `expand` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | — |
+| `test` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--no-run` | yes | yes |
+| `bench` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--save <file>`, `--compare <file>` | yes | — |
 | `fix` | `[<file.lyr>]` | `-C <dir>`, `--offline`, `--dry-run`, `--from-4` | yes | yes |
 | `fmt` | `[<file.lyr>…]` | `-C <dir>`, `--check`, `--diff` | — | — |
 | `doc` | — | `-C <dir>`, `--offline`, `--out <dir>`, `--std` | — | — |
@@ -311,7 +320,8 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
 | `bindgen` | `<header>` | `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline` | — | — |
 | `clean` | — | `-C <dir>` | — | — |
 | `metadata` | — | `-C <dir>`, `--offline`, `--json` | — | — |
-| `toolchain` | `<install|list|default|remove|update> [<version>|zig]` | `--available` | — | — |
+| `toolchain` | `<install|list|default|remove|update> [<version>|zig]` | `--available`, `--force` | — | — |
+| `doctor` | — | — | — | — |
 | `explain` | `<code>` | — | — | — |
 | `completions` | `<bash|zsh|fish|pwsh>` | — | — | — |
 | `version` | — | — | — | — |
@@ -576,7 +586,11 @@ a mirror served on the machine): a conformance case fetches nothing.
    default: `config.toml` written, `bin` pointed at it. A `bin` that is no link is refused, and
    left as it is.
 7. **`lyric toolchain remove <version>`** removes an installed toolchain; not the default, nor the
-   toolchain the command runs from (`LYR-CLI0025`).
+   toolchain the command runs from (`LYR-CLI0025`). Before anything is changed it is asked whether a process holds a
+   file of the version (on Windows a running program keeps its files, and the Restart Manager names the process); if
+   one does, the removal is refused (`LYR-CLI0025`) naming it. **`--force`** renames the directory aside and removes
+   the version at once; what a process still holds is deleted by the next `lyric toolchain` command. On Linux and
+   macOS a running file may be deleted, and nothing is asked.
 8. **`lyric toolchain update`** installs the newest version of the default's channel beside the
    default and makes it the default; the old one stays until it is removed. Where the default is
    the newest, it is said.
@@ -659,3 +673,17 @@ specification, and the notes it gives stand in [Appendix A](appendix-a-diagnosti
   to a person.
 - **Exit codes**: 0 when it has migrated, whatever the notes say; 1 as above; 2 for a wrong use.
 
+## 15. `doctor`
+
+**Conformance.** The toolchain's own tests (`tests/Lyric5.Tests`, `DoctorTests`).
+
+1. **`lyric doctor`** looks at what a build needs and says what is wrong, one line each, `ok` or
+   `note` or `problem` with a `= help:` line: the toolchain that runs; the C compiler found — of the zig
+   version this toolchain is tested with, and able to compile a C unit; the home and the cache
+   directory writable (one not made yet is no problem); the default toolchain installed and its
+   `bin` on the `PATH`; and the processes of an installed toolchain that is not the default, named
+   with their pid. Such a process is often wanted (a package that asks for another version starts
+   that version's compiler and language server), so it is a `note`, not a `problem`: it does not
+   change the exit code, and the line says that `toolchain remove` of that version is refused
+   until it ends.
+2. It takes no words. The exit code is 0 where no `problem` is found and 1 where one is; a `note` does not count.
