@@ -372,6 +372,14 @@ in `tests/Lyric.Tests.Formatting`).
 2. The form keeps what the program means, its comments and the parentheses it writes; formatting a
    formatted file changes nothing. A file in the form is not written. A file is written with LF line
    ends and one final newline.
+
+   **A short block keeps its line.** A block that holds exactly one statement, a `return`, `break`,
+   `continue` or `throw`, and stands as the body of an `if` or `else`, a loop, a `match` arm, a `let`
+   `else`, a `try` or a `catch`, is written on **one line** — `if (x == null) { return; }` — when it
+   was written on one line and the line, head and block together, fits the width (100 columns). A
+   block written on several lines stays on several lines: the form never joins lines. A comment in
+   the block, a second statement, or a line that does not fit write the block on several lines. The
+   body of a function or of a lambda is not covered: it is always written on several lines.
 3. A file that does not parse is **left as it is**: its findings are said, and the command ends with
    exit 1 after the other files are formatted.
 4. **`--check`** writes nothing: it names each file that would change, one to a line, and ends with
