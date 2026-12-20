@@ -84,6 +84,16 @@ are the conformance of this section (`tests/Lyric5.Tests`, `BuildTests`, `Driver
     of the C compiler, the archiver and the linker on the standard error as it starts —
     `running: ` and the command —, the build scripts' and the bindings' among them; what is up to
     date runs nothing and says nothing. It writes text: with `--json` it is refused (exit 2).
+    **`--timings`** on `build`, `check` and `test` ends the command — after what it said, and also
+    when it fails — with what each phase took on the standard error: one line `Timings:`, then a line a
+    phase — the time of each phase that ran, once: `read`, `parse`, `load` (the imported modules' files
+    read and parsed), `resolve`, `macros`, `check`, `comptime`, `lower`, `verify`, and for a build
+    `emit` (the C), `cc` (the C units compiled) and `link` —, a line `modules checked: <n>` (the modules the
+    checker walked), and the slowest modules, twenty at most, each with its parse and its check time. A
+    phase that did not run — a unit up to date has no `cc` — has no line, and the times of a command that
+    compiles several programs (a build script, the program) are added up. With **`--json`** the
+    same is one **`timings`** event ([16 §4](16-diagnostics.md)) before the summary. Without the switch
+    nothing of this is said.
 11. **Status lines.** `build`, `run`, `check`, `expand`, `test` and `bench` say each step that does
     work on the standard error as it starts, one line each — a word right-aligned in twelve
     columns, then what it works on —, whether or not the standard error is a terminal:
@@ -299,11 +309,11 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
 
 | verb | words | options | lints | `--json` |
 |---|---|---|---|---|
-| `build` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--emit <ir|c>`, `--lib`, `--shared` | yes | yes |
+| `build` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q`, `--emit <ir|c>`, `--lib`, `--shared` | yes | yes |
 | `run` | `[<file.lyr>] [-- <args>…]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
-| `check` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
+| `check` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q` | yes | yes |
 | `expand` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | — |
-| `test` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--no-run` | yes | yes |
+| `test` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q`, `--filter, -f <text>`, `--no-run` | yes | yes |
 | `bench` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--save <file>`, `--compare <file>` | yes | — |
 | `fix` | `[<file.lyr>]` | `-C <dir>`, `--offline`, `--dry-run`, `--from-4` | yes | yes |
 | `fmt` | `[<file.lyr>…]` | `-C <dir>`, `--check`, `--diff` | — | — |

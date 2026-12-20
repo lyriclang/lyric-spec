@@ -126,6 +126,10 @@ own tests (`tests/Lyric5.Tests`, `CatalogTests`); rule 5 by `tools/check_coverag
    — `stream` (`stdout`, `stderr`) and `text`.
 6. **`fix`**: a change `lyric fix` made (§6) — `path`, the `line` and `column` where it begins, the `code`
    of the finding it answers, and the `text` put in.
+   **`timings`** (`--timings`, [14 §1.1](14-cli.md)): once, before the summary — `phases`, an object of
+   the phases that ran with their time in milliseconds (`read`, `parse`, `load`, `resolve`, `macros`,
+   `check`, `comptime`, `lower`, `verify`, and for a build `emit`, `cc`, `link`), `modulesChecked`, and
+   `modules`, an array of every module's `module`, `parse` and `check` in milliseconds.
 7. **`summary`** closes the command — `errors` and `warnings`, the findings said — once; `run` writes it
    before its program runs. **`ice`**: the toolchain's own failure (`LYR-ICE…`) — `code`, `message`, where
    it was (`while`) and its `trace`.
