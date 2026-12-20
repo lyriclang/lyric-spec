@@ -525,9 +525,10 @@ in `tests/Lyric.Tests.Formatting`).
 
 1. **`lyric dap`** is the debug adapter: it speaks the Debug Adapter Protocol with an editor over
    its standard input and output, and **lldb-dap** behind it does the debugging — breakpoints with
-   their conditions, logpoints, stepping, threads, attaching are lldb's. Where no lldb-dap is
-   found (`LYRIC_LLDB_DAP` names one, else the path and Xcode's), each request is refused with the
-   reason.
+   their conditions, logpoints, stepping, threads, attaching are lldb's. The lldb-dap it runs is
+   **`LYRIC_LLDB_DAP`**'s where that is set; else, on Windows, the lldb the toolchain installs
+   (§13 rule 13), where it is installed; else the one on the path, and Xcode's. Where none is
+   found, each request is refused with the reason, in DAP's error shape (rule 9).
 2. A **`launch`** names in `program` a package's directory or a `.lyr` file: the adapter builds it
    in the debug profile first, what the build says reaches the editor's console, and a program
    that does not build is refused; the binary built is what runs, with the `args` and `cwd` the
@@ -547,10 +548,22 @@ in `tests/Lyric.Tests.Formatting`).
 6. A **line breakpoint** stops at the line's code: the function's own setting up stands at the
    function's line, never at a line after it. The sources are found where they lie, by the names
    the binary writes for them (§1.2).
-7. On **Windows** the adapter is measured, not promised: the binary carries PDB, and whether
-   lldb-dap reads it is reported, not gated.
+7. On **Windows** the binary carries PDB, not DWARF, and the debugger is the lldb of §13 rule 13: LLVM's
+   own lldb-dap does not start without a Python it does not bring. Three things differ from DWARF and
+   are the adapter's to make good: the PDB names a source file by its package (`C:\app\src\main.lyr`
+   for the build's `app/src/main.lyr`), which the adapter writes back to the package's place in the
+   frames, the breakpoints and the breakpoint events it passes on, so that the editor opens the file;
+   a string's text and an array's elements, which the PDB has no member for, are read behind the length,
+   so that rule 5 holds; and the sources are found by the same names (rule 6). Linux and macOS are
+   unchanged.
 8. A `launch` with a **`test`** debugs the package's tests whose names hold it: the program
    `lyric test --no-run -f <test>` builds (§3), run in the package's directory as `test` runs it.
+9. **No debugger.** A DAP session has no console to ask on, and the adapter downloads nothing. Where
+   no lldb-dap is found, the first request is answered with `success: false`, a `message`, and DAP's
+   own error, `body.error` — `id` **4101**, `format` the same text, `showUser` true — saying which
+   command installs one (on Windows `lyric toolchain install lldb`); a client that knows the id may
+   offer to run it. An lldb-dap that ends while a request is open ends the session with its exit
+   reason as the answer, and a `terminated` event, however late it ends.
 
 ## 13. `toolchain`
 
@@ -640,6 +653,21 @@ a mirror served on the machine): a conformance case fetches nothing.
     **`LYRIC_ZIG_MIRROR_KEY`** the key it signs with; set without the server, it is refused.
     `lyric toolchain list` names the zig installed.
 
+13. **`lyric toolchain install lldb`** installs, on Windows, the lldb the toolchain debugs with (§12).
+    The toolchain pins one version of lldb — its archive's name, size and SHA-256 and the address
+    it is served from — and takes exactly that version, never a near one: the display script
+    (§12 rule 5) hangs on lldb's Python API. The archive is fetched no further than its size and checked
+    against its SHA-256 (`LYR-CLI0024` where it differs, `LYR-CLI0023` where it cannot be had); only the files
+    lldb-dap needs are kept — its program and DLLs, and the Python library its interpreter loads —,
+    unchanged, with the licence texts of what they are made from; the folder is moved into place
+    as `lldb/<version>/` under the home when all of it holds, and is shared by every toolchain that
+    pins the version. A version that is there is never fetched again. **`LYRIC_LLDB_MIRROR`** names
+    another server for the directory the archive is served from. Nothing else fetches an lldb: an
+    adapter that finds none says so (§12 rule 9). On Linux and macOS the command says that the
+    system's lldb is used and fetches nothing. `lyric toolchain list` names the lldb installed, and
+    **`lyric toolchain remove lldb <version>`** removes one: the version this toolchain pins
+    only with `--force` (`LYR-CLI0025`).
+
 ### 13.1 The archive, the index and the signature *(informative)*
 
 - **The archive** of a toolchain is one per Tier 1 target: `.zip` for Windows, `.tar.gz` for the
@@ -695,5 +723,6 @@ specification, and the notes it gives stand in [Appendix A](appendix-a-diagnosti
    with their pid. Such a process is often wanted (a package that asks for another version starts
    that version's compiler and language server), so it is a `note`, not a `problem`: it does not
    change the exit code, and the line says that `toolchain remove` of that version is refused
-   until it ends.
+   until it ends. On Windows a further line, `debugger`, names the lldb installed or `LYRIC_LLDB_DAP`'s
+   (a file that is not there is a `problem`); no lldb installed is a `note` with the command that installs one.
 2. It takes no words. The exit code is 0 where no `problem` is found and 1 where one is; a `note` does not count.
