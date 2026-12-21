@@ -2,7 +2,7 @@
 
 **Base.** Lyric 5.0 [§11](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md) applies, with the deviations below.
 
-**Status.** The attributes' syntax and the compiler's closed list written (S8f1); data attributes and
+**Status.** The attributes' syntax and the compiler's closed list written (S8f1), `@Migrate` (S9f2); data attributes and
 reflection come with S10, the list's other members with S11 — until then the design documents decide.
 
 ## Written (S8f1, attributes)
@@ -14,7 +14,10 @@ reflection come with S10, the list's other members with S11 — until then the d
    argument is a compile-time value — a literal, a string without holes, a variant without a
    payload — or `LYS-SEM0066`; the same attribute twice on one declaration is `LYS-SEM0068`. The
    list's first member is `@Requires`, which belongs to a module of the host (chapter 13) and
-   elsewhere is `LYS-SEM0065`.
+   elsewhere is `LYS-SEM0065`. The second is `@Migrate` (S9e): the hook of a top-level `var` whose type a
+   reload changes. It takes no argument and stands on a top-level function of one of the script's own modules,
+   and anywhere else is `LYS-SEM0933`; its form, and what it does, are [§17 rule 11](17-host.md)'s
+   (`LYS-SEM0934`–`0937`).
 
 ## Deviations
 

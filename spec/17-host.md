@@ -169,7 +169,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     `Shape.Square`, and each instance of a generic one, under its type text. The objects are found by
     walking what the carried bindings hold, whatever their declared types are — through a field, a list, an
     interface.
-    1. **Unchanged.** A type with the same fields — names, types and order — and, for an enum, the
+    1. **Unchanged.** A type with the same fields — names, types, mutability and order — and, for an enum, the
        same variants in the same order, is as it was. Its objects are carried as they are.
     2. **Rebuilt in place.** A class, struct or variant whose fields changed is **rebuilt**: each of
        its objects is the same object — every reference to it still reaches it — with the new
@@ -188,7 +188,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        one is reset (rule 9 item 8).
     4. **Enums with payloads** are carried by variant: an object keeps its variant by the variant's
        name, whatever place the variants have, and the variant's fields are carried as item 2 says. A
-       variant the new enum does not have cannot be carried.
+       value of a variant the new enum does not have cannot be carried: its binding is reset, those
+       of the enum's other values are not.
     5. **Enums without payloads.** A value is only its variant's number, which no object carries; it
        is carried where the old variants are the first variants of the new ones, in the same order — a
        variant appended — or where the enum is unchanged. Variants reordered or removed make the
@@ -200,9 +201,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        place.
 11. **`@Migrate`** ([01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [§11 rule 1](11-metaprogramming.md)). `@Migrate fn score(old: int): float` is the
     hook of a `var` whose type changes.
-    1. **Form.** `@Migrate`, without arguments, stands on a top-level function of one of the
-       script's own modules (`LYS-SEM0933`) that takes exactly one parameter, has no type
-       parameters and is not `void` (`LYS-SEM0934`). Its name is the name of a top-level `var` of
+    1. **Form.** `@Migrate` stands on a top-level function of one of the script's own
+       modules (`LYS-SEM0933`) that takes exactly one parameter, has no type parameters and is
+       not `void`, the attribute having no arguments (`LYS-SEM0934`). Its name is the name of a top-level `var` of
        its own module, declared alone — not a `let`, not one of the names of `var (a, b) = …`
        (`LYS-SEM0935`) — and its result is that `var`'s type (`LYS-SEM0936`); a `var` has one hook
        (`LYS-SEM0937`). The hook is no name of the script: nothing in scope is called by it, it
