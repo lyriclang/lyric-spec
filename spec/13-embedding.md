@@ -4,7 +4,7 @@
 
 **Status.** The instance, loading and the values at the boundary written (S8a), waiting (S8d), the
 host's modules (S8f2), their handles (S8f3a), structs and errors (S8f3b), callbacks (S8f3c) and
-isolation (S8g1), maps at the boundary (S8g2), threads (S8g3) and the C ABI (S8h) — until then the design documents decide.
+isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h) and reload (S9f2) — until then the design documents decide.
 
 ## Written (S8a, the instance)
 
@@ -125,6 +125,23 @@ isolation (S8g1), maps at the boundary (S8g2), threads (S8g3) and the C ABI (S8h
     declaration names, that error. Through its call it calls the callbacks it was given and keeps
     them, a kept one under a number of the host's own. Bytecode the host compiled loads as rule 2
     says, from its bytes.
+12. **Reload** (S9c, S9f1; [01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host replaces the script of an instance with a new source of
+    it — `Vm.reload(inst, name, source, budget)` — as [§17 rules 7–14](17-host.md) say: the instance
+    at rest, its tasks cancelled, the bindings and objects carried over by name and type. The source is
+    compiled as a load compiles it (rule 2) and checked against the rights and the host's functions the
+    instance was given. What a load would refuse is a `LoadError`, a `@Migrate` hook that cannot serve a
+    `MigrateError`, and an instance that is not at rest an `InstanceMisuse` — each thrown before the
+    instance is touched, so that it goes on, its tasks alive. The answer is the **reload**: whether the new
+    version stands (`applied`), its report ([§17 rule 14](17-host.md)), the tasks the budget left standing
+    (`abandoned`), and the `result` of the new top level, told as an `init`'s is (rule 3); a budget that
+    halts the new top level suspends the instance, and `resume` goes on. A callback the host kept before
+    the reload answers *stale* (rule 3) after it. In C, `lyrs_instance_reload(inst, name, source, budget,
+    &reload)` takes the name and the source as `lyrs_vm_load` does and answers the number of a reload,
+    which the readers take (rule 11): `lyrs_reload_applied`; `lyrs_reload_report`, the report's text,
+    empty where there is nothing to report, copied as a value's text is; `lyrs_reload_abandoned`; and
+    `lyrs_reload_result`, the number of a result, which the readers of results take. The mistakes above
+    are `LYR_ERROR` with their message, the instance untouched; a number that is no instance, or no
+    reload, is as any number of another kind. The exports are additions to the ABI: its version stays 1.
 
 ## Scope
 
