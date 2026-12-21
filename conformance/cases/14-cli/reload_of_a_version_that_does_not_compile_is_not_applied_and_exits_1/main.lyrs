@@ -1,0 +1,20 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! exit: 1
+//! stdout:
+//! | one 1
+//! stderr:
+//! | error[LYS-SEM0002]: nothing in scope is named 'nope'
+//! |  --> v2.lyrs:2:9
+//! |   |
+//! | 2 | println(nope)
+//! |   |         ^^^^
+//! |
+//! | reload v2.lyrs: not applied
+//! since: 1.0.0
+// §14 rule 8 items 2 and 3: a version that does not compile is not applied; its diagnostics are said, the exit code is 1
+var count = 0
+let label = "one"
+count += 1
+println(f"{label} {count}")

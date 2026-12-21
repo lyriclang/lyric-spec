@@ -1,0 +1,14 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 101
+//! stdout:
+//! | first
+//! | second
+//! stderr-has: reload v2.lyrs: applied
+//! stderr-has: LYS-RT0008
+//! stderr-has: reload v3.lyrs: not loaded: the program has ended
+//! since: 1.0.0
+// §14 rule 8 item 5: the new version stands whatever its top level ends in; a panic ends the program
+println("first")

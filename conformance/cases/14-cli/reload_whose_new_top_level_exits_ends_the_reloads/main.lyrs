@@ -1,0 +1,14 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 4
+//! stdout:
+//! | first
+//! | second
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | reload v3.lyrs: not loaded: the program has ended
+//! since: 1.0.0
+// §14 rule 8 item 5: a new top level that ends the program ends the reloads; its exit code is the run's
+println("first")

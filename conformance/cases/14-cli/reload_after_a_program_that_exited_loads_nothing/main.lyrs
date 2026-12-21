@@ -1,0 +1,14 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 3
+//! stdout:
+//! | first
+//! stderr:
+//! | reload v2.lyrs: not loaded: the program has ended
+//! | reload v3.lyrs: not loaded: the program has ended
+//! since: 1.0.0
+// §14 rule 8 item 5: a program that ended loads no file: each is `not loaded`; the exit code is the program's
+println("first")
+exit(3)

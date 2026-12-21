@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! exit: 1
+//! stdout:
+//! | score 7
+//! stderr:
+//! | error[LYS-CLI0013]: the @Migrate hook of 'score': the hook takes 'string', but the old 'score' is 'int' and the new one 'float'
+//! | reload v2.lyrs: not applied
+//! since: 1.0.0
+// §14 rule 8 item 6: a hook that cannot serve is LYS-CLI0013; nothing is touched, the version is not applied, the exit code is 1
+var score = 7
+println(f"score {score}")

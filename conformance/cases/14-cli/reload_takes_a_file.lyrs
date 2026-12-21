@@ -1,0 +1,9 @@
+//! run
+//! run-option: --reload=
+//! exit: 2
+//! stdout:
+//! stderr-has: LYS-CLI0014
+//! since: 1.0.0
+
+// §14 rule 8 item 1: `--reload` takes a file; the usage is said, nothing runs
+println(1)

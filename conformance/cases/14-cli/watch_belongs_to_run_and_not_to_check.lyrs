@@ -1,0 +1,8 @@
+//! check
+//! option: --watch
+//! exit: 2
+//! error: LYS-CLI0014
+//! since: 1.0.0
+
+// §14 rule 9 item 1: `--watch` belongs to `run`; `check` refuses it, nothing is checked
+println(1)

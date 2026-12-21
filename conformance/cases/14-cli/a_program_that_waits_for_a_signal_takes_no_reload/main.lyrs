@@ -1,0 +1,16 @@
+//! run
+//! in-case-dir
+//! option: --allow=os
+//! run-option: --reload=v2.lyrs
+//! exit: 1
+//! stdout:
+//! | subscribed
+//! stderr:
+//! | error[LYS-CLI0015]: the program cannot be reloaded now: reload on an instance whose script waits for a native or a signal
+//! | reload v2.lyrs: not applied
+//! since: 1.0.0
+// §14 rule 8 item 6 and §17 rule 7 item 1: an instance that waits for a signal takes no reload (LYS-CLI0015); the old version stays
+import std.os { Signal, signals };
+
+let interrupts = signals(Signal.Interrupt)
+println("subscribed")

@@ -1,0 +1,8 @@
+//! check
+//! option: --reload=v2.lyrs
+//! exit: 2
+//! error: LYS-CLI0014
+//! since: 1.0.0
+
+// §14 rule 8 item 1: `--reload` belongs to `run`; `check` refuses it, nothing is checked
+println(1)

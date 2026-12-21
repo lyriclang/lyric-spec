@@ -1,0 +1,4 @@
+var count = 0
+let label = "three"
+count += 1
+println(f"{label} {count}")

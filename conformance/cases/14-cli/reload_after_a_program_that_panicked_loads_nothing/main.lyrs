@@ -1,0 +1,12 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! exit: 101
+//! stdout:
+//! | first
+//! stderr-has: LYS-RT0008
+//! stderr-has: reload v2.lyrs: not loaded: the program has ended
+//! since: 1.0.0
+// §14 rule 8 item 5: a program that panicked ended: the exit code is 101 and no file is loaded
+println("first")
+panic("boom")

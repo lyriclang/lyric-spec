@@ -1,0 +1,10 @@
+//! run
+//! run-option: --watch
+//! run-option: --reload=v2.lyrs
+//! exit: 2
+//! stdout:
+//! stderr-has: LYS-CLI0014
+//! since: 1.0.0
+
+// §14 rule 8 item 1: `--watch` and `--reload` exclude each other; the usage is said, nothing runs
+println(1)

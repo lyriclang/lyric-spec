@@ -1,0 +1,11 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | first
+//! stderr:
+//! | reload v2.lyrs: not loaded: the program has ended
+//! since: 1.0.0
+// §14 rule 8 item 5: `not loaded` is no failure: the exit code stays 0
+println("first")
+exit(0)

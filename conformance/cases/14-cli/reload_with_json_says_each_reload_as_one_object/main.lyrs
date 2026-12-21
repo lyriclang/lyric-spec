@@ -1,0 +1,16 @@
+//! run
+//! in-case-dir
+//! option: --json
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | {"type":"summary","version":1,"errors":0,"warnings":0}
+//! | one 1
+//! | {"type":"summary","version":1,"errors":0,"warnings":0}
+//! | two 2
+//! | {"type":"reload","version":1,"file":"v2.lyrs","applied":true,"carried":["count"],"recomputed":["label"],"reset":[],"dropped":[],"rebuilt":[],"gone":[],"migrated":[],"abandoned":0}
+//! since: 1.0.0
+// §14 rule 8 item 4: with `--json` a reload is one object on standard output, after what the program printed
+var count = 0
+let label = "one"
+count += 1
+println(f"{label} {count}")
