@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 1 2
+//! | 1
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: kept
+//! | dropped: gone
+//! since: 1.0.0
+// §17 rule 9 item 6: a binding the new version does not have is gone with its value
+var kept = 1
+var gone = 2
+println(f"{kept} {gone}")

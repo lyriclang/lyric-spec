@@ -1,0 +1,19 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 3 a
+//! | 1.5 a
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: b
+//! | rebuilt: Box
+//! since: 1.0.0
+// §17 rule 10 item 2: a field whose type changed is a new field: it gets its default
+class Box {
+    var size: int,
+    var label: string,
+}
+
+var b = Box { size = 3, label = "a" }
+println(f"{b.size} {b.label}")

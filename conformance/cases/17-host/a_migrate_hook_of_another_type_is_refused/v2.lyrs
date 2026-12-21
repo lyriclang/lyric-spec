@@ -1,0 +1,6 @@
+var score: float = 0.0
+
+@Migrate
+fn score(old: string): float = 1.0
+
+println(f"v2 {score}")

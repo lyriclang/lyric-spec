@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0935
+//! since: 1.0.0
+// §17 rule 11 item 1: a hook has the name of a top-level `var` declared alone, not a `let`
+let score: float = 0.0
+@Migrate
+fn score(old: int): float = old as float

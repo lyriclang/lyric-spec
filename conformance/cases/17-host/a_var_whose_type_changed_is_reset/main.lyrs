@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | score 5
+//! | score 1.5
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | reset: score
+//! since: 1.0.0
+// §17 rule 9 item 4: a `var` whose type changed starts over with its initializer
+var score = 5
+println(f"score {score}")

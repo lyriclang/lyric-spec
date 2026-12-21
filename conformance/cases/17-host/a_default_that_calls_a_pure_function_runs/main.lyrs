@@ -1,0 +1,18 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | ada
+//! | ada 42
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: p
+//! | rebuilt: Player
+//! since: 1.0.0
+// §17 rule 10 item 3: a default that reaches no top-level binding is usable, through the functions it calls
+class Player {
+    var name: string,
+}
+
+var p = Player { name = "ada" }
+println(f"{p.name}")

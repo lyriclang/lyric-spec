@@ -1,0 +1,6 @@
+var score: float = 0.0
+
+@Migrate
+fn score(old: int): float = old as float * 1.5
+
+println(f"score {score}")

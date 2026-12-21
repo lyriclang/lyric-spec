@@ -1,0 +1,8 @@
+var score: float = 0.0
+
+@Migrate
+fn score(old: int): float {
+    panic("no way")
+}
+
+println(f"v2 {score}")

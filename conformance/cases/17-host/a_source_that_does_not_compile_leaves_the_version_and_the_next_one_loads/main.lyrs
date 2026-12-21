@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 1
+//! stdout:
+//! | v1 1
+//! | v3 2
+//! stderr-has: LYS-SEM0002
+//! stderr-has: reload v2.lyrs: not applied
+//! stderr-has: reload v3.lyrs: applied
+//! since: 1.0.0
+// §17 rule 7 item 2: a source with errors changes nothing; a later version finds the state as it was
+var n = 1
+println(f"v1 {n}")

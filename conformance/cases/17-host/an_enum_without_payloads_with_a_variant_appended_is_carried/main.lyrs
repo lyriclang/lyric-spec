@@ -1,0 +1,19 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | true
+//! | true false
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: mode
+//! | rebuilt: Mode
+//! since: 1.0.0
+// §17 rule 10 item 5: a value of an enum without payloads is its variant's number, so it is carried where the old variants are the first of the new ones
+enum Mode {
+    Off,
+    On,
+}
+
+var mode: Mode = Mode.On
+println(f"{mode == Mode.On}")

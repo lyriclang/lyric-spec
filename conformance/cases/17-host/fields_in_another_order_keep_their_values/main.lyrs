@@ -1,0 +1,19 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | ada 7
+//! | ada 7
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: p
+//! | rebuilt: Player
+//! since: 1.0.0
+// §17 rule 10 item 2: a field is kept by its name, wherever it moved
+class Player {
+    var name: string,
+    var hp: int,
+}
+
+var p = Player { name = "ada", hp = 7 }
+println(f"{p.name} {p.hp}")

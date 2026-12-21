@@ -1,0 +1,8 @@
+class Player {
+    var name: string,
+    var hp: int,
+    var mana: int = 30,
+}
+
+var p = Player { name = "x", hp = 0 }
+println(f"{p.name} {p.hp} {p.mana}")

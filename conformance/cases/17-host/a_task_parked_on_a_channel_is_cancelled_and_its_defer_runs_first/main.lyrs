@@ -1,0 +1,26 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | worker: waiting
+//! | top level ends
+//! | worker: defer ran
+//! | new top level, done = 1
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: done
+//! | dropped: ch
+//! since: 1.0.0
+// §17 rule 8 item 2: the tasks end with `Cancelled` and their `defer`s run on the old code, before the new top level
+var done = 0
+let ch = Channel<int>.new(1)
+spawnDetached {
+    defer {
+        done += 1
+        println("worker: defer ran")
+    }
+    println("worker: waiting")
+    ch.recv()
+}
+yieldNow()
+println("top level ends")

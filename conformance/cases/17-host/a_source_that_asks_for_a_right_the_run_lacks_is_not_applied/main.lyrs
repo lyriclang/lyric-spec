@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 1
+//! stdout:
+//! | v1 1
+//! | v3 1
+//! stderr-has: LYS-CAP0001
+//! stderr-has: reload v2.lyrs: not applied
+//! stderr-has: reload v3.lyrs: applied
+//! since: 1.0.0
+// §17 rule 7 item 2: a source that asks for a right the instance does not hold is refused as a load refuses it
+var n = 1
+println(f"v1 {n}")

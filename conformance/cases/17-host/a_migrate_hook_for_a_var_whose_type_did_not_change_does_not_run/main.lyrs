@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | score 7
+//! | score 8
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: score
+//! since: 1.0.0
+// §17 rule 11 item 2: a hook runs only for a `var` whose type changed
+var score = 7
+println(f"score {score}")

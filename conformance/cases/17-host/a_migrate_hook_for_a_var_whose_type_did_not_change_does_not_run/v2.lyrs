@@ -1,0 +1,10 @@
+var score = 0
+
+@Migrate
+fn score(old: int): int {
+    println("hook")
+    return old * 100
+}
+
+score += 1
+println(f"score {score}")

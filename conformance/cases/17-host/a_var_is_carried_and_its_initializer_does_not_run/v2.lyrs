@@ -1,0 +1,8 @@
+fn start(): int {
+    println("start again")
+    return 100
+}
+
+var count = start()
+count += 1
+println(f"count {count}")

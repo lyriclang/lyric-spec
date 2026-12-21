@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | one 1
+//! | two 1
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: n
+//! | reset: hook
+//! since: 1.0.0
+// §17 rule 9 item 8: a function value is code of the old version, so the binding that holds one is reset
+var hook: fn() -> string = () => "one"
+var n = 1
+println(f"{hook()} {n}")

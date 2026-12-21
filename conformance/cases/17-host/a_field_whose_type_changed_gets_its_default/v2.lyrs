@@ -1,0 +1,7 @@
+class Box {
+    var size: float = 1.5,
+    var label: string,
+}
+
+var b = Box { size = 0.0, label = "z" }
+println(f"{b.size} {b.label}")

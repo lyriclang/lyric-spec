@@ -1,0 +1,19 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | true
+//! | false true
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | reset: mode
+//! | rebuilt: Mode
+//! since: 1.0.0
+// §17 rule 10 item 5: variants reordered make the enum one that cannot be carried: the binding is reset
+enum Mode {
+    Off,
+    On,
+}
+
+var mode: Mode = Mode.On
+println(f"{mode == Mode.On}")

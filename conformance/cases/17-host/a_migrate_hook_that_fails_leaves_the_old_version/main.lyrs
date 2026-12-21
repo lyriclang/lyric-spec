@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 1
+//! stdout:
+//! | score 7
+//! | v3 7
+//! stderr-has: reload v2.lyrs: not applied
+//! stderr-has: LYS-RT0008
+//! stderr-has: reload v3.lyrs: applied
+//! since: 1.0.0
+// §17 rule 11 item 4 and rule 8: a hook that fails leaves the old version, which a later version finds as it was
+var score = 7
+println(f"score {score}")

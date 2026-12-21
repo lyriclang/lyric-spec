@@ -1,0 +1,9 @@
+class Counter {
+    var n: int,
+    var step: int = 5,
+}
+
+var first = Counter { n = 0 }
+var second = first
+first.n += first.step
+println(f"{second.n} {second.step}")

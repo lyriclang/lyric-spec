@@ -1,0 +1,20 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | start
+//! | count 11
+//! | count 12
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: count
+//! since: 1.0.0
+// §17 rule 9 item 1: a `var` of the same name and type keeps its value, and its initializer does not run again
+fn start(): int {
+    println("start")
+    return 10
+}
+
+var count = start()
+count += 1
+println(f"count {count}")

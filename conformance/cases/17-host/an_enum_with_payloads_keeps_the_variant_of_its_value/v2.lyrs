@@ -1,0 +1,12 @@
+enum Shape {
+    Square { side: int },
+    Circle { r: int },
+}
+
+fn show(s: Shape): string = match (s) {
+    .Circle { r } => f"circle {r}",
+    .Square { side } => f"square {side}",
+}
+
+var s: Shape = Shape.Circle { r = 1 }
+println(show(s))

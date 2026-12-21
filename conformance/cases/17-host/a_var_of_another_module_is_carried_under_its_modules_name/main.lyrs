@@ -1,0 +1,15 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 1
+//! | 2
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: helper.total, n
+//! since: 1.0.0
+// §17 rule 9 item 7 and rule 14: a binding of a module other than the entry's is named with its module
+import helper { bump };
+
+var n = 1
+println(f"{bump()}")

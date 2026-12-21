@@ -1,0 +1,16 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 11 12
+//! | 1 x
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | recomputed: a
+//! | reset: b
+//! since: 1.0.0
+// §17 rule 9 item 5: the names of one declaration are carried together or not at all
+var (a, b) = (1, 2)
+a += 10
+b += 10
+println(f"{a} {b}")

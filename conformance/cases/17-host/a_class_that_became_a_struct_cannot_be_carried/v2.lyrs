@@ -1,0 +1,6 @@
+struct Item {
+    n: int,
+}
+
+var item = Item { n = 9 }
+println(f"{item.n}")

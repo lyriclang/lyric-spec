@@ -1,0 +1,18 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | ada
+//! | x 4
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | reset: p
+//! | rebuilt: Player
+//! since: 1.0.0
+// §17 rule 10 item 3: a field added with no default makes the type one that cannot be carried; the binding is reset
+class Player {
+    var name: string,
+}
+
+var p = Player { name = "ada" }
+println(f"{p.name}")

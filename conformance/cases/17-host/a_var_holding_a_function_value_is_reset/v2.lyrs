@@ -1,0 +1,3 @@
+var hook: fn() -> string = () => "two"
+var n = 1
+println(f"{hook()} {n}")

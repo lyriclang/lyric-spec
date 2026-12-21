@@ -1,0 +1,24 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | square 4
+//! | square 4
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: s
+//! | rebuilt: Shape
+//! since: 1.0.0
+// §17 rule 10 item 4: an enum with payloads is carried by variant, by the variant's name, whatever its place
+enum Shape {
+    Circle { r: int },
+    Square { side: int },
+}
+
+fn show(s: Shape): string = match (s) {
+    .Circle { r } => f"circle {r}",
+    .Square { side } => f"square {side}",
+}
+
+var s: Shape = Shape.Square { side = 4 }
+println(show(s))

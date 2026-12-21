@@ -1,0 +1,5 @@
+pub var total = 0
+pub fn bump(): int {
+    total += 1
+    return total
+}

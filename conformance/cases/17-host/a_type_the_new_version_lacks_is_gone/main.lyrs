@@ -1,0 +1,20 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 1 5
+//! | 5
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: keep
+//! | dropped: t
+//! | gone: Temp
+//! since: 1.0.0
+// §17 rule 10 item 6 and rule 14: a type the new version does not have is gone, and its binding with it
+class Temp {
+    var n: int,
+}
+
+var t = Temp { n = 1 }
+var keep = 5
+println(f"{t.n} {keep}")

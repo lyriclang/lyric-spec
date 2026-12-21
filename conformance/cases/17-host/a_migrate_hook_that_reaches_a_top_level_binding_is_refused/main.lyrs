@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! exit: 1
+//! stdout:
+//! | score 7
+//! stderr:
+//! | error[LYS-CLI0013]: the @Migrate hook of 'score': the hook reads or writes a top-level binding, or calls what could: the new version's globals have no values while the hooks run
+//! | reload v2.lyrs: not applied
+//! since: 1.0.0
+// §17 rule 11 item 3: a hook that reads or writes a top-level binding is refused (LYS-CLI0013)
+var score = 7
+println(f"score {score}")

@@ -1,0 +1,16 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | seen 5 limit 5
+//! | seen 12 limit 7
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: seen
+//! | recomputed: limit
+//! since: 1.0.0
+// §17 rule 9 item 3: the top-level statements of the new version run again, and see the carried values
+var seen = 0
+let limit = 5
+seen += limit
+println(f"seen {seen} limit {limit}")

@@ -1,0 +1,17 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! run-option: --reload=v3.lyrs
+//! exit: 1
+//! stdout:
+//! | score 7
+//! | v3 7.0
+//! stderr:
+//! | error[LYS-CLI0013]: the @Migrate hook of 'score': the hook takes 'string', but the old 'score' is 'int' and the new one 'float'
+//! | reload v2.lyrs: not applied
+//! | reload v3.lyrs: applied
+//! | migrated: score
+//! since: 1.0.0
+// §17 rule 11 item 3: a hook whose parameter is not the old type is refused before anything is touched (LYS-CLI0013); the next version loads
+var score = 7
+println(f"score {score}")

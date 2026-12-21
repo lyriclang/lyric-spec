@@ -1,0 +1,8 @@
+enum Mode {
+    Off,
+    On,
+    Auto,
+}
+
+var mode: Mode = Mode.Auto
+println(f"{mode == Mode.On} {mode == Mode.Auto}")

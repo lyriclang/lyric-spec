@@ -1,0 +1,20 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | ada 7 3
+//! | ada 7
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: p
+//! | rebuilt: Player
+//! since: 1.0.0
+// §17 rule 10 item 2: a field the new version no longer has is dropped
+class Player {
+    var name: string,
+    var hp: int,
+    var mana: int,
+}
+
+var p = Player { name = "ada", hp = 7, mana = 3 }
+println(f"{p.name} {p.hp} {p.mana}")

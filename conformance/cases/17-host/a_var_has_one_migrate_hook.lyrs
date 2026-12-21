@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0937
+//! since: 1.0.0
+// §17 rule 11 item 1: a `var` has one hook at most
+var score: float = 0.0
+@Migrate
+fn score(old: int): float = old as float
+@Migrate
+fn score(old: string): float = 0.0

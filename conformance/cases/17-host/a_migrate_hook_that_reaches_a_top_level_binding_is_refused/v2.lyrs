@@ -1,0 +1,7 @@
+var factor = 2.0
+var score: float = 0.0
+
+@Migrate
+fn score(old: int): float = old as float * factor
+
+println(f"v2 {score}")

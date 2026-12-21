@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | limit 5
+//! | limit 7
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | recomputed: limit
+//! since: 1.0.0
+// §17 rule 9 item 2: a `let` is recomputed, its initializer runs again
+let limit = 5
+println(f"limit {limit}")

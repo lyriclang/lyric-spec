@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | score 7
+//! | score 10.5
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | migrated: score
+//! since: 1.0.0
+// §17 rule 11 item 2: the hook gets the old value, its result is the new one, and the initializer does not run
+var score = 7
+println(f"score {score}")

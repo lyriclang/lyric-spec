@@ -1,0 +1,11 @@
+class Player {
+    var name: string,
+    var hp: int = 30,
+}
+
+var best: int = 0
+
+@Migrate
+fn best(old: Player): int = old.hp
+
+println(f"{best}")

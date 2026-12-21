@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0934
+//! since: 1.0.0
+// §17 rule 11 item 1: a hook is not `void`: its result is the new value
+var score: float = 0.0
+@Migrate
+fn score(old: int): void { }

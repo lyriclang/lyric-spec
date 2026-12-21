@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0936
+//! since: 1.0.0
+// §17 rule 11 item 1: a hook's result is the type of its `var`
+var score: float = 0.0
+@Migrate
+fn score(old: int): string = "x"

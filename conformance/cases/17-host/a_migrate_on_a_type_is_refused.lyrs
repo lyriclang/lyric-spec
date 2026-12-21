@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0933
+//! since: 1.0.0
+// §17 rule 11 item 1: `@Migrate` stands on a top-level function of the script's own modules
+@Migrate
+struct Score {
+    n: int
+}

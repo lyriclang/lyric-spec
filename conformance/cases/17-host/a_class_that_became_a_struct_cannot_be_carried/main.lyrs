@@ -1,0 +1,18 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 3
+//! | 9
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | reset: item
+//! | gone: Item
+//! since: 1.0.0
+// §17 rule 10 item 6: a type whose kind changed is another type: its binding is reset
+class Item {
+    var n: int,
+}
+
+var item = Item { n = 3 }
+println(f"{item.n}")

@@ -1,0 +1,4 @@
+import helper { bump };
+
+var n = 1
+println(f"{bump()}")

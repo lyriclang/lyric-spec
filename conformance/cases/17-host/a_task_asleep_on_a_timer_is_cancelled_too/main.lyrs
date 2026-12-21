@@ -1,0 +1,19 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | top level ends
+//! | late: defer
+//! | v2
+//! stderr:
+//! | reload v2.lyrs: applied
+//! since: 1.0.0
+// §17 rule 8 item 2: a task that waits on a timer ends with `Cancelled` as a parked one does, and wakes no more
+spawnDetached {
+    defer {
+        println("late: defer")
+    }
+    sleep(Duration.ofMillis(50))
+    println("late: woke")
+}
+println("top level ends")

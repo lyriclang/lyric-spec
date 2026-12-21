@@ -1,0 +1,11 @@
+var base = 30
+
+fn bonus(): int = base
+
+class Player {
+    var name: string,
+    var hp: int = bonus(),
+}
+
+var p = Player { name = "x", hp = 4 }
+println(f"{p.name} {p.hp}")
