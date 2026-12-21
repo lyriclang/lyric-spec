@@ -2,7 +2,7 @@
 
 **Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/14-cli.md) applies, with the deviations below.
 
-**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC), `run --reload` and `run --watch` written (S9f2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2)
 
@@ -99,8 +99,78 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    a trusted folder among them ([§17](17-host.md) rule 2). `trust PATH` replaces the classes
    of an entry there is. A folder needs `--allow` (`LYS-CLI0008`). Built (SCg).
 
+## Written (S9, reload)
+
+8. **`run --reload`** ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [§17 rules 7–14](17-host.md)). The form of a program
+   of several versions, and the case a conformance suite gives it.
+   1. **The form.** `--reload FILE` or `--reload=FILE` stands among `run`'s options, before the
+      script's file (rule 4), as often as there are versions. It belongs to `run` of a script's file:
+      not to `check` or `asm`, not to a one-liner or a script from standard input; it takes a file; and
+      it excludes `--watch`. Each of these is `LYS-CLI0014`: the usage is said, the exit code is 2,
+      nothing runs.
+   2. **What a run does.** The script runs as `run` runs it, to the end of its top level, and the
+      tasks it left stand where they are — the program does not run on between; it does not run from
+      the bytecode cache. Then each `FILE`, in the order given, is read as the new source of the
+      script and loaded as a reload ([§17 rules 7–14](17-host.md)): compiled as a program whose entry
+      is the script's file — its imports are found from the script's place, its own modules read anew —,
+      its findings naming `FILE`, and its rights checked as the start's are ([§17 rules 1, 2](17-host.md)).
+      Its top level runs, as `init`'s does, to its end; its output follows the output before it.
+   3. **The report.** Each file is told after the program's output so far: on the error stream, the line
+      `reload FILE: applied`, or `reload FILE: not applied`, then the lines of the report's text
+      ([§17 rule 14](17-host.md)); with `--json`, one object on the standard output instead —
+      `{"type":"reload","version":1,"file":…,"applied":…,` then `"carried"`, `"recomputed"`,
+      `"reset"`, `"dropped"`, `"rebuilt"`, `"gone"` and `"migrated"` as lists of strings, `"abandoned":n}`.
+      With `--json` too, each version's diagnostics and its `summary` stand on the standard output
+      as a run says them ([§16 rule 3](16-diagnostics.md)).
+   4. **Not applied.** A file that cannot be read (`LYS-CLI0003`), one that does not compile — its
+      diagnostics said as a run says them, `LYS-CAP0001` for a right the run lacks among them — and one
+      that a reload refuses or fails in ([§17 rules 7, 8, 11](17-host.md)) is told `not applied` with
+      an empty report. The old version stands, and the next file goes on from it. A `@Migrate`
+      hook that does not fit is `LYS-CLI0013`, and an instance that takes no reload now — one whose
+      script waits for a native or a signal — `LYS-CLI0015`; each is said with the message before
+      the report.
+   5. **Not loaded.** Once the program has ended — the script's top level, or a later version's, ended in
+      an `exit`, a panic or an error, or the instance ended — no file is loaded: each that follows is
+      told `reload FILE: not loaded: the program has ended` on the error stream, as text whatever
+      `--json` says.
+   6. **The exit code** is the code the program ended with, where that is not 0 — `exit(n)`, `main`'s
+      result, 101 for a panic —; else 1 where some file was not applied; else 0. A file that was not
+      loaded is no failure. A script that does not compile or whose rights are refused ends as `run`
+      ends, with 1 or 2, and no file is read.
+   Built (S9f1).
+9. **`run --watch`** ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). The run stays open, and loads a
+   file of the program when it changes.
+   1. **The form** is rule 8 item 1's: before the script's file, to `run` alone, `LYS-CLI0014` otherwise.
+      The watch ends only when it is interrupted; its exit code is the system's.
+   2. **How it runs.** The top level runs in slices of 50 ms and goes on until it ends; what it left —
+      tasks and timers — goes on between the looks at the files, with no wait that holds the watch.
+      The end of a version — an `exit`, a panic, an error — is shown as a run shows it, and ends that
+      version, not the watch.
+   3. **What is watched.** The script's file and every file of its own modules that the running version
+      read — not the standard library's, not the host's. The files are looked at every 200 ms, by their
+      size and time and, where these changed, by their text, which is what is compared with the text the
+      version was read from. A change is **settled** once it is the same at two looks one after the other,
+      so that an editor that writes in steps, or a tool that rewrites several files, is waited for. The
+      files a version that did not compile read stay watched beside those before.
+   4. **What a settled change does**, the script's file read and compiled again, its rights held as
+      at the start's:
+      - a source that does not compile, or whose rights are not held: its diagnostics are said and
+        `reload FILE: not applied`; the running version goes on as it was;
+      - an instance at rest — its top level ended, nothing waited for: it is reloaded as rule 8 item 2
+        says, the new top level running in a slice, and the report said as rule 8 item 3 says;
+      - an instance whose top level still runs, or is halted at the end of a slice, or which is not at
+        rest — it waits for a native or a signal —: it is ended with an abort, and a fresh instance of
+        the new source starts, its state not kept: `restart FILE` on the error stream, or
+        `{"type":"restart","version":1,"file":…}` on the standard output with `--json`. An abort leaves
+        the instance ended ([§17 rule 4](17-host.md)), and a reload takes only a ready one: so **a
+        change while the top level still runs restarts the program**;
+      - a program that ended, or an instance the VM failed in: a fresh instance starts, the same line.
+   5. **At the start.** A script that does not compile is said, and the watch waits for a change; one whose
+      rights are refused ends with 2, as `run` does.
+   Built (S9f1).
+
 ## Deviations (skeleton, written with later milestones)
 
-- `run --watch` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md), [01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)); the verbs the later milestones build — `test`, `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `explain`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- The verbs the later milestones build — `test`, `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `explain`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).
