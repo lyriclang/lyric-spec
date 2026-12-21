@@ -4,7 +4,7 @@
 
 **Status.** Rights from imports written (S5e); the class `clock` and the trust list written (SC); fuel and
 deadline, suspension and abort written (S8b), memory (S8c), scopes (S8e); ownership is chapter 13's, reload
-comes with S9 — until then the design documents decide.
+written (S9f2) — until then the design documents decide.
 
 ## Written (S5e, rights from imports)
 
@@ -101,8 +101,172 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    (`process`). The scopes of `net` are kept, and checked from the milestone that brings the
    network.
 
+## Written (S9, reload)
+
+7. **Reload — when** ([01 S7a–d, Reload](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [14 S9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/14-migration-und-umsetzungsplan.md)). A host replaces the script of an
+   instance ([§13 rule 1](13-embedding.md)) with a new **source** of it, the instance keeping its
+   bindings, tasks' fate and rights as the rules below say.
+   1. **At rest.** The instance is *ready* — its `init` has ended, no call and no started call is in
+      flight, it is not suspended, ended or broken — and no native and no subscription to signals
+      of its script is waited for. Any other state is the host's mistake ([§13 rule 1](13-embedding.md)),
+      not a result: the reload is refused, nothing changes, the tasks are alive. The command line
+      says it `LYS-CLI0015` ([§14 rule 8](14-cli.md)).
+   2. **A source that does not load.** A source with errors, one that asks for a right the instance
+      does not hold (rule 1), one that imports a function of the host that has no implementation
+      ([§13 rule 5](13-embedding.md)) is refused as a load refuses it, with its diagnostics, before
+      anything is touched: nothing changes, the tasks are alive, the instance goes on as before.
+      So is a `@Migrate` hook that cannot serve (rule 11 item 3).
+8. **Reload — the order.** A reload that is allowed does, in this order:
+   1. It compares the two versions and makes the **plan**: what each top-level binding and each
+      type of the script's own modules becomes (rules 9, 10, 11).
+   2. It **cancels the tasks.** Every task of the script that has not ended, parked ones too, ends
+      with `Cancelled` where it stands, and its `defer`s run — on the old code and the old
+      bindings; a task a `defer` starts is cancelled as well; what a task throws then is told to no
+      one. Its timers go. An `exit` of a `defer` ends the instance: nothing is swapped, `applied`
+      (rule 14) is false and the result is the exit.
+   3. It **decides what is carried**, now and not before the `defer`s, which may have changed the
+      data or stored a function value in it (rule 9 item 8, rule 10).
+   4. It **stages** the objects of the types it rebuilds: for each, the new fields, the defaults
+      run once for each object on the new version, nothing yet touched (rule 10 item 2).
+   5. The objects take their new fields and types, and the **hooks** run, each once, on what the
+      carried bindings hold (rule 11 item 2).
+   6. **The swap**, with no script code between its parts: the new code, the new bindings — carried
+      values, hooks' results, empty places for the rest —, the host's functions of the new version.
+      The callbacks the host kept are dropped (rule 13).
+   7. **The new top level** runs as `init` runs it ([§13 rule 1](13-embedding.md)), but for the
+      initializers of the carried and the migrated bindings, which are skipped. The instance
+      stays on the new version whatever the end of the top level is: its value, an error, a
+      panic, the budget's halt (rule 12), or an `exit`, which ends the instance. The reload's
+      result is that end, told as `init`'s is.
+   Where a default or a hook of steps 4 and 5 ends in anything but a value — an error, a panic, an
+   `exit`, the budget's end — nothing is swapped: the objects have their fields and types back, the
+   old version stands **without its tasks**, `applied` is false, and the result is what ended it. An
+   `exit` there ends the instance, as anywhere.
+9. **Bindings** ([01 S7d](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A top-level binding of one version is the same as one of the
+   other where their names are the same, with the module's name in front for a module other than
+   the entry's (`helper.total`).
+   1. **Carried.** A `var` that is a `var` in both versions with the same type — the type's text, as
+      the checker prints it — keeps its value, and its initializer does not run in the new top
+      level.
+   2. **Recomputed.** A `let`, a `var` the old version did not have, and a binding that was a `let`
+      and is a `var` or the other way round: its initializer runs again. A `let` is deeply
+      immutable, so what it holds is derived from the source.
+   3. **Statements.** The top-level statements of the new version run again, in order, and see the
+      carried values: a registration of the script with its host renews itself.
+   4. **Reset.** A `var` whose type changed starts over: its initializer runs, as for a new `var` — or
+      a hook gives its value (rule 11).
+   5. **One declaration.** The names a declaration binds together, `var (a, b) = …`, are carried
+      together or not at all: where one is not carried, the others are recomputed — the
+      declaration's initializer runs again for all.
+   6. **Dropped.** A binding the new version does not have is gone with its value.
+   7. **A `var` of another module** is carried by the same rules, under its module's name.
+   8. **What cannot be carried.** A binding that would be carried is reset where its value — or what it
+      holds, however deep — is a function value, which is code of the old version, a coroutine, a
+      task that has not ended — one the budget left standing (rule 12) —, or an object of a type
+      the new version cannot give (rule 10). The others of its declaration are recomputed (item 5).
+10. **Types** ([01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). The classes, structs and enums of the script's own modules are
+    compared by name and kind; each variant of an enum with payloads is a type of its own, named
+    `Shape.Square`, and each instance of a generic one, under its type text. The objects are found by
+    walking what the carried bindings hold, whatever their declared types are — through a field, a list, an
+    interface.
+    1. **Unchanged.** A type with the same fields — names, types and order — and, for an enum, the
+       same variants in the same order, is as it was. Its objects are carried as they are.
+    2. **Rebuilt in place.** A class, struct or variant whose fields changed is **rebuilt**: each of
+       its objects is the same object — every reference to it still reaches it — with the new
+       version's fields. A field of the same name and type keeps its value, wherever it moved; a
+       field the new version adds, or whose type it changes, gets its **default**, the expression the
+       new declaration gives it, run once for each object, so that a default that makes a list gives
+       each its own; a field it no longer has is dropped. A struct is always an object of its own.
+    3. **A default that is no default.** A default is usable where running it — and every function it
+       calls, followed through the module — reads and writes no top-level binding (a `static let` of
+       the type is one) and ends in nothing it cannot see the end of: a call through a function value,
+       an interface or a generic's descriptor, a function of the host, a native that waits, a task, a
+       coroutine, a channel, a `sleep`. Such a default would run against bindings that have no value
+       yet. A field the new version adds or changes with **no usable default** — none written, or one
+       that is not usable — makes the type one that cannot be carried; so does a kept field whose
+       type is one that cannot; the objects of it are not rebuilt, and every binding that can hold
+       one is reset (rule 9 item 8).
+    4. **Enums with payloads** are carried by variant: an object keeps its variant by the variant's
+       name, whatever place the variants have, and the variant's fields are carried as item 2 says. A
+       variant the new enum does not have cannot be carried.
+    5. **Enums without payloads.** A value is only its variant's number, which no object carries; it
+       is carried where the old variants are the first variants of the new ones, in the same order — a
+       variant appended — or where the enum is unchanged. Variants reordered or removed make the
+       enum a type that cannot be carried: each binding whose type reaches it is reset.
+    6. **A type that is gone** — the name is no more, or the kind changed: a `class` that is a `struct`
+       now — cannot be carried either, nor can a type that holds one in a kept field.
+    7. **Not built.** An object is never found by its slots alone: a type-directed walk of them, which
+       would carry a reordered enum without payloads, is not built; nor is a swap of running code in
+       place.
+11. **`@Migrate`** ([01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [§11 rule 1](11-metaprogramming.md)). `@Migrate fn score(old: int): float` is the
+    hook of a `var` whose type changes.
+    1. **Form.** `@Migrate`, without arguments, stands on a top-level function of one of the
+       script's own modules (`LYS-SEM0933`) that takes exactly one parameter, has no type
+       parameters and is not `void` (`LYS-SEM0934`). Its name is the name of a top-level `var` of
+       its own module, declared alone — not a `let`, not one of the names of `var (a, b) = …`
+       (`LYS-SEM0935`) — and its result is that `var`'s type (`LYS-SEM0936`); a `var` has one hook
+       (`LYS-SEM0937`). The hook is no name of the script: nothing in scope is called by it, it
+       clashes with no other name, a host cannot call it.
+    2. **When it runs.** For a `var` that is a `var` in both versions with another type, where the
+       hook's parameter is the old type: the binding is **migrated**. Once each, in the order of
+       the new version's bindings, after the objects of rebuilt types have their new fields — a hook
+       sees the defaults — and before the swap, on the new version's code, the hook gets the old
+       value itself, not a copy; its result is the new value, and the initializer does not run. A hook
+       for a `var` of the same type, a new one, or one that was a `let` does not run; one whose old
+       value cannot be carried (rule 9 item 8) does not run, the binding is reset.
+    3. **Refused before anything is touched.** A hook whose parameter is not the old type of its
+       `var`, and one that reads or writes a top-level binding or calls what could (rule 10 item 3),
+       because the new version's bindings have no value while the hooks run. The host gets a
+       `MigrateError`; the command line, `LYS-CLI0013`.
+    4. **A hook that fails** — an error, a panic, an `exit`, the budget's end — leaves the old
+       version without its tasks (rule 8). What it changed in an object it was given stays where the
+       object was not rebuilt in the same reload; where it was, the object has its old fields back
+       and the change is gone.
+12. **The budget** ([§17 rules 3–5](17-host.md)). A reload is given one budget, fuel, deadline and
+    bytes, for the whole of it: the cancelling of the tasks, each default, each hook and the new top
+    level spend from it in this order, each starting with what the one before left; the deadline is a
+    time, counted from the start of the reload.
+    1. **Ended while the tasks are cancelled:** the tasks still standing are dropped as `abort` drops
+       them, no `defer` running, and counted in `abandoned` (rule 14); the reload goes on, and the new
+       top level gets what is left.
+    2. **Ended in a default or a hook:** nothing is swapped (rule 8). The instance is at rest on the
+       old version, not suspended; the result says the budget halted.
+    3. **Ended in the new top level:** the new version stands and the instance is suspended, as after a
+       halted `init`; the host goes on with `resume` (rule 3). A budget that the cancelling spent
+       leaves the top level halted at once.
+13. **What the instance keeps and what it drops.**
+    1. **Callbacks.** A callback the host kept ([§13 rule 8](13-embedding.md)) is dropped by the swap:
+       a call of it answers *stale*, its release does nothing, and a callback the new version gives
+       the host is a new one. The host's functions are those of the new version.
+    2. **Resources.** A reload closes nothing that an `abort` closes (rule 4): a file or a directory
+       the script left open, a child process stays, in whatever binding carried it. An instance with
+       a subscription to signals open takes no reload (rule 7 item 1), so none is cut by one.
+    3. **The instance** stays the same: its rights, its seed and its host's VM, and the objects it
+       made belong to it ([§13 rule 9](13-embedding.md)).
+14. **The report** ([01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A reload answers a record: `report`, `abandoned`, `applied` and
+    `result`. `applied` says that the new version stands; `result` is how the new top level ended
+    (rule 8 item 7), or, where the reload was not applied, what ended it (rule 8); `abandoned`, the number
+    of tasks the budget left standing (rule 12). The **report** names, as lists of names, in the order
+    of the new version — then, for what is gone, of the old one:
+    - `carried`, `migrated`, `recomputed`, `reset`, `dropped`: bindings (rules 9, 11);
+    - `rebuilt`: the types whose declaration changed — fields or variants, in kind, name or order —,
+      whether their objects could be rebuilt or not; `gone`: the types of the old version the new one
+      has no type of that name and kind for. A type that is new is not named.
+    Its **text** is one line for each list that is not empty, in the order `carried`, `migrated`,
+    `recomputed`, `reset`, `dropped`, `rebuilt`, `gone`: the list's name, `: `, the names
+    between `, `; the lines joined by a line end, none at the end; the empty report is the empty
+    text. A reload that touched nothing — refused, or one that failed in step 2, 4 or 5 of rule 8
+    — has the empty report. Built (S9c–S9e, S9f1).
+
 ## Scope
 
-- Rights and scopes, the prompt, fuel and deadline, suspension and abort, the allocation budget, determinism from the rights, ownership per instance, hot reload by name and type, the outcomes of a host call ([01](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), [07 Wait](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)).
+- Rights and scopes, the prompt, fuel and deadline, suspension and abort, the allocation budget, determinism from the rights, ownership per instance, hot reload by name and type (rules 7–14), the outcomes of a host call ([01](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), [07 Wait](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)).
+
+## Deviations (not built)
+
+- A type-directed walk over the slots of a value, which would carry a reordered enum without payloads
+  (rule 10 item 5); the exchange of running code in place, with old code running on until it is done
+  (01 S7a, stage 3), so that a reload cannot be wholly atomic: a failing default or hook leaves the
+  old version without its tasks (rule 8).
 
 **Conformance.** `conformance/cases/17-host/` (`since: 1.0.0`).
