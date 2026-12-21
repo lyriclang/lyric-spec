@@ -25,6 +25,8 @@ from Lyric 5 gets a failing and a passing case.
 //! stdin-refuses              the run's input open for writing only: every read of it fails
 //! in-temp-dir                the check and the run in a new folder, gone after: the files a case makes
 //! args: a b c                 what the run gets after its file, between spaces
+//! in-case-dir                the check and the run start in the folder of the case's file
+//! run-option: --reload=v2.lyrs  an option for `run` alone, before the file (repeatable)
 //! symlink: link -> target    with in-temp-dir, a link made there first; where the system lets no one
 //! symlink-dir: link -> target  the same, a link to a directory the case makes; Windows tells the two apart
 //!                            make one the case is not run
@@ -72,6 +74,15 @@ The differences from Lyric 5's format:
 - `env: NAME=value` adds to the environment the case runs in (repeatable); `stderr-has:` a text
   the error stream holds somewhere (repeatable), where the report names paths of the run — of
   the run, or of `check` where the case is rejected or only checked.
+- `run-option: --reload=v2.lyrs` passes an option to `run` alone, where `option:` passes it to `check`
+  and `run` both (repeatable), and `in-case-dir` starts the check and the run in the folder of the
+  case's file, so that the option can name a file beside it by a relative name — which is what the
+  report then says. Together they make the case of **a program with several versions** (S9f2,
+  [17](../spec/17-host.md) rules 7–14, [14](../spec/14-cli.md) rule 8): a folder with a `main.lyrs`
+  and the versions beside it, run with `--reload=v2.lyrs` for each, which carry no header like any
+  other module of the folder. The report is on the error stream, the program's output on the
+  standard output; `stdout:` and `stderr:` expect each, and `merge-streams` reads both through one
+  pipe where their order is the point.
 - `option: --offline` passes an option to `check` and `run` (repeatable); `update` runs
   `lyric-script update` in a package case before it is checked. A case's `lyric-script.lock` may
   name the repositories' commits: they are fixed by the fixed author and times.

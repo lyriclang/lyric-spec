@@ -39,7 +39,8 @@ def header_lines(lines):
 
 def parse_header(path):
     spec = {"mode": None, "exit": 0, "panic": None, "stdout": None, "stderr": None,
-            "errors": [], "warnings": [], "since": None, "until": None, "options": []}
+            "errors": [], "warnings": [], "since": None, "until": None, "options": [],
+            "run_options": []}
     out = None
     for line in header_lines(path.read_text(encoding="utf-8").splitlines()):
         body = line[3:].strip()
@@ -61,6 +62,8 @@ def parse_header(path):
             spec["args"] = body[5:].split()
         elif body == "in-temp-dir":
             spec["temp"] = True
+        elif body == "in-case-dir":
+            spec["case_dir"] = True
         elif body.startswith("symlink:") or body.startswith("symlink-dir:"):
             kind, _, rest = body.partition(":")
             name, _, target = rest.strip().partition(" -> ")
@@ -85,6 +88,8 @@ def parse_header(path):
             spec["until"] = tuple(int(p) for p in body[6:].strip().split("."))
         elif body.startswith("option:"):
             spec["options"].append(body[7:].strip())
+        elif body.startswith("run-option:"):
+            spec["run_options"].append(body[11:].strip())
         elif body == "update":
             spec["update"] = True
         elif body.startswith("env:"):
@@ -210,6 +215,10 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
             return run_case(pathlib.Path(path).resolve(), dict(spec, temp=False),
                             pathlib.Path(exe).resolve(), package, env, work)
     cwd = package if package is not None else cwd
+    # `in-case-dir`: the check and the run start in the folder of the case's file, so that an option
+    # can name a file beside it by a relative name (S9f2)
+    if spec.get("case_dir") and cwd is None:
+        cwd = pathlib.Path(path).resolve().parent
     # the binary under test, for a case that starts a script as its child (S7h3)
     env = dict(env or os.environ, LYRIC_SCRIPT_UNDER_TEST=str(exe))
 
@@ -229,7 +238,9 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
         return (raw or b"").decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
     def command(verb):
-        args = [str(exe), verb, *spec["options"]] + ([] if package is not None else [str(path)])
+        # `run-option:` belongs to `run` alone (S9f2)
+        extra = spec["run_options"] if verb == "run" else []
+        args = [str(exe), verb, *spec["options"], *extra] + ([] if package is not None else [str(path)])
         # `args:` what the run is given after its file, or a check case's; a package's program
         # names none, `--` says so
         if verb == spec["mode"] and spec.get("args"):
