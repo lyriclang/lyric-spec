@@ -115,7 +115,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       is the script's file — its imports are found from the script's place, its own modules read anew —,
       its findings naming `FILE`, and its rights checked as the start's are ([§17 rules 1, 2](17-host.md)).
       Its top level runs, as `init`'s does, to its end; its output follows the output before it.
-   3. **The report.** Each file is told after the program's output so far: on the error stream, the line
+   3. **The report.** Each file is told after the program's output so far — the standard output is
+      flushed before any line of the command line's goes to the error stream —: on the error stream, the line
       `reload FILE: applied`, or `reload FILE: not applied`, then the lines of the report's text
       ([§17 rule 14](17-host.md)); with `--json`, one object on the standard output instead —
       `{"type":"reload","version":1,"file":…,"applied":…,` then `"carried"`, `"recomputed"`,
@@ -128,11 +129,16 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       an empty report. The old version stands, and the next file goes on from it. A `@Migrate`
       hook that does not fit is `LYS-CLI0013`, and an instance that takes no reload now — one whose
       script waits for a native or a signal — `LYS-CLI0015`; each is said with the message before
-      the report.
+      the report. With `--json` the object of such a file is
+      `{"type":"reload","version":1,"file":…,"applied":false,"reason":…}`, with no lists, and no
+      line of text is said: the reason is `the new version does not compile` — its diagnostics
+      stand before it —, or the code and the message of `LYS-CAP0001`, `LYS-CLI0003`,
+      `LYS-CLI0013` or `LYS-CLI0015`. With `--json` a right is never asked for at the terminal.
    5. **Not loaded.** Once the program has ended — the script's top level, or a later version's, ended in
       an `exit`, a panic or an error, or the instance ended — no file is loaded: each that follows is
-      told `reload FILE: not loaded: the program has ended` on the error stream, as text whatever
-      `--json` says.
+      told `reload FILE: not loaded: the program has ended` on the error stream; with `--json`,
+      `{"type":"reload","version":1,"file":…,"applied":false,"loaded":false,"reason":"the program has ended"}`
+      on the standard output.
    6. **The exit code** is the code the program ended with, where that is not 0 — `exit(n)`, `main`'s
       result, 101 for a panic —; else 1 where some file was not applied; else 0. A file that was not
       loaded is no failure. A script that does not compile or whose rights are refused ends as `run`

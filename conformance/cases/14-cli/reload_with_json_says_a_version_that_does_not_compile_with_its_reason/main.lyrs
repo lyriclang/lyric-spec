@@ -1,0 +1,16 @@
+//! run
+//! in-case-dir
+//! option: --json
+//! run-option: --reload=v2.lyrs
+//! exit: 1
+//! stdout:
+//! | {"type":"summary","version":1,"errors":0,"warnings":0}
+//! | one 1
+//! | {"type":"diagnostic","version":1,"code":"LYS-PAR0002","severity":"error","message":"an expression is missing: found ')'","span":{"file":"v2.lyrs","start":{"line":2,"column":10,"offset":23},"end":{"line":2,"column":11,"offset":24}},"labels":[],"notes":[],"rendered":"error[LYS-PAR0002]: an expression is missing: found ')'\n --> v2.lyrs:2:10\n  |\n2 | count += )\n  |          ^\n"}
+//! | {"type":"summary","version":1,"errors":1,"warnings":0}
+//! | {"type":"reload","version":1,"file":"v2.lyrs","applied":false,"reason":"the new version does not compile"}
+//! since: 1.0.0
+// §14 rule 8 item 4: with `--json` a version that does not compile is an object with its reason, after its diagnostics
+var count = 0
+count += 1
+println(f"one {count}")
