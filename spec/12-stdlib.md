@@ -657,10 +657,13 @@ below.
    `Zone.fromPosix(name, tz)` (a POSIX TZ string, `CET-1CEST,M3.5.0,M10.5.0/3`, `EST5EDT`,
    `<+0330>-3:30`; the offsets west-positive as POSIX writes them; daylight time without an
    offset one hour ahead, without a rule the US rule) take data of one's own; `Zone.local()` is
-   `TZ` where set (a name of the database, else a POSIX string), else `/etc/localtime`, else UTC.
-   `name()`, `isFixed()`, `offsetAt(instant)`, `infoAt(instant)` — `ZoneInfo { offset, isDst,
-   abbreviation }` —; `offset()` of a zone of the database is its offset now. Two zones are
-   equal by name and kind.
+   `TZ` where set (a name of the database, else a POSIX string), else `/etc/localtime`, else the
+   zone set in a system that keeps it in no file (Windows), else UTC. That system zone is named
+   `Local` and holds this year's rule only — the offsets of standard and daylight time and the
+   days the clocks change, its abbreviations those offsets —, so a date of a year with other
+   rules may be off by the difference. `name()`, `isFixed()`, `offsetAt(instant)`,
+   `infoAt(instant)` — `ZoneInfo { offset, isDst, abbreviation }` —; `offset()` of a zone of the
+   database is its offset now. Two zones are equal by name and kind.
 2. **A moment in a zone.** `instant.toDateTime(zone)` takes the offset in force at the moment.
    `DateTime.of(date, time, zone)` resolves a local time: once, it is that moment; in the hour
    the clocks fall back, it is the earlier of the two moments; in the hour they spring forward,
