@@ -1,0 +1,34 @@
+//! run
+//! stdout:
+//! | b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7
+//! | 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843
+//! | 60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54
+//! | 164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737
+//! since: 1.0.0
+
+// §12 rule 47: HMAC over a digest (RFC 2104); test cases 1, 2 and 6 of RFC 4231, the last with a key longer
+// than a block
+import std.crypto { Hmac, Sha256, Sha512 }
+import std.encoding { Hex }
+
+fn repeated(b: int, n: int): Bytes {
+    let out = Bytes.zeroed(n)
+    for (i in 0..n) {
+        out[i] = b
+    }
+    return out
+}
+
+let one = Hmac<Sha256>.new(repeated(0x0b, 20))
+one.update("Hi There")
+println(Hex.encode(one.finish()))
+let two = Hmac<Sha256>.new("Jefe")
+two.update("what do ya want ")
+two.update("for nothing?".bytes())
+println(Hex.encode(two.finish()))
+let six = Hmac<Sha256>.new(repeated(0xaa, 131))
+six.update("Test Using Larger Than Block-Size Key - Hash Key First")
+println(Hex.encode(six.finish()))
+let wide = Hmac<Sha512>.new("Jefe")
+wide.update("what do ya want for nothing?")
+println(Hex.encode(wide.finish()))

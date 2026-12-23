@@ -20,7 +20,7 @@ written (S9f2) — until then the design documents decide.
    (`LYS-CAP0001`), exit 2. `check` asks for none. A script holds no rights of its own: not in
    its frontmatter, not in a manifest. The standard library's table: `std.fs` asks for `file`;
    `std.net` and `std.http` for `net`; `std.process` for `process`; `std.os` for `os`; `std.time` and
-   `std.random.system` for `clock` (rule 2); every other module of it for none, `std.random` among them; a module of it
+   `std.random.system` and `std.crypto.system` for `clock` (rule 2; [§12 rule 48](12-stdlib.md)); every other module of it for none, `std.random` among them; a module of it
    that imports another asks for nothing by that import (S7h3: `std.process` imports `std.os`)
    ([§12 rule 18](12-stdlib.md)) — a module below a row counts as the row (`std.fs.glob` asks for
    `file`).
@@ -31,8 +31,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
 2. **The class `clock` and the trust list** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), changed 2026-12-10;
    [15 C8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This changes rule 1 where the two differ.
-   1. **`clock`** is a class of its own: the clock and unseeded randomness. `std.time` and
-      `std.random.system` ask for it, no longer for `os`, which keeps the environment, signals,
+   1. **`clock`** is a class of its own: the clock and unseeded randomness. `std.time`,
+      `std.random.system` and `std.crypto.system` ask for it, no longer for `os`, which keeps the environment, signals,
       the working directory and what names the machine. A run from the command line holds
       `clock` without being given it and never asks for it; an embedded instance holds it only
       where its host gives it. Determinism from the rights is unchanged.

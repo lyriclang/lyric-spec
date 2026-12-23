@@ -1,0 +1,11 @@
+//! run
+//! stdout:
+//! | 0 16 false
+//! | true
+//! since: 1.0.0
+
+// §12 rule 48: randomBytes and randomInt are of the right `clock`, which a run from the command line holds
+import std.crypto.system { randomBytes, randomInt }
+
+println(f"{randomBytes(0).length()} {randomBytes(16).length()} {randomBytes(16) == randomBytes(16)}")
+println(randomInt() != randomInt())

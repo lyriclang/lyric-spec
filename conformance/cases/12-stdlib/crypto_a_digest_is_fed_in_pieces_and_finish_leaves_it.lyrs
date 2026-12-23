@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | true true true
+//! | true false false false
+//! since: 1.0.0
+
+// §12 rule 47: finish leaves the digest as it was, so it may be fed further; constantTimeEq says whether two
+// hold the same bytes
+import std.crypto { Sha256, sha256, constantTimeEq }
+
+let d = Sha256.new()
+d.update("ab")
+let early = d.finish()
+let again = d.finish()
+d.update("c".bytes())
+println(f"{early == sha256("ab")} {again == early} {d.finish() == sha256("abc")}")
+println(
+    f"{constantTimeEq(early, again)} {constantTimeEq(early, d.finish())} {constantTimeEq(early, early[0..31])} {constantTimeEq(Bytes.new(), early)}"
+)

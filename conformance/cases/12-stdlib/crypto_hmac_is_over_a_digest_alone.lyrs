@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0028
+//! since: 1.0.0
+
+// §12 rule 47: the type Hmac is generic over is a Digest
+import std.crypto { Hmac }
+
+let h = Hmac<int>.new("key")

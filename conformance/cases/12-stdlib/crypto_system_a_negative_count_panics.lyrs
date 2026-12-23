@@ -1,0 +1,8 @@
+//! run
+//! panic: LYS-RT0003
+//! since: 1.0.0
+
+// §12 rule 48: a negative count of random bytes panics
+import std.crypto.system { randomBytes }
+
+println(randomBytes(-1).length())

@@ -1,0 +1,43 @@
+//! run
+//! stdout:
+//! | true true
+//! | true 200000 true
+//! | closed (the deflate writer is closed)
+//! | true
+//! since: 1.0.0
+
+// §12 rule 46: a writer over any Writer hands on what is done, takes pieces of any size and makes what
+// compress makes of the whole; close writes the end, once, and a write after it throws
+import std.compress { Deflate, DeflateWriter, Gzip, GzipWriter }
+import std.io { ByteBuffer }
+import std.random { Random }
+
+let data = Bytes.zeroed(200000)
+Random.seeded(5).nextBytes(data)
+let sink = ByteBuffer.new()
+let w = DeflateWriter.new(sink)
+var at = 0
+var early = false
+while (at < data.length()) {
+    let to = if (at + 999 < data.length()) at + 999 else data.length()
+    w.writeAll(data[at..to])
+    at = to
+    early = early || sink.length() > 0 && at < data.length()
+}
+w.close()
+w.close()
+println(f"{early} {sink.toBytes() == Deflate.compress(data)}")
+println(f"{w.bytesOut() == sink.length()} {w.bytesIn()} {Deflate.decompress(sink.toBytes()) == data}")
+try {
+    w.writeString("more")
+} catch (e: IoError) {
+    println(e.message())
+}
+let packed = ByteBuffer.new()
+let g = GzipWriter.new(packed)
+g.writeString("one ")
+g.flush()
+g.writeString("two")
+g.close()
+g.flush()
+println(Gzip.decompress(packed.toBytes()) == "one two".bytes())

@@ -1,0 +1,27 @@
+//! run
+//! stdout:
+//! | ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+//! | ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f
+//! | a9993e364706816aba3e25717850c26c9cd0d89d
+//! | 900150983cd24fb0d6963f7d28e17f72
+//! | [32, 64, 20, 16] [64, 128, 64, 64]
+//! | true
+//! since: 1.0.0
+
+// §12 rule 47: SHA-256, SHA-512 and SHA-1 (FIPS 180-4) and MD5 (RFC 1321) of "abc", their lengths and the
+// lengths of their blocks; sha256 is the whole at once, and a string is its UTF-8
+import std.crypto { Digest, Sha256, Sha512, Sha1, Md5, sha256 }
+import std.encoding { Hex }
+
+fn hashed<D :: [Digest]>(): string {
+    let d = D.new()
+    d.update("abc")
+    return Hex.encode(d.finish())
+}
+
+println(hashed<Sha256>())
+println(hashed<Sha512>())
+println(hashed<Sha1>())
+println(hashed<Md5>())
+println(f"{[Sha256.size, Sha512.size, Sha1.size, Md5.size]} {[Sha256.blockSize, Sha512.blockSize, Sha1.blockSize, Md5.blockSize]}")
+println(sha256("é") == sha256(Bytes.of([195, 169])))

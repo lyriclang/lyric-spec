@@ -1,0 +1,20 @@
+//! run
+//! stdout:
+//! | true true true
+//! | first second
+//! | 0
+//! since: 1.0.0
+
+// §12 rule 46: streams zlib and gzip made; a gzip header's extra field, name, comment and checksum are passed
+// over, and members in a row are one
+import std.compress { Gzip, Zlib, Deflate }
+import std.encoding { Hex }
+
+let body = "0bce4855284ecdc9290692890ac519606652a54209581c24925f94aaa71002e242248be13a128b529174e928782a24e62a149716a5ea0100"
+let text = "She sells sea shells by the sea shore. The shells she sells are sea shells, I am sure.".bytes()
+let full = Hex.decode("1f8b081e0000000000030400414200006e616d652e747874006120636f6d6d656e7400a2c7" + body + "a4e8e65e56000000")
+let zlib = Hex.decode("78da" + body + "2bc91e07")
+println(f"{Gzip.decompress(full) == text} {Zlib.decompress(zlib) == text} {Deflate.decompress(Hex.decode(body)) == text}")
+let two = "1f8b08000000000002ff4bcb2c2a2e510000fc7af11c060000001f8b08000000000002ff2b4e4dcecf4b010069111fb606000000"
+println(string.fromUtf8(Gzip.decompress(Hex.decode(two))))
+println(Gzip.decompress(Hex.decode("1f8b08000000000002ff03000000000000000000")).length())

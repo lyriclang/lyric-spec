@@ -1,0 +1,44 @@
+//! run
+//! stdout:
+//! | true 0 true
+//! | true 13 false
+//! | true true
+//! | the gzip CRC-32 does not match 2
+//! since: 1.0.0
+
+// §12 rule 46: a reader reads its source whole at the first read, then gives the output in pieces; after
+// damage it throws again
+import std.compress { Gzip, GzipReader, Zlib, ZlibReader, Deflate, DeflateReader }
+import std.io { ByteReader }
+
+let data = ("0123456789" * 20000).bytes()
+let source = ByteReader.new(Gzip.compress(data))
+let r = GzipReader.new(source)
+let got = Bytes.new()
+let buf = Bytes.zeroed(13)
+var n = r.read(buf)
+let taken = source.position() == Gzip.compress(data).length()
+while (n > 0) {
+    got.pushAll(buf[0..n])
+    n = r.read(buf)
+}
+println(f"{taken} {r.read(buf)} {got == data}")
+let d = DeflateReader.new(ByteReader.new(Deflate.compress(data)))
+println(f"{d.bytesOut() == 0} {d.read(buf)} {d.isDone()}")
+let rest = d.readToEnd()
+println(f"{d.isDone() && d.bytesOut() == data.length()} {ZlibReader.new(ByteReader.new(Zlib.compress(data))).readToEnd() == data}")
+let bad = Gzip.compress(data)
+bad[bad.length() - 7] = bad[bad.length() - 7] ^ 1
+let broken = GzipReader.new(ByteReader.new(bad))
+var times = 0
+var said = ""
+for (turn in 0..2) {
+    try {
+        broken.readToEnd()
+        broken.read(buf)
+    } catch (e: IoError) {
+        said = e.detail
+        times += 1
+    }
+}
+println(f"{said} {times}")

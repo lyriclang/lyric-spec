@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | the level 10 is none: 0 to 9
+//! | the level -2 is none: 0 to 9
+//! | the level 11 is none: 0 to 9
+//! since: 1.0.0
+
+// §12 rule 46: the compress functions and the writers' new throw CompressError for a level outside -1 to 9
+import std.compress { Gzip, GzipWriter, Deflate, CompressError }
+import std.io { ByteBuffer }
+
+try {
+    Gzip.compress("a".bytes(), 10)
+} catch (e: CompressError) {
+    println(e.message())
+}
+try {
+    Deflate.compress("a".bytes(), -2)
+} catch (e: CompressError) {
+    println(e.detail)
+}
+try {
+    GzipWriter.new(ByteBuffer.new(), 11)
+} catch (e: CompressError) {
+    println(e.message())
+}

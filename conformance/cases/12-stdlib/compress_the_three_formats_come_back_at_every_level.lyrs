@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | true
+//! | true
+//! | 1028 1023 1011
+//! | true true
+//! since: 1.0.0
+
+// §12 rule 46: gzip, zlib and raw DEFLATE at the levels 0 to 9, -1 being 6; bytes that do not compress come
+// back as they were, past a block of the encoder's and its window
+import std.compress { Gzip, Zlib, Deflate }
+import std.random { Random }
+
+let noise = Bytes.zeroed(40000)
+Random.seeded(3).nextBytes(noise)
+let text = ("to be or not to be, that is the question; " * 100).bytes()
+var same = true
+for (data in [Bytes.new(), "a".bytes(), text, noise]) {
+    for (level in [0, 1, 6, 9]) {
+        same = same
+            && Gzip.decompress(Gzip.compress(data, level)) == data
+            && Zlib.decompress(Zlib.compress(data, level)) == data
+            && Deflate.decompress(Deflate.compress(data, level)) == data
+    }
+}
+println(same)
+println(Gzip.compress(text, -1) == Gzip.compress(text) && Gzip.compress(text, 6) == Gzip.compress(text))
+let thousand = Bytes.zeroed(1000)
+println(f"{Gzip.compress(thousand, 0).length()} {Zlib.compress(thousand, 0).length() + 7} {Deflate.compress(thousand, 0).length() + 1}")
+println(f"{Gzip.compress(text).length() < 100} {Deflate.compress(noise).length() > 40000}")

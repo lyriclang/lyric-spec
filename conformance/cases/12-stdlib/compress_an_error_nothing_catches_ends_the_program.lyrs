@@ -1,0 +1,11 @@
+//! run
+//! exit: 1
+//! stderr:
+//! | error: invalid data (the zlib header names a method that is not deflate)
+//! |   caused by: the zlib header names a method that is not deflate
+//! since: 1.0.0
+
+// §12 rule 46: decompressing throws; a program that does not catch ends with the error
+import std.compress { Zlib }
+
+println(Zlib.decompress("junk".bytes()).length())

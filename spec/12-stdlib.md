@@ -699,6 +699,53 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     writes itself with `Pair`'s encoding, a space as `%20`. The calls that read a text charge the budget by its
     length (rule 42).
 
+46. **Compression** (RFC 1950, 1951, 1952; Lyric 5 12 §`std.compress`; S10b), in **`std.compress`**, a module of no
+    right. **`Gzip`**, **`Zlib`** and raw **`Deflate`** each have the static **`compress(data: Bytes, level = 6):
+    Bytes`** and **`decompress(data: Bytes): Bytes`**. A level is 0 (stored) to 9, -1 being 6; another throws
+    **`CompressError { detail }`**, whose `message()` is the detail. Data that is not the format, ends early or
+    fails its checksum or length throws an `IoError` of kind `InvalidData` whose `cause()` is a `CompressError` of
+    the same detail (rule 19). A gzip header's extra field, name, comment and header checksum are passed over, and
+    members in a row are one; bytes after a member that begin no other are an error, while bytes after the end of a
+    zlib or a raw stream are not looked at. A zlib stream with a preset dictionary is refused. Raw DEFLATE has no
+    checksum.
+    **`GzipWriter`**, **`ZlibWriter`** and **`DeflateWriter`** compress into any `Writer`: `new(inner, level = 6)`,
+    which throws `CompressError` as `compress` does, `write`, `flush` and `close`. A writer hands `inner` what is
+    done as data arrives, and makes of the pieces it is given what `compress` makes of the whole. `flush` ends a
+    block, so that what was written is readable from what `inner` then holds, and flushes `inner`; `close` writes
+    the end and flushes `inner`, which stays open. A second `close` does nothing, a `flush` after it does nothing,
+    and a `write` after it throws an `IoError` of kind `Closed`. Where `inner` throws, what it did not take is
+    handed on by the next call. `GzipWriter` has `bytesIn()`, `DeflateWriter` `bytesIn()` and `bytesOut()`, the
+    block under way not counted.
+    **`GzipReader`**, **`ZlibReader`** and **`DeflateReader`** are `Reader`s of what another `Reader` holds
+    compressed. The first `read` of bytes reads the source to its end; a source that throws is read on by the next
+    call, nothing lost. Where the data is wrong, `read` gives the bytes before the error and then throws, and every
+    `read` after throws the same. A checksum stands at the end, so bytes are known to be right once `read` has
+    answered 0. `DeflateReader` has `bytesOut()`, the bytes decompressed so far, and `isDone()`, whether all of the
+    stream has been given out.
+    The bytes a compression gives are not those of Lyric 5: a sync flush stands after every 16383 bytes taken, at
+    every level but 0.
+    **Cost** (rule 42): compressing charges by the input and the level, for the worst input of that level —
+    for 32 bytes 4 units at level 0, 32 at 1, 40 at 2 and 3, 64 at 4 and 5, 128 at 6, 192 at 7, 640 at 8 and 2048
+    at 9 —, and a writer, a flush and a close cost a fixed number besides. Decompressing charges 256 units for 32
+    bytes of compressed input, 320 for each further gzip member, and 4 for 32 bytes of output. It works in steps of
+    at most 64 KiB of output, each charged before it starts and what it did not give given back, so that a small
+    input that expands a thousandfold halts a run at its budget; a `resume` goes on where it halted, no byte lost
+    or repeated.
+47. **Digests and HMAC** (FIPS 180-4, RFC 1321, RFC 2104; Lyric 5 12 §`std.crypto`; S10b), in **`std.crypto`**, a
+    module of no right. **`Digest`** has the static `size` and `blockSize`, the static `new()`, `update(data)` and
+    `finish(): Bytes`; **`Sha256`** (32 bytes over blocks of 64), **`Sha512`** (64 over 128), **`Sha1`** (20 over 64)
+    and **`Md5`** (16 over 64) are digests, and a script's class may be one. Data is `Bytes` or a `string`, its
+    UTF-8. `finish` leaves the digest as it was, which may be fed further and finished again. **`sha256(data)`** is
+    the hash of the whole. **`Hmac<D>`** over a digest `D` has `new(key)`, `update(data)` and `finish()`; a key
+    longer than a block of `D` is hashed first. **`constantTimeEq(a: Bytes, b: Bytes): bool`** takes a time that
+    depends on the length alone; different lengths are `false`. SHA-1 and MD5 are not collision-resistant: they
+    are for formats that require them. A call charges the budget by its input's length: 2 units for 32 bytes a
+    digest reads.
+48. **Random bytes of the system** (Lyric 5 12 §`std.crypto`; [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S10b), in **`std.crypto.system`**, a module of the
+    right `clock` ([17 rule 2](17-host.md)): **`randomBytes(n): Bytes`**, `n` bytes of the system's generator, a
+    negative `n` panicking (`LYS-RT0003`) and the budget charged by `n` before anything is allocated, and
+    **`randomInt(): int`**, 64 random bits, Lyric 5's `randomUint64`.
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
@@ -724,6 +771,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 - `std.hash` has no `DefaultHasher` (rule 44), and a hasher's `writeUint` is `writeInt`, as the prelude's
   `Hasher` has it. An error of `std.uri`'s IPv6 address and of a `Query` counts its offset in the whole text, where
   Lyric 5 counts it within the part (rule 45).
+- A reader of `std.compress` reads its source to its end at the first `read` (rule 46), where Lyric 5's reads it as
+  it decodes: its decoder draws from its source itself, and the VM cannot call a script's `Reader` from within it.
+  A reader therefore holds the compressed data whole, and serves no stream that does not end.
+- A compression of `std.compress` flushes every 16383 bytes (rule 46), so its bytes differ from Lyric 5's and are
+  slightly more: Lyric 5.0's and 5.1's `DeflateWriter` writes wrong data where a block fills by itself.
+- `Digest.update` of `std.crypto` takes `Bytes` or a `string`; `randomUint64` is `randomInt`, and the random bytes
+  stand in `std.crypto.system`, under the right `clock` (rules 47, 48).
 - Lyric 5's API adapted to Lyric-Script's types, plus the batteries `cli`, `csv`, `log`, `fs.glob`, and `reflect`; no `sync`, `thread`, `ffi`, `meta`, `syntax`, `build` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

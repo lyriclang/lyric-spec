@@ -1,0 +1,47 @@
+//! run
+//! stdout:
+//! | the stream ends inside the gzip header
+//! | not a gzip stream: the magic bytes are missing
+//! | the deflate stream ends inside a block
+//! | the gzip CRC-32 does not match
+//! | the zlib header names a method that is not deflate
+//! | the zlib Adler-32 does not match
+//! | a block of type 3
+//! | true true
+//! since: 1.0.0
+
+// §12 rule 46: what is not the format, ends early or fails its checksum is an IoError of kind InvalidData
+// that carries a CompressError
+import std.compress { Gzip, Zlib, Deflate, CompressError }
+
+let gzip = Gzip.compress("hello hello".bytes())
+let zlib = Zlib.compress("hello hello".bytes())
+let flipped = gzip[0..gzip.length()]
+flipped[flipped.length() - 7] = flipped[flipped.length() - 7] ^ 1
+let summed = zlib[0..zlib.length()]
+summed[summed.length() - 1] = summed[summed.length() - 1] ^ 1
+var kinds = true
+var causes = true
+fn said(kind: int, data: Bytes): void {
+    try {
+        if (kind == 0) {
+            Gzip.decompress(data)
+        } else if (kind == 1) {
+            Zlib.decompress(data)
+        } else {
+            Deflate.decompress(data)
+        }
+    } catch (e: IoError) {
+        println(e.detail)
+        kinds = kinds && e.kind == IoErrorKind.InvalidData
+        causes = causes && e.cause()!.message() == e.detail
+    }
+}
+said(0, Bytes.new())
+said(0, "not compressed".bytes())
+said(0, gzip[0..13])
+said(0, flipped)
+said(1, "junk".bytes())
+said(1, summed)
+said(2, Bytes.of([7]))
+println(f"{kinds} {causes}")

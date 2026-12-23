@@ -1,0 +1,8 @@
+//! run
+//! panic: LYS-RT0007
+//! since: 1.0.0
+
+// §12 rule 47: the VM asks what a field holds
+import std.crypto { Sha256 }
+
+println(Sha256 { h = "x" }.finish().length())
