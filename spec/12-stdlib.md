@@ -4,7 +4,8 @@
 
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
-format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
+`std.hash` and `std.uri` (S10a); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2, the core)
 
@@ -652,6 +653,52 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     call halts before it; what the budget had left stays for the call's `resume`. What the standard
     library does in Script pays its fuel as any script does.
 
+## Written (S10, the rest of the standard library)
+
+43. **Bytes as text** (Lyric 5 12 §`std.encoding`; S10a), in **`std.encoding`**, a module of no right: the text is
+    a `string`, the data `Bytes`. **`Base64`** (RFC 4648 §4, `+` and `/`) and **`Base64Url`** (§5, `-` and `_`)
+    each have the static **`encode(data): string`**, padded with `=` to a multiple of four,
+    **`decode(s): Bytes`**, **`encodeUnpadded(data)`** and **`decodeUnpadded(s)`**; **`Hex`** has `encode`, two
+    small digits a byte, and `decode`, either case. **`Utf16.encode(s): int[]`** gives the code units of RFC
+    2781, a character above U+FFFF as a surrogate pair, and **`Utf16.decode(units): string`** reads them back. The
+    decoders are strict: they take no whitespace, the padded ones ask for the padding, the unpadded ones take no
+    `=`, and bits past the last byte must be zero. A text that is none throws **`EncodingError { offset,
+    detail }`**, `"{detail} at offset {offset}"`: the byte of the text, or the code unit, where it goes wrong —
+    for a Base64 text that ends inside a group, its length. A number outside 0 to 65535 is no code unit. Each
+    call charges the budget by its input's length (rule 42), a code unit two bytes. Lyric 5 has the unpadded
+    forms at `Base64Url` alone, and its fixed-width integers read from bytes are not here.
+44. **Hashes and checksums** (Lyric 5 12 §`std.hash`; S10a), in **`std.hash`**, a module of no right; none of them
+    is cryptography. Each reads `Bytes` or a `string`, its UTF-8, and gives the same value in every run.
+    **`crc32(data, running = 0)`** (ISO-HDLC), **`crc32c(data, running = 0)`** (Castagnoli) and
+    **`adler32(data, running = 1)`** (RFC 1950) give an `int` from 0 to 4294967295 and continue from `running`,
+    the checksum of what came before; a `running` outside that range panics (`LYS-RT0008`). **`Fnv1a64`**
+    (64-bit FNV-1a) and **`FixedHasher`** (SipHash-1-3 under a zero key) have the static `new()` and
+    `hash(data)`, and as values `writeByte(b)`, the low eight bits of `b`, `writeInt(v)`, its eight bytes the
+    lowest first, `write(data)` and `finish()`, which may be read on after. Their hash is the unsigned 64-bit
+    value's bits read as an `int`, so half of them are negative; **`hex64(h): string`** writes the 16 small
+    hexadecimal digits of the unsigned value. Each call charges the budget by its input's length (rule 42).
+    Lyric 5's `DefaultHasher`, keyed anew in each process, is not here: its values would be chance without the
+    right `clock` (rule 18).
+45. **URI references** (RFC 3986; Lyric 5 12 §`std.uri`; S10a), in **`std.uri`**, a module of no right.
+    **`Uri { scheme: ?string, userinfo: ?string, host: ?string, port: ?int, path: string, query: ?string,
+    fragment: ?string }`**, the host without its brackets; `Uri.parse(s)` reads a reference and checks every
+    part against its grammar, the empty text being the empty reference, and throws a `ParseError` of kind
+    `Invalid` whose `offset` is the byte it refuses — for a character a part does not allow, the byte where that
+    part's check begins; for brackets that hold no IPv6 address, the byte after `[`. A `Uri` writes itself back
+    (§5.3), is equal to one of the same parts and a map's key, and has `isAbsolute()`, `authority(): ?string`,
+    **`resolve(ref)`** (§5.2, strict), **`normalize()`** (§6.2: scheme and host in small letters, an encoded
+    unreserved character decoded and the others' digits in capitals, dot segments removed, an empty path with an
+    authority `/`, the default port of `http`, `ws`, `https`, `wss` and `ftp` dropped) and `queryPairs()`.
+    **`removeDotSegments(path)`** is §5.2.4. **`Percent.encode(s, component)`** encodes the bytes of `s` that
+    the `Component` — `Userinfo`, `Host`, `Path`, `Segment`, `Query`, `Fragment`, `Pair` — does not keep, and
+    **`Percent.decode(s)`** reverses it, a `+` staying a `+`; a `%` without two hexadecimal digits, or bytes that
+    are no UTF-8 (at byte 0), throw `ParseError`. **`Query`** holds pairs in their order: `new()`, `parse(s)` —
+    split at `&`, an empty part skipped, a part without `=` a key of the empty value, `+` a space, then decoded,
+    the `offset` of an error counted in `s` —, `pairs()`, `get(key): ?string`, `all(key)`, `has`, `length`,
+    `isEmpty`, `add`, `set` (the key's first pair, its others removed, or a new one at the end), `remove`; it
+    writes itself with `Pair`'s encoding, a space as `%20`. The calls that read a text charge the budget by its
+    length (rule 42).
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
@@ -674,6 +721,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
   each hash lies; the program hashes the keys and compares them — keys of `int`, `char`, `bool`
   and `string` too, whose way through the VM alone (STATUS P27) is measured with P21 (S7k). A
   set has no hasher parameter either; `Set.of` takes a list.
+- `std.hash` has no `DefaultHasher` (rule 44), and a hasher's `writeUint` is `writeInt`, as the prelude's
+  `Hasher` has it. An error of `std.uri`'s IPv6 address and of a `Query` counts its offset in the whole text, where
+  Lyric 5 counts it within the part (rule 45).
 - Lyric 5's API adapted to Lyric-Script's types, plus the batteries `cli`, `csv`, `log`, `fs.glob`, and `reflect`; no `sync`, `thread`, `ffi`, `meta`, `syntax`, `build` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

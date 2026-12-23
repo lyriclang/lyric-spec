@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | a:%40%2F%3F&+%20%C3%A9%25
+//! | a:@/%3F&+%20%C3%A9%25
+//! | a:@%2F%3F&+%20%C3%A9%25
+//! | a:@/?&+%20%C3%A9%25
+//! | a%3A%40%2F%3F%26%2B%20%C3%A9%25
+//! | a é+
+//! | a '%' without two hexadecimal digits after it 2
+//! | the decoded bytes are no UTF-8 0
+//! since: 1.0.0
+
+// §12 rule 45: each component keeps another set of characters; decode leaves `+` as it is and throws where a `%`
+// has no two digits or the bytes are no UTF-8
+import std.uri { Percent, Component }
+
+let text = "a:@/?&+ é%"
+println(Percent.encode(text, Component.Userinfo))
+println(Percent.encode(text, Component.Path))
+println(Percent.encode(text, Component.Segment))
+println(Percent.encode(text, Component.Query))
+println(Percent.encode(text, Component.Pair))
+println(Percent.decode("a%20%c3%A9+"))
+for (bad in ["ab%z1", "%ff"]) {
+    try {
+        println(Percent.decode(bad))
+    } catch (e: ParseError) {
+        println(f"{e.detail} {e.offset!}")
+    }
+}

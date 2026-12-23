@@ -1,0 +1,8 @@
+//! run
+//! exit: 1
+//! since: 1.0.0
+
+// §12 rule 43: an EncodingError is an Error like any other
+import std.encoding { Hex }
+
+Hex.decode("zz")

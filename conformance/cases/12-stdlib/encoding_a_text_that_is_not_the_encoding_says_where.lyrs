@@ -1,0 +1,33 @@
+//! run
+//! stdout:
+//! | the text ends inside a group of four at offset 2
+//! | no Base64 digit at offset 1
+//! | bits past the last byte at offset 1
+//! | no Base64 digit at offset 2
+//! | the text ends inside a pair at offset 3
+//! | no hexadecimal digit at offset 1
+//! | 2 no Base64 digit
+//! since: 1.0.0
+
+// §12 rule 43: a decoder is strict and throws EncodingError at the first place that is wrong
+import std.encoding { Base64, Hex, EncodingError }
+
+fn tried(decode: fn() -> Bytes) {
+    try {
+        println(decode())
+    } catch (e: EncodingError) {
+        println(e.message())
+    }
+}
+
+tried(() => Base64.decode("Zg"))
+tried(() => Base64.decode("Z g="))
+tried(() => Base64.decode("Zh=="))
+tried(() => Base64.decodeUnpadded("Zg=="))
+tried(() => Hex.decode("abc"))
+tried(() => Hex.decode("0x"))
+try {
+    Base64.decode("Zg!=")
+} catch (e: EncodingError) {
+    println(f"{e.offset} {e.detail}")
+}

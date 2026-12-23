@@ -1,0 +1,8 @@
+//! run
+//! panic: LYS-RT0008
+//! since: 1.0.0
+
+// §12 rule 44: a checksum is 0 to 4294967295
+import std.hash { crc32 }
+
+crc32("a", -1)

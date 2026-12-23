@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | 
+//! | Zg== Zg 66
+//! | Zm8= Zm8 666f
+//! | Zm9v Zm9v 666f6f
+//! | Zm9vYg== Zm9vYg 666f6f62
+//! | Zm9vYmE= Zm9vYmE 666f6f6261
+//! | Zm9vYmFy Zm9vYmFy 666f6f626172
+//! | true
+//! since: 1.0.0
+
+// §12 rule 43: Base64 pads to a multiple of four and has an unpadded form, Hex writes small letters and reads
+// either case
+import std.encoding { Base64, Hex }
+
+var all = true
+for (t in ["", "f", "fo", "foo", "foob", "fooba", "foobar"]) {
+    let data = t.bytes()
+    let padded = Base64.encode(data)
+    let bare = Base64.encodeUnpadded(data)
+    let hex = Hex.encode(data)
+    if (t.isEmpty()) {
+        println(padded + bare + hex)
+    } else {
+        println(f"{padded} {bare} {hex}")
+    }
+    all = all && Base64.decode(padded) == data && Base64.decodeUnpadded(bare) == data && Hex.decode(hex) == data
+}
+println(all && Hex.decode("666F6F") == "foo".bytes())

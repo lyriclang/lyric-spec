@@ -1,0 +1,29 @@
+//! run
+//! stdout:
+//! | "two words"
+//! | ["1", "3"]
+//! | null
+//! | a=1&b=two%20words&a=3&c=&d=%C3%A9
+//! | a=9&b=two%20words&d=%C3%A9&e=%26%3D
+//! | "1"
+//! | a '%' without two hexadecimal digits after it 8
+//! since: 1.0.0
+
+// §12 rule 45: the pairs of a query, `+` a space, an empty part skipped, a part without `=` a key of the empty value
+import std.uri { Uri, Query }
+
+let q = Query.parse("a=1&b=two+words&a=3&c&&d=é")
+println(q.get("b"))
+println(q.all("a"))
+println(q.get("z"))
+println(q)
+q.set("a", "9")
+q.remove("c")
+q.add("e", "&=")
+println(q)
+println(Uri.parse("http://h/?a=1").queryPairs().get("a"))
+try {
+    Query.parse("a=1&bb=x%zz")
+} catch (e: ParseError) {
+    println(f"{e.detail} {e.offset!}")
+}

@@ -1,0 +1,22 @@
+//! run
+//! stdout:
+//! | ++//+w==
+//! | --__-w==
+//! | --__-w
+//! | [251, 239, 255, 251]
+//! | no Base64 digit at offset 0
+//! since: 1.0.0
+
+// §12 rule 43: Base64Url writes `-` and `_` where Base64 writes `+` and `/`, and neither reads the other's
+import std.encoding { Base64, Base64Url, EncodingError }
+
+let data = Bytes.of([251, 239, 255, 251])
+println(Base64.encode(data))
+println(Base64Url.encode(data))
+println(Base64Url.encodeUnpadded(data))
+println(Base64Url.decodeUnpadded("--__-w"))
+try {
+    Base64.decode("--__-w==")
+} catch (e: EncodingError) {
+    println(e.message())
+}

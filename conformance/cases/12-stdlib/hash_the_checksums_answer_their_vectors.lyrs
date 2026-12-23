@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | 3421780262 3808858755 300286872
+//! | 0 0 1
+//! | true
+//! since: 1.0.0
+
+// §12 rule 44: CRC-32, CRC-32C and Adler-32 of their published inputs, of the empty input, and continued from a
+// running value; a string is its UTF-8
+import std.hash { crc32, crc32c, adler32 }
+
+println(f"{crc32("123456789")} {crc32c("123456789".bytes())} {adler32("Wikipedia")}")
+println(f"{crc32("")} {crc32c("")} {adler32("")}")
+println(
+    crc32("56789", crc32("1234")) == crc32("123456789")
+        && adler32("pedia", adler32("Wiki")) == adler32("Wikipedia")
+        && crc32c("6789", crc32c("12345")) == crc32c("123456789")
+        && crc32("é") == crc32(Bytes.of([195, 169]))
+)

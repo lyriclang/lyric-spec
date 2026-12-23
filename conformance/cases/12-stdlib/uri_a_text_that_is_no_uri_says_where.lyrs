@@ -1,0 +1,21 @@
+//! run
+//! stdout:
+//! | the text is not a value of the type: a character the path does not allow (at byte 8)
+//! | the text is not a value of the type: a character the query does not allow (at byte 10)
+//! | the text is not a value of the type: the port is beyond 65535 (at byte 9)
+//! | the text is not a value of the type: an '[' without its ']' (at byte 7)
+//! | the text is not a value of the type: the brackets hold no IPv6 address (at byte 8)
+//! | the text is not a value of the type: a ':' in the first segment of a relative path reads as a scheme (at byte 1)
+//! | the text is not a value of the type: a character the host does not allow (at byte 7)
+//! since: 1.0.0
+
+// §12 rule 45: Uri.parse throws a ParseError at the byte it refuses
+import std.uri { Uri }
+
+for (bad in ["http://h/p q", "http://h/?a b", "http://h:99999/", "http://[::1/", "http://[x]/", "1:2", "http://é/"]) {
+    try {
+        println(Uri.parse(bad))
+    } catch (e: ParseError) {
+        println(e.message())
+    }
+}

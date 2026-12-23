@@ -1,0 +1,33 @@
+//! run
+//! stdout:
+//! | "https"
+//! | "me"
+//! | "::1"
+//! | 8443
+//! | /a%20b
+//! | "q=1"
+//! | "f"
+//! | "me@[::1]:8443"
+//! | https://me@[::1]:8443/a%20b?q=1#f
+//! | true
+//! | null null []
+//! | true
+//! since: 1.0.0
+
+// §12 rule 45: the parts, the host without its brackets, the text written back, the empty reference
+import std.uri { Uri }
+
+let u = Uri.parse("https://me@[::1]:8443/a%20b?q=1#f")
+println(u.scheme)
+println(u.userinfo)
+println(u.host)
+println(u.port)
+println(u.path)
+println(u.query)
+println(u.fragment)
+println(u.authority())
+println(u)
+println(u.isAbsolute() && u == Uri.parse(u.show()))
+let empty = Uri.parse("")
+println(f"{empty.scheme} {empty.host} [{empty.path}]")
+println(empty == Uri { })

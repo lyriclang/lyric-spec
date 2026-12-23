@@ -1,0 +1,21 @@
+//! run
+//! stdout:
+//! | cbf29ce484222325
+//! | af63dc4c8601ec8c
+//! | 85944171f73967e8
+//! | d1fba762150c532c
+//! | 4644417185603328019
+//! | -4594863902769663758
+//! | -6768359596478008922
+//! since: 1.0.0
+
+// §12 rule 44: 64-bit FNV-1a and SipHash-1-3 under a zero key; the hash is the unsigned value's bits as an int
+import std.hash { Fnv1a64, FixedHasher, hex64 }
+
+println(hex64(Fnv1a64.hash("")))
+println(hex64(Fnv1a64.hash("a")))
+println(hex64(Fnv1a64.hash("foobar".bytes())))
+println(hex64(FixedHasher.hash("")))
+println(FixedHasher.hash("a"))
+println(FixedHasher.hash("abc"))
+println(FixedHasher.hash("héllo wörld, this is long"))

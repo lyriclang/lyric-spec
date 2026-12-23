@@ -1,0 +1,17 @@
+//! run
+//! stdout:
+//! | http://ex.com/~a/c%2F?A=%3D#~
+//! | https://h/
+//! | http://h:8080/x
+//! | /a/g
+//! | mid/6
+//! since: 1.0.0
+
+// §12 rule 45: normalize and removeDotSegments
+import std.uri { Uri, removeDotSegments }
+
+println(Uri.parse("HTTP://Ex.COM:80/%7ea/./b/../c%2f?%41=%3d#%7E").normalize())
+println(Uri.parse("https://h:443").normalize())
+println(Uri.parse("http://h:8080/x").normalize())
+println(removeDotSegments("/a/b/c/./../../g"))
+println(removeDotSegments("mid/content=5/../6"))

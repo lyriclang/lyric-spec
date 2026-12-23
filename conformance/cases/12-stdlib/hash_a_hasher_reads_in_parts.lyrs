@@ -1,0 +1,28 @@
+//! run
+//! stdout:
+//! | true
+//! | true
+//! | true
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §12 rule 44: writeByte takes the low eight bits, writeInt eight bytes lowest first, write all of the data, and
+// finish may be read on after
+import std.hash { Fnv1a64, FixedHasher }
+
+let f = Fnv1a64.new()
+f.writeByte(256 + 97)
+f.write("bc")
+println(f.finish() == Fnv1a64.hash("abc"))
+f.write("defgh".bytes())
+println(f.finish() == Fnv1a64.hash("abcdefgh"))
+let h = FixedHasher.new()
+h.writeByte(97)
+h.write("bc".bytes())
+println(h.finish() == FixedHasher.hash("abc"))
+h.write("defgh")
+println(h.finish() == FixedHasher.hash("abcdefgh"))
+let i = FixedHasher.new()
+i.writeInt(0x6867666564636261)
+println(i.finish() == FixedHasher.hash("abcdefgh"))

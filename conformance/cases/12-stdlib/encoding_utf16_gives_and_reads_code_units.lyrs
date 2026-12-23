@@ -1,0 +1,23 @@
+//! run
+//! stdout:
+//! | [65, 233, 55357, 56832]
+//! | Aé😀
+//! | a high surrogate without its low one at offset 0
+//! | a low surrogate without its high one at offset 1
+//! | a number that is no UTF-16 code unit at offset 1
+//! since: 1.0.0
+
+// §12 rule 43: code units, a character above U+FFFF as a surrogate pair; half a pair and a number outside 0 to
+// 65535 are no UTF-16
+import std.encoding { Utf16, EncodingError }
+
+let units = Utf16.encode("Aé😀")
+println(units)
+println(Utf16.decode(units))
+for (bad in [[55357], [65, 56832], [65, 70000]]) {
+    try {
+        println(Utf16.decode(bad))
+    } catch (e: EncodingError) {
+        println(e.message())
+    }
+}
