@@ -1,0 +1,18 @@
+//! run
+//! panic: LYS-RT0008
+//! since: 1.0.0
+//! stdout:
+//! | 3
+//! stderr:
+//! | panic [LYS-RT0008]: a field of Shape.Circle is read from a value of Shape
+// §11 rule 11: a payload field is read from a value of its own variant alone.
+import std.reflect { TypeInfo }
+
+enum Shape {
+    Circle(int)
+    Square(int)
+}
+
+let f = TypeInfo.of<Shape>().variants()[0].fields()[0]
+println(f.get(Shape.Circle(3)))
+println(f.get(Shape.Square(4)))

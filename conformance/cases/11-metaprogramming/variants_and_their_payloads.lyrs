@@ -1,0 +1,48 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Dot []
+//! | Circle ["0: float"]
+//! | Line ["0: int", "1: int"]
+//! | Rect ["w: int", "h: int"]
+//! | Dot []
+//! | Line ["0=3", "1=4"]
+//! | Rect ["w=5", "h=6"]
+//! | true
+//! | Maybe<string>
+//! | string
+//! | 0
+// §11 rule 12: an enum's variants, their payload fields, and the variant a value is.
+import std.reflect { TypeInfo, typeOf }
+
+enum Shape {
+    Dot
+    Circle(float)
+    Line(int, int)
+    Rect { w: int, h: int }
+}
+enum Maybe<T> {
+    Some(T)
+    None
+}
+
+for (v in TypeInfo.of<Shape>().variants()) {
+    let parts: string[] = []
+    for (f in v.fields()) {
+        parts.push(f"{f.name}: {f.type()}")
+    }
+    println(f"{v.name} {parts}")
+}
+for (s in [Shape.Dot, Shape.Line(3, 4), Shape.Rect { w = 5, h = 6 }]) {
+    let v = typeOf(s).variantOf(s)!
+    let held: string[] = []
+    for (f in v.fields()) {
+        held.push(f"{f.name}={f.get(s)}")
+    }
+    println(f"{v.name} {held}")
+}
+println(TypeInfo.of<Shape>().variantOf(1) == null)
+let m = Maybe.Some("x")
+println(typeOf(m))
+println(typeOf(m).variantOf(m)!.fields()[0].type())
+println(typeOf(m).fields().length())

@@ -1,0 +1,16 @@
+import std.reflect { fields }
+
+pub struct Vault {
+    owner: string
+    private code: int
+}
+
+pub fn open(): Vault = Vault { owner = "Ann", code = 7 }
+
+pub fn inside(v: Vault): string {
+    let out: string[] = []
+    for (f in fields(v)) {
+        out.push(f"{f.name}: {f.get(v)}")
+    }
+    return out.join(", ")
+}

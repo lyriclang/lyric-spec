@@ -1,0 +1,29 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 1 1 1 0
+//! | TypeKind.Interface
+//! | 1
+//! | 1 1
+// §11 rule 13: the interfaces a type conforms to, declared or synthesized, each once.
+import std.reflect { TypeInfo, typeOf }
+
+interface Named { fn who(): string }
+interface Pet :: [Named] { }
+struct Dog :: Pet & Equatable { fn who(): string = "dog" }
+
+fn has(t: TypeInfo, name: string): int {
+    var n = 0
+    for (c in t.conformances()) {
+        if (c.name == name) {
+            n += 1
+        }
+    }
+    return n
+}
+
+let d = typeOf(Dog { })
+println(f"{has(d, "Pet")} {has(d, "Named")} {has(d, "Equatable")} {has(d, "Hashable")}")
+println(TypeInfo.of<Named>().kind)
+println(f"{has(TypeInfo.of<Pet>(), "Named")}")
+println(f"{has(typeOf(1), "Hashable")} {has(typeOf(1), "Display")}")

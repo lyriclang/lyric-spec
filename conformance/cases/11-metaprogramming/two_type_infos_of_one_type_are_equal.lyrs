@@ -1,0 +1,22 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true true false
+//! | Pair<int, string>
+//! | Pair<int, string>
+//! | 0 0 0
+// §11 rules 8, 9 and 10: equal however reached; a container of the library shows no fields.
+import std.reflect { TypeInfo, fields, typeOf }
+
+struct Pair<A, B> { first: A, second: B }
+
+let p = Pair { first = 1, second = "a" }
+let a = typeOf(p)
+let b = TypeInfo.of<Pair<int, string>>()
+let c = TypeInfo.of<Pair<string, int>>()
+println(f"{a == b} {typeOf([p]).args()[0] == b} {a == c}")
+println(a)
+println(f"{b}")
+let s: Set<int> = [1]
+let m: Map<int, int> = [1: 2]
+println(f"{fields(s).length()} {fields(m).length()} {fields([1]).length()}")

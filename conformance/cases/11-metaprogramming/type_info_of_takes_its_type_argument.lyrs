@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0014
+//! since: 1.0.0
+// §11 rule 8: `TypeInfo.of<T>()` names its type.
+import std.reflect { TypeInfo }
+
+let t = TypeInfo.of()

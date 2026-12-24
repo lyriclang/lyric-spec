@@ -1,0 +1,42 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | int TypeKind.Builtin [] ''
+//! | int[] TypeKind.List [int] ''
+//! | Map<string, int> TypeKind.Class [string, int] ''
+//! | Set<int> TypeKind.Class [int] ''
+//! | (int, string) TypeKind.Tuple [int, string] ''
+//! | ?string TypeKind.Optional [string] ''
+//! | fn(int) -> string TypeKind.Function [int, string] ''
+//! | Pair<User, float[][]> TypeKind.Struct [User, float[][]] ''
+//! | ?int[] TypeKind.Optional [int[]] ''
+//! | Pair<Pair<int, bool>, char> TypeKind.Struct [Pair<int, bool>, char] ''
+//! | true
+//! | false
+//! | int
+// §11 rules 8 and 9: a type's name is what a script writes for it, its kind and its arguments.
+import std.reflect { TypeInfo, typeOf }
+
+struct User { name: string }
+struct Pair<A, B> { first: A, second: B }
+
+fn say(t: TypeInfo) {
+    println(f"{t.name} {t.kind} {t.args()} '{t.module}'")
+}
+
+let m: Map<string, int> = ["a": 1]
+let s: Set<int> = [1]
+let some: ?string = "x"
+say(typeOf(1))
+say(typeOf([1, 2]))
+say(typeOf(m))
+say(typeOf(s))
+say(typeOf((1, "a")))
+say(typeOf(some))
+say(typeOf((x: int) => f"{x}"))
+say(typeOf(Pair { first = User { name = "a" }, second = [[1.5]] }))
+say(TypeInfo.of<?int[]>())
+say(TypeInfo.of<Pair<Pair<int, bool>, char>>())
+println(typeOf([1]) == TypeInfo.of<int[]>())
+println(typeOf([1]) == TypeInfo.of<float[]>())
+println(typeOf(1))

@@ -1,0 +1,30 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | int int
+//! | string string
+//! | (int, int) (int, int)
+//! | bool[] bool[]
+//! | User User
+//! | User
+//! | float
+// §11 rule 8: in a generic function a value of a type parameter says the type it has there, and
+// `TypeInfo.of<T>()` the type `T` stands for.
+import std.reflect { TypeInfo, typeOf }
+
+struct User { name: string }
+class Box<T> {
+    item: T
+
+    fn held(): TypeInfo = TypeInfo.of<T>()
+}
+
+fn of<T>(x: T): string = f"{typeOf(x)} {TypeInfo.of<T>()}"
+
+println(of(1))
+println(of("a"))
+println(of((1, 2)))
+println(of([true]))
+println(of(User { name = "a" }))
+println(Box { item = User { name = "b" } }.held())
+println(Box { item = 1.5 }.held())

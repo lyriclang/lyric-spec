@@ -1,0 +1,16 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | owner: "Ann"
+//! | vault
+//! | owner: "Ann", code: 7
+// §11 rule 10: a field is there where the place that asked may name it.
+import std.reflect { TypeInfo, typeOf }
+import vault { Vault, inside, open }
+
+let v = open()
+for (f in typeOf(v).fields()) {
+    println(f"{f.name}: {f.get(v)}")
+}
+println(TypeInfo.of<Vault>().module)
+println(inside(v))

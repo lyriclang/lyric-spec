@@ -1,0 +1,16 @@
+//! run
+//! panic: LYS-RT0008
+//! since: 1.0.0
+//! stdout:
+//! | 1
+//! stderr:
+//! | panic [LYS-RT0008]: a field of A is read from a value of B
+// §11 rule 11: `get` reads a value of the field's own type alone.
+import std.reflect { fields }
+
+struct A { x: int }
+struct B { x: int }
+
+let f = fields(A { x = 1 })[0]
+println(f.get(A { x = 1 }))
+println(f.get(B { x = 2 }))

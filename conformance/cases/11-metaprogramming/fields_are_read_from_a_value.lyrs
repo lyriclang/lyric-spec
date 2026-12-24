@@ -1,0 +1,61 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | name: string = "Ann"
+//! | age: int = 30
+//! | score: float = 1.5
+//! | ok: bool = true
+//! | initial: char = 'A'
+//! | nick: ?string = null
+//! | level: ?int = 3
+//! | inner: Inner = Inner { x = 1, y = "in" }
+//! | pair: (int, string) = (2, "two")
+//! | raw: Bytes = [104, 105]
+//! | count true 0
+//! | step false 2
+//! | 5
+//! | true
+// §11 rules 10 and 11: the fields of a struct or a class in the order declared, each with its
+// name, whether it is a `var`, its type, and what a value holds in it.
+import std.reflect { fields, typeOf }
+
+struct Inner { x: int, y: string }
+struct User {
+    name: string
+    age: int
+    score: float
+    ok: bool
+    initial: char
+    nick: ?string
+    level: ?int
+    inner: Inner
+    pair: (int, string)
+    raw: Bytes
+}
+class Counter {
+    var count: int = 0
+    step: int = 2
+}
+
+let u = User {
+    name = "Ann",
+    age = 30,
+    score = 1.5,
+    ok = true,
+    initial = 'A',
+    nick = null,
+    level = 3,
+    inner = Inner { x = 1, y = "in" },
+    pair = (2, "two"),
+    raw = b"hi",
+}
+for (f in fields(u)) {
+    println(f"{f.name}: {f.type()} = {f.get(u)}")
+}
+let c = Counter { }
+for (f in typeOf(c).fields()) {
+    println(f"{f.name} {f.isVar} {f.get(c)}")
+}
+c.count += 5
+println(typeOf(c).fields()[0].get(c))
+println(typeOf(u).fields()[5].get(u) == null)

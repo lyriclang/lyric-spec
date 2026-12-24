@@ -1,0 +1,19 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ?Node
+//! | true
+//! | ?Node
+// §11 rule 9: what leads on to another type is read when it is asked for.
+import std.reflect { TypeInfo }
+
+class Node {
+    var next: ?Node = null
+    children: Node[] = []
+}
+
+let t = TypeInfo.of<Node>()
+let next = t.fields()[0].type()
+println(next)
+println(next.args()[0] == t)
+println(t.fields()[1].type().args()[0].fields()[0].type())

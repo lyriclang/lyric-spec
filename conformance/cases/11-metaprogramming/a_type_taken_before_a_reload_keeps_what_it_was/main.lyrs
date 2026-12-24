@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! in-case-dir
+//! run-option: --reload=next.lyrs
+//! stdout:
+//! | 2
+//! | a: 1
+//! | b: "one"
+//! | 3
+//! | true
+// §11 rule 15: a `TypeInfo` held over a reload stays what it was.
+import std.reflect { TypeInfo, typeOf }
+
+struct U { a: int, b: string }
+var kept: ?TypeInfo = null
+var old: ?U = null
+if (kept == null) {
+    old = U { a = 1, b = "one" }
+    kept = typeOf(old!)
+}
+println(kept!.fields().length())

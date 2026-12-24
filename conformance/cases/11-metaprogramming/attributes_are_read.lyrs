@@ -1,0 +1,44 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [Table { name = "users" }, Tag { text = "u", rank = 7 }]
+//! | Table { name = "users" }
+//! | n
+//! | true
+//! | 0
+//! | Tag { text = "on", rank = 7 }
+//! | Tag { text = "at", rank = 7 }
+//! | 0
+// §11 rule 14: the data attributes of a type, a field, a variant and a payload field, a field
+// left out taking its default.
+import std.reflect { OnAny, OnType, TypeInfo }
+
+fn first<T>(xs: T[]): T = xs[0]
+
+struct Tag :: [OnAny] {
+    text: string
+    rank: int = first([7, 8])
+}
+struct Table :: [OnType] { name: string }
+
+@Table("users")
+@Tag("u")
+struct User {
+    @Tag("n") name: string
+    age: int
+}
+enum State {
+    @Tag("on") On { @Tag("at") at: int }
+    Off
+}
+
+let u = TypeInfo.of<User>()
+println(u.attributes())
+println(u.attribute<Table>())
+println(u.fields()[0].attribute<Tag>()!.text)
+println(u.fields()[0].attribute<Table>() == null)
+println(u.fields()[1].attributes().length())
+let on = TypeInfo.of<State>().variants()[0]
+println(on.attribute<Tag>())
+println(on.fields()[0].attribute<Tag>())
+println(TypeInfo.of<State>().attributes().length())

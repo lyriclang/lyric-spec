@@ -1,0 +1,10 @@
+import std.reflect { TypeInfo, typeOf }
+
+struct U { c: int = 3, a: int, b: string }
+var kept: ?TypeInfo = null
+var old: ?U = null
+for (f in kept!.fields()) {
+    println(f"{f.name}: {f.get(old!)}")
+}
+println(typeOf(old!).fields().length())
+println(typeOf(old!) == kept!)

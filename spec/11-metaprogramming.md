@@ -3,8 +3,9 @@
 **Base.** Lyric 5.0 [§11](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md) applies, with the deviations below.
 
 **Status.** The attributes' syntax and the compiler's closed list written (S8f1), `@Migrate` (S9f2), data attributes
-(S10d); reflection, which reads them, comes with the rest of S10, the list's other members with S11 — until then the
-design documents decide.
+(S10d), and reflection over a program's own types (S10d). `e.name()`, `E.variants()`, `E.fromName` and
+`reflect.module` come with the rest of S10, the list's other members with S11 — until then the design documents
+decide.
 
 ## Written (S8f1, attributes)
 
@@ -58,7 +59,41 @@ design documents decide.
    Since each `let` stands for its value, one attribute's constants have at most 10000 parts — literals, lists,
    tuples, names — and go through at most 100 `let`s; more is `LYS-SEM0066`.
 7. An attribute runs nothing and reaches nothing: a program with data attributes does what it does
-   without them. Reflection reads them (the next part of S10).
+   without them. Reflection reads them (rule 14).
+
+## Written (S10d, reflection)
+
+8. **A type at run time** ([09 Rf](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) is a `TypeInfo` of `std.reflect`, which needs no right.
+   `typeOf(x)` is the type the value has when it is asked: behind an interface or `Any` the value's own, and in a
+   generic function the one the type parameter stands for there. `TypeInfo.of<T>()` is the type `T`, and without a
+   type argument `LYS-SEM0014`. Two are equal where they are the same type with the same arguments, however each
+   was reached; `show()` and `debug()` give the name.
+9. **What it says.** `name` is the type as a script writes it, without a module: `int`, `int[]`, `?string`,
+   `(int, string)`, `Map<string, int>`, `User`, `fn(int) -> string`. `module` is the path of the module that declares
+   it, empty for the entry's own and for built-ins. `kind` is a `TypeKind`: `Struct`, `Class`, `Enum`, `Interface`,
+   `List`, `Tuple`, `Optional`, `Function` or `Builtin`. `args()` are its type arguments — a list's element, an
+   optional's value, a tuple's parts, a function type's parameters and, last, its result. What leads on to another
+   type is read when it is asked for, so a recursive type ends.
+10. **Fields.** `fields()`, and `reflect.fields(x)` for `typeOf(x).fields()`, are the fields of a struct or a class in
+    the order declared; every other type has none. A field is there only where the place that called `typeOf`,
+    `TypeInfo.of` or `reflect.fields` may name it — a `private` one in its own module, an `internal` one in its
+    package —, and what is reached from that `TypeInfo` is seen from the same place. The containers of the library
+    show none. A `Field` has `name`, `isVar`, `type()`, `get` and its attributes.
+11. **`get(x)`** is what the field holds in `x`, as a `?Any`, `null` where it holds `null`; a tuple comes as one
+    value, whose type is the tuple's. A value of another type, or of another variant, is a panic `LYS-RT0008` that
+    names both. Reflection reads; nothing writes, builds or calls through it.
+12. **Variants.** `variants()` are an enum's, in the order declared, and `variantOf(x)` the one `x` is, `null` where
+    `x` is no value of the enum. A `Variant` has `name`, `fields()` — the payload, a field without a name called by
+    its place, `"0"`, `"1"`, … — and its attributes.
+13. **`conformances()`** are the interfaces the type conforms to, those declared and those the compiler gives, each
+    once.
+14. **Attributes.** `attributes()` of a type, a field or a variant are its data attributes in the order written, each
+    a value of its struct, a field left out holding its default; `attribute<A>()` is the one of type `A`, `null`
+    where there is none.
+15. **A reload** ([§17 rule 11](17-host.md)) leaves a `TypeInfo`, a `Field` and a `Variant` as they were: they say
+    what the type was. `get` reads a value of the new version's type of the same name where it has the field with the
+    same name and type, and panics otherwise. The attributes of a type taken before a reload cannot be read any more:
+    `LYS-RT0007`.
 
 ## Deviations
 

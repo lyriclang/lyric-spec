@@ -1,0 +1,36 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Dog
+//! | Dog TypeKind.Struct
+//! | Cat
+//! | Cat TypeKind.Enum
+//! | float TypeKind.Builtin
+//! | string TypeKind.Builtin
+//! | Dog[] TypeKind.List
+//! | Named[]
+// §11 rule 8: `typeOf` says the type the value has at run time, not the one it is held as.
+import std.reflect { typeOf }
+
+interface Named { fn who(): string }
+struct Dog :: Named { fn who(): string = "dog" }
+enum Cat :: [Named] {
+    Tom
+
+    fn who(): string = "cat"
+}
+
+fn say(x: Any) {
+    let t = typeOf(x)
+    println(f"{t.name} {t.kind}")
+}
+
+let pets: Named[] = [Dog { }, Cat.Tom]
+for (p in pets) {
+    println(typeOf(p))
+    say(p)
+}
+say(1.5)
+say("a")
+say([Dog { }])
+println(typeOf(pets).name)
