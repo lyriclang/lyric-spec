@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | {"id":"#4"}
+//! | 4
+// §12 rule 53: the compiler writes a member only where none is written.
+import std.json
+import std.codec { Encoder, Decoder, DecodeError, EncodeError }
+struct Id :: Codable {
+    n: int
+    fn encode(e: Encoder) throws EncodeError { e.encodeString(f"#{this.n}") }
+    static fn decode(d: Decoder): Self throws DecodeError {
+        let text = d.decodeString()
+        return Id { n = try! int.parse(text[1..text.length()]) }
+    }
+}
+struct Doc :: Codable { id: Id }
+let text = json.encode(Doc { id = Id { n = 4 } })
+println(text)
+println(json.decode<Doc>(text).id.n)

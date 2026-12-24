@@ -1,0 +1,16 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! |      9  b
+//! |      3  a
+//! | 2 von 7
+// §12 rule 54; 02 "Daten": a tree from `parse` is decoded like a text.
+import std.json
+struct Repo :: Codable { name: string, stars: int }
+let data = json.parse("{\"items\": [{\"name\": \"a\", \"stars\": 3}, {\"name\": \"b\", \"stars\": 9}], \"total\": 7}")
+let total = data["total"].int() ?? 0
+let repos = json.decode<Repo[]>(data["items"])
+for (r in repos.sortedByKey { -it.stars }.take(5)) {
+    println(f"{r.stars:>6}  {r.name}")
+}
+println(f"{repos.length()} von {total}")

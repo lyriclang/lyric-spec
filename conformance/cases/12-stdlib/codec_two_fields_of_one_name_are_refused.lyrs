@@ -1,0 +1,21 @@
+//! check
+//! error: LYS-SEM0020
+//! error: LYS-SEM0020
+//! error: LYS-SEM0020
+//! error: LYS-SEM0020
+//! since: 1.0.0
+// §12 rule 53: what `@Codec` cannot be told to do.
+import std.codec { Codec }
+struct Twice :: Codable {
+    a: int
+    @Codec { name = "a" }
+    b: int
+}
+struct Skipped :: Codable {
+    @Codec { skip = true }
+    x: int
+}
+@Codec { tag = "t" }
+enum Tagged :: Codable { A { t: int } }
+@Codec { tag = "t" }
+enum Bare :: Codable { B(int) }

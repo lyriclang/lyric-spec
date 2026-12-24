@@ -838,6 +838,49 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     A handler that throws answers 500 without the error's text, which goes to `ServerOptions.onError`, by default
     standard error. A panic in a handler ends the run ([10](10-concurrency.md), a detached task's).
 
+53. **Values written and read, `std.codec`** (Lyric 5 §14 rules 6–9, 12 §`std.codec`; Script [05 Syn](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md),
+    [02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e), a module of no right. `interface Encode { fn encode(e: Encoder) }` throwing
+    `EncodeError`, `interface Decode { static fn decode(d: Decoder): Self }` throwing `DecodeError`, and
+    `interface Codable :: Encode & Decode`. A format implements `Encoder` and `Decoder`; over them lies the layer a
+    conformance writes with (`e.field`, `e.element`, `e.entry`, `d.field<T>`, `d.optional<T>`, `d.next<T>`, …).
+    **`Codable` needs no import**: a module that declares and imports no `Codable` of its own means this one; every
+    other name is imported.
+
+    **Conformances:** `bool`, `int`, `float`, `string`, `char`; `Bytes` (with `std.codec`), `BigInt` (digits in a
+    string, with `std.math`), `Instant`, `Duration`, `Date`, `Time`, `DateTime` (their text, with `std.time`), and
+    `?T`, `T[]`, tuples of two and three, `Map`, `Set`, `Deque` of what conforms. A range does not.
+
+    **Synthesis.** A struct, a class or an enum that lists `Codable`, `Encode` or `Decode` without writing the member
+    has it synthesized; a generic type conforms where its arguments do, `Page<T> :: Codable` where `T` is. A struct's
+    fields, private ones too, are written in the order declared; an enum's variant without a payload as its name, a
+    payload with names as `{variant: {fields}}`, one value as `{variant: value}`, several as `{variant: […]}`. A part
+    that does not conform is refused at the declaration (`LYS-SEM0020`), a tuple of more than three parts too, and
+    without `import std.time` a time type, `Duration` too, naming the import.
+
+    **A field the data lacks** takes its default where one is declared, else `null` for an optional, else `Missing`.
+    Lyric 5 reads an optional field with a default as `null`; here the default holds. A `null` in the data is a
+    value: for a field with a default that is no optional it is `TypeMismatch`.
+
+    **`@Codec`** (a data attribute, [11](11-metaprogramming.md) rule 5): `name` and `skip` on a field, `tag` on an
+    enum, `rename` (`.CamelCase`, `.SnakeCase`) and `denyUnknown` on a type. A skipped field is not written and reads
+    as one the data lacks. Refused at the declaration (`LYS-SEM0020`): a skipped field with no default that is not
+    optional, two fields written under one name, under `tag` a payload field of the tag's name and a value without a
+    name.
+
+    **Errors.** `DecodeError` (`kind`: `Missing`, `TypeMismatch`, `Invalid`, `UnknownField`, `UnknownVariant`;
+    `path`, such as `users[0].mail`; `detail`), `EncodeError` (`path`, `detail`, `inner`). A tuple refuses an array
+    of another length. Reading and writing are linear work, counted as the script's own.
+54. **Values of the script's types in `std.json`** (Lyric 5 12 §`std.json`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e).
+    `json.decode<T>(from)` reads a `T` out of a text or a `Json`; `T` may come from the position
+    (`let r: Repo = json.decode(text)`). `json.encode(v, indent)` gives the text, indented as `json.format`'s, and
+    `json.toJson(v)` the tree; `Json` is itself `Codable`. A text that is no JSON throws `JsonError`, a value of another
+    shape `DecodeError`. A map's keys are strings or `int`s written as their digits; `NaN`, an infinity and another
+    key are `EncodeError`. Encoding and decoding nest at most 256 deep, as `json.parse` does: a value that holds
+    itself ends in `EncodeError`.
+
+    **Only a script that asks pays:** importing `std.json` without naming `Codable` or calling `decode`, `encode` or
+    `toJson` loads nothing of `std.codec`.
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause

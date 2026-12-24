@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | nesting deeper than 256: a value that holds itself has no end
+//! | [0]
+// §12 rule 54: encoding nests as deep as `json.parse` takes; `NaN` has no JSON.
+import std.json
+import std.codec { EncodeError }
+class Node :: Codable { var next: ?Node = null }
+let n = Node { }
+n.next = n
+try {
+    println(json.encode(n))
+} catch (e: EncodeError) {
+    println(e.detail)
+}
+try {
+    json.encode([float.nan])
+} catch (e: EncodeError) {
+    println(e.path)
+}

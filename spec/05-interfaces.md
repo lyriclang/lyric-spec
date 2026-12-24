@@ -260,7 +260,9 @@ S7, `Debug` and `Display` (S7e3).
    `Box<NoClone>` has no `clone` (`LYS-SEM0012`) and is no `Clone` (`LYS-SEM0028` at a
    constraint). Through `T :: [Clone]` and `T :: [Default]`, `x.clone()` and `T.default()` are
    the argument's own; a member the compiler synthesizes — `equals`, `compare`, `clone` — is never
-   called through a table, which holds none.
+   called through a table, which holds none. `Codable`, `Encode` and `Decode` of `std.codec`
+   are on the compiler's list too ([12 rule 53](12-stdlib.md)); their members are methods like
+   any other, a table's too.
 20. **`Hashable` and `Hasher`** (Lyric 5 §14, 12 §Hashing; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [05 Fl](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S7d1).
    The prelude declares `interface Hashable :: Equatable { fn hash(h: Hasher) }` and `class
    Hasher` with `writeByte(b)`, `writeInt(v)` and `finish()`: one hasher, SipHash-1-3 under a key

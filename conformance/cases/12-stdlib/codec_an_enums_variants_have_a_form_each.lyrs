@@ -1,0 +1,11 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ["Nothing",{"Circle":1.5},{"Pair":[1,"a"]},{"Rect":{"w":1,"h":2}}]
+//! | [Shape.Nothing, Shape.Circle(1.5), Shape.Pair(1, "a"), Shape.Rect { w = 1, h = 2 }]
+// §12 rule 53: the wire form of a variant.
+import std.json
+enum Shape :: Codable { Nothing, Circle(float), Pair(int, string), Rect { w: int, h: int } }
+let text = json.encode<Shape[]>([.Nothing, .Circle(1.5), .Pair(1, "a"), .Rect { w = 1, h = 2 }])
+println(text)
+println(json.decode<Shape[]>(text))

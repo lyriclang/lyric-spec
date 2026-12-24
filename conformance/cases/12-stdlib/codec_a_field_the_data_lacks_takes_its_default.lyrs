@@ -1,0 +1,16 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | {"a":7,"b":8,"c":null}
+//! | {"a":7,"b":null,"c":null}
+//! | type mismatch: expected an int, got null (at a)
+// §12 rule 53: the default, then `null`; a `null` in the data is a value.
+import std.json
+struct S :: Codable { a: int = 7, b: ?int = 8, c: ?int }
+println(json.encode(json.decode<S>("{}")))
+println(json.encode(json.decode<S>("{\"b\": null}")))
+try {
+    println(json.decode<S>("{\"a\": null}"))
+} catch (e: Error) {
+    println(e.message())
+}

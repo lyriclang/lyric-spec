@@ -1,0 +1,8 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [{"item_name":"a","n":1}]
+// §12 rules 53, 54: a type of another file, its `@Codec` and its defaults with it.
+import std.json
+import model { Item }
+println(json.encode(json.decode<Item[]>("[{\"item_name\": \"a\"}]")))

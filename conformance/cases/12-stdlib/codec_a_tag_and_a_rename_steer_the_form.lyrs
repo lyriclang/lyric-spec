@@ -1,0 +1,26 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [{"kind":"Ping"},{"kind":"Hello","userName":"ada"}]
+//! | {"user_name":"ada","e-mail":null}
+//! | unknown field: member 'secret_word'
+// §12 rule 53: `tag`, `rename`, `name`, `skip`, `denyUnknown`.
+import std.json
+import std.codec { Codec }
+@Codec { tag = "kind", rename = .CamelCase }
+enum Msg :: Codable { Ping, Hello { user_name: string } }
+@Codec { rename = .SnakeCase, denyUnknown = true }
+struct User :: Codable {
+    userName: string
+    @Codec { name = "e-mail" }
+    mailAddress: ?string
+    @Codec { skip = true }
+    secretWord: ?string
+}
+println(json.encode<Msg[]>([.Ping, .Hello { user_name = "ada" }]))
+println(json.encode(User { userName = "ada", mailAddress = null, secretWord = "s" }))
+try {
+    println(json.decode<User>("{\"user_name\": \"a\", \"secret_word\": \"s\"}"))
+} catch (e: Error) {
+    println(e.message())
+}

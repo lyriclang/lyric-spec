@@ -1,0 +1,16 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+//! | 2
+//! | {
+//! |   "x": 2
+//! | }
+// §12 rule 54: the type from the position; `toJson`; an indented text.
+import std.json
+struct P :: Codable { x: int }
+let p: P = json.decode("{\"x\": 2}")
+println(p.x)
+let tree = json.toJson(p)
+println(tree["x"].int() ?? 0)
+println(json.encode(p, 2))

@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | users[0].mail: type mismatch: expected a string, got a number (at users[0].mail)
+//! | users[0]: missing: field 'mail' (at users[0])
+//! | no JSON
+// §12 rules 53, 54: the path of a `DecodeError`; a text that is no JSON.
+import std.json
+import std.json { JsonError }
+import std.codec { DecodeError }
+struct User :: Codable { mail: string }
+struct Users :: Codable { users: User[] }
+for (text in ["{\"users\": [{\"mail\": 1}]}", "{\"users\": [{}]}", "{"]) {
+    try {
+        println(json.decode<Users>(text))
+    } catch (e: DecodeError) {
+        println(f"{e.path}: {e.message()}")
+    } catch (e: JsonError) {
+        println("no JSON")
+    }
+}

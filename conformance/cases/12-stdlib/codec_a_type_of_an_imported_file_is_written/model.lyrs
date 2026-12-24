@@ -1,0 +1,4 @@
+import std.codec { Codec }
+
+@Codec { rename = .SnakeCase }
+pub struct Item :: Codable { pub itemName: string, pub n: int = 1 }

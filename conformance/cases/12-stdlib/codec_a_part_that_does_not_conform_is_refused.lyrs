@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0020
+//! error: LYS-SEM0020
+//! error: LYS-SEM0020
+//! since: 1.0.0
+// §12 rule 53: a function, a time type without `std.time`, a tuple of four.
+struct F :: Codable { f: fn() -> int }
+struct D :: Codable { d: Duration }
+struct T :: Codable { t: (int, int, int, int) }

@@ -1,0 +1,14 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ["123456789012345678901234567890","2024-05-01T12:00:00Z"]
+//! | {"3":"c"}
+//! | ["1h30m0s","aGk=",true]
+// §12 rule 53: the conformances of the library's values.
+import std.json
+import std.math { BigInt }
+import std.time { Instant }
+let t = (BigInt.parse("123456789012345678901234567890"), Instant.parse("2024-05-01T12:00:00Z"))
+println(json.encode(t))
+println(json.encode([3: "c"]))
+println(json.encode((Duration.parse("90m"), "hi".bytes(), true)))

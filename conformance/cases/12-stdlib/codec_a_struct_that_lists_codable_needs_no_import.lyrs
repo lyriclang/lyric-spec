@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [{"name":"a","stars":3}]
+// §12 rules 53, 54: `Codable` is on the compiler's list and needs no import.
+import std.json
+struct Repo :: Codable { name: string, stars: int }
+let repos = json.decode<Repo[]>("[{\"name\": \"a\", \"stars\": 3}]")
+println(json.encode(repos))

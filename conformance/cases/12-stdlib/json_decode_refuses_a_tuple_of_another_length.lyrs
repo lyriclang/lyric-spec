@@ -1,0 +1,15 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | missing: element 1 of the tuple (at [1])
+//! | type mismatch: more elements than the tuple's 2 (at [2])
+//! | (1, 2)
+// §12 rule 53: a tuple's length is fixed.
+import std.json
+for (text in ["[1]", "[1, 2, 3]", "[1, 2]"]) {
+    try {
+        println(json.decode<(int, int)>(text))
+    } catch (e: Error) {
+        println(e.message())
+    }
+}

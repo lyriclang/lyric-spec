@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | {"items":[1],"next":{"items":[2],"next":null}}
+//! | true
+// §12 rule 53: a generic type, a recursive one.
+import std.json
+struct Page<T> :: Codable { items: T[], next: ?Page<T> = null }
+let p = Page<int> { items = [1], next = Page<int> { items = [2] } }
+let text = json.encode(p)
+println(text)
+println(json.encode(json.decode<Page<int>>(text)) == text)
