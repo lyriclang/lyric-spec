@@ -1,0 +1,18 @@
+//! run
+//! stdout:
+//! | 1
+//! | 2
+//! | 3
+//! | y
+//! | true
+//! since: 1.0.0
+
+// §12 rule 49: headers, arrays of tables, dotted keys and inline tables build one tree
+import std.toml
+
+let t = toml.parse("a.b = 1\n[s.sub]\nc = 2\n[[p]]\nn = \"x\"\n[p.q]\nr = { u.v = 3 }\n[[p]]\nn = \"y\"\n[s]\nd = [1,\n 2,\n]\n")
+println(t["a"]["b"].int() ?? -1)
+println(t["s"]["sub"]["c"].int() ?? -1)
+println(t["p"][0]["q"]["r"]["u"]["v"].int() ?? -1)
+println(t["p"][1]["n"].string() ?? "?")
+println(t["s"]["d"] == toml.of([1, 2]))

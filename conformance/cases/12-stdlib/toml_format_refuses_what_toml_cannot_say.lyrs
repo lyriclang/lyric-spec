@@ -1,0 +1,27 @@
+//! run
+//! stdout:
+//! | a TOML document is a table
+//! | TOML has no null at a.b[1]
+//! | a date or time that does not exist at d
+//! | nesting deeper than 256 at a[0][0][0][0][0][0][0]...
+//! since: 1.0.0
+
+// §12 rule 49: format throws TomlFormatError for a value that is no table, a Null, and a value that holds itself
+import std.toml
+import std.toml { Toml, TomlDate, TomlDatetime, TomlFormatError }
+
+fn tried(t: Toml) {
+    try {
+        toml.format(t)
+        println("written")
+    } catch (e: TomlFormatError) {
+        println(e.message())
+    }
+}
+
+tried(1)
+tried(["a": ["b": [1, null]]])
+tried(["d": Toml.Datetime(TomlDatetime.LocalDate(TomlDate { year = 2023, month = 2, day = 29 }))])
+let list: Toml[] = []
+list.push(Toml.Array(list))
+tried(["a": Toml.Array(list)])

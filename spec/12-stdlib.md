@@ -5,7 +5,7 @@
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
 format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
-`std.hash` and `std.uri` (S10a); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+`std.hash` and `std.uri` (S10a), `std.toml` (S10c); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2, the core)
 
@@ -746,6 +746,31 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     negative `n` panicking (`LYS-RT0003`) and the budget charged by `n` before anything is allocated, and
     **`randomInt(): int`**, 64 random bits, Lyric 5's `randomUint64`.
 
+49. **TOML** ([TOML 1.0.0](https://toml.io/en/v1.0.0); S10c), in **`std.toml`**, a module of no right. `enum Toml {
+    Null, String(string), Int(int), Float(float), Bool(bool), Datetime(TomlDatetime), Array(Toml[]),
+    Table(Map<string, Toml>) }` conforms to the literal protocols and is built by `From`, `Into` and `toml.of(v)`, as
+    `Json` is (rule 41); a `TomlDatetime` is `Into<Toml>` too. `t[key]` and `t[index]` give a `Toml`, **`Null`**
+    where there is none or the value is of another kind, and the methods `string()`, `int()`, `float()`, `bool()`,
+    `datetime()`, `array()` and `table()` give `?T`, `float()` an `Int`'s value too. TOML has no null: `parse` never
+    gives `Null`. **`toml.parse(text): Toml`** gives the document's `Table`, its keys in the order they are first
+    written, and accepts what TOML 1.0.0 says and nothing else, but that an integer beyond the 64 bits of an `int`
+    is refused and that a time's second is at most 59, though RFC 3339 writes a leap second as 60. A float beyond
+    its range is an infinity; a fraction of a second beyond nanoseconds is cut off; a `\r\n` in a multi-line
+    string is `\n`; a byte order mark is refused. It throws **`TomlError`** with `line`, `column` and `detail`, a
+    position as `JsonError`'s (rule 41), that of a key or a header being where it starts. A **`TomlDatetime`** is one
+    of `Offset(TomlDate, TomlTime, int)`, the offset in minutes, `Local(TomlDate, TomlTime)`,
+    `LocalDate(TomlDate)` and `LocalTime(TomlTime)`, a `TomlDate` holding `year` (0 to 9999), `month` and `day`, a
+    `TomlTime` `hour`, `minute`, `second` and `nano`; `show()` is TOML's form, an offset of 0 written `Z`, and two
+    are equal where they are of one form with equal parts. **`toml.format(t): string`** writes a document: a key
+    bare where it may be, else quoted; first the keys of a table that stand in place, then its sub-tables under
+    `[headers]` and its non-empty arrays of tables under `[[headers]]`; a sub-table holding only such has no header;
+    a table in another array is inline; a float has a `.` or an exponent, or is `inf`, `-inf` or `nan`. It throws
+    **`TomlFormatError`** with `path` and `detail` for what TOML cannot say: a value that is no `Table`, a `Null`
+    anywhere, a date or time that does not exist. Tables and arrays nest at most **256** deep, the document's table
+    being the first: deeper is a `TomlError` in `parse` and a `TomlFormatError` in `format`, which a value that
+    holds itself therefore ends with. `parse(format(t))` equals `t` for every `t` that `format` writes, a NaN
+    apart. The module is written in Script: it pays as a script does, and its work grows linearly with the text.
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
@@ -778,6 +803,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
   slightly more: Lyric 5.0's and 5.1's `DeflateWriter` writes wrong data where a block fills by itself.
 - `Digest.update` of `std.crypto` takes `Bytes` or a `string`; `randomUint64` is `randomInt`, and the random bytes
   stand in `std.crypto.system`, under the right `clock` (rules 47, 48).
+- `std.toml` (rule 49) is Script's own, not Lyric 5's: Lyric 5.0's and 5.1's parser extends inline tables, defines
+  a table twice and takes forbidden control characters, and its work grows with the square of a table's keys; this
+  one follows TOML 1.0.0 and is linear. Its value is `Toml`, shaped as `Json`, where Lyric 5 has `TomlValue` and
+  `TomlTable`, with `Null`, `[i]` and `string()` … `table()` for Lyric 5's `?TomlValue`, `at` and `asString` …
+  `asTable`, and no `path`; a `TomlDatetime` holds parts of its own, not `std.time`'s, which are of the right
+  `clock`; `format` is a function that throws where Lyric 5's `show()` writes. `decode` and `encode` come with
+  `Codable`.
 - Lyric 5's API adapted to Lyric-Script's types, plus the batteries `cli`, `csv`, `log`, `fs.glob`, and `reflect`; no `sync`, `thread`, `ffi`, `meta`, `syntax`, `build` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

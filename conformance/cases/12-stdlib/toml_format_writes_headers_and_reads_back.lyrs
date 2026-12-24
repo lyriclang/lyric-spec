@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | title = "x y"
+//! | m = [{}, 1]
+//! | 
+//! | [[servers]]
+//! | name = "a"
+//! | tags = [1, 2]
+//! | 
+//! | [[servers]]
+//! | name = "b"
+//! | 
+//! | ["a b".c]
+//! | d = 2.0
+//! | true
+//! since: 1.0.0
+
+// §12 rule 49: format writes plain keys first, then tables and arrays of tables under headers, and parse reads them back
+import std.toml
+import std.toml { Toml }
+
+let t: Toml = ["servers": [["name": "a", "tags": [1, 2]], ["name": "b"]], "title": "x y", "a b": ["c": ["d": 2.0]], "m": [[:], 1]]
+let text = toml.format(t)
+print(text)
+println(toml.parse(text) == t)

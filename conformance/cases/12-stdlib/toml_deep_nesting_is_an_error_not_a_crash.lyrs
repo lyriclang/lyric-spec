@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | parsed
+//! | 1:260
+//! | 1:1
+//! | 1:1
+//! since: 1.0.0
+
+// §12 rule 49: tables and arrays nest at most 256 deep, the document being the first
+import std.toml
+import std.toml { Toml, TomlError }
+
+fn tried(text: string) {
+    try {
+        toml.parse(text)
+        println("parsed")
+    } catch (e: TomlError) {
+        println(f"{e.line}:{e.column}")
+    }
+}
+
+tried("a = " + "[" * 255 + "]" * 255)
+tried("a = " + "[" * 100000)
+tried("a." * 100000 + "a = 1")
+tried("[" + "a." * 100000 + "a]")

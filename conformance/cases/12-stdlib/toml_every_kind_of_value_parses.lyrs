@@ -1,0 +1,34 @@
+//! run
+//! stdout:
+//! | true
+//! | c:\d
+//! | one two
+//! | 1000
+//! | 255
+//! | 8
+//! | 3
+//! | 650.0
+//! | true
+//! | true
+//! | slmihobfxy
+//! since: 1.0.0
+
+// §12 rule 49: parse gives the document as a table, each value of its kind, the keys in the order written
+import std.toml
+import std.toml { Toml }
+
+let t = toml.parse("s = \"a\\tb\"\nl = 'c:\\d'\nm = \"\"\"\none \\\n  two\"\"\"\ni = 1_000\nh = 0xff\no = 0o10\nb = 0b11\nf = 6.5e2\nx = -inf\ny = true\n")
+println(t["s"].string() == "a\tb")
+println(t["l"].string() ?? "?")
+println(t["m"].string() ?? "?")
+for (k in ["i", "h", "o", "b"]) {
+    println(t[k].int() ?? -1)
+}
+println(t["f"].float() ?? 0.0)
+println((t["x"].float() ?? 0.0) < 0.0)
+println(t["y"].bool() ?? false)
+var keys = ""
+for ((k, _) in t.table() ?? Map<string, Toml>.new()) {
+    keys += k
+}
+println(keys)

@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | x
+//! | none
+//! | -1
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §12 rule 49: an index gives Null where there is nothing, so that a chain of them never panics
+import std.toml
+import std.toml { Toml }
+
+let data = toml.parse("[a]\nb = \"x\"\n")
+println(data["a"]["b"].string() ?? "none")
+println(data["no"]["b"].string() ?? "none")
+println(data["no"]["b"][3]["c"].int() ?? -1)
+println(data["no"] == Toml.Null)
+println(data["a"][0] == Toml.Null)

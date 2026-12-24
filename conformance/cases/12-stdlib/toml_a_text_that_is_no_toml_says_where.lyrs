@@ -1,0 +1,43 @@
+//! run
+//! stdout:
+//! | 1:5
+//! | 1:5
+//! | 1:7
+//! | 2:1
+//! | 2:1
+//! | 1:7
+//! | 1:12
+//! | 1:5
+//! | 1:5
+//! | 1:5
+//! | 1:1
+//! | 1:9
+//! | 1:3
+//! since: 1.0.0
+
+// §12 rule 49: parse throws TomlError with the line and the column, from 1, columns in characters
+import std.toml
+import std.toml { Toml, TomlError }
+
+fn tried(text: string) {
+    try {
+        toml.parse(text)
+        println("parsed")
+    } catch (e: TomlError) {
+        println(f"{e.line}:{e.column}")
+    }
+}
+
+tried("a = 01")
+tried("a = \"x\ny\"")
+tried("a = \"\\x41\"")
+tried("a = 1\na = 2")
+tried("[t]\n[t]")
+tried("a = 1 b = 2")
+tried("a = {x = 1,}")
+tried("a = 1979-02-29")
+tried("a = 07:32:60")
+tried("a = 9223372036854775808")
+tried("é = 1")
+tried("a = 'é' x")
+tried("# \u{7F}")
