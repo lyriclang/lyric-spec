@@ -1,0 +1,16 @@
+//! run
+//! stdout:
+//! | (1, 2)
+//! | (1, ("a", 2.5), [true])
+//! | (1, "z")
+//! | [(1, 'c')]
+//! since: 1.0.0
+// §3 (tuples): a tuple behind `Debug` has the text of its own parts, nested ones and a type parameter's included.
+let d: Debug = (1, 2)
+println(d.debug())
+let e: Debug = (1, ("a", 2.5), [true])
+println(e.debug())
+fn text<T :: Debug>(x: T): string = x.debug()
+println(text((1, "z")))
+let l: Debug = [(1, 'c')]
+println(l.debug())
