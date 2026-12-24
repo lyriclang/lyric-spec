@@ -1,0 +1,61 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | P { a = P { a = 3 } }
+//! | P { a = P { a = P { a = 3 } } }
+//! | [P { a = 3 }]
+//! | [P { a = P { a = 3 } }]
+//! | P { a = P { a = 3 } }
+//! | (P { a = P { a = 3 } }, 3)
+//! | P { a = P { a = 3 } }
+//! | d
+//! | E.Some(E.Some(3))
+//! | 3
+//! | E.Some([C { a = 3 }])
+// §05: a static member reached through a type parameter is the member of the type the parameter stands
+// for, however deep its arguments nest.
+interface Rd {
+    static fn read(): Self
+    static fn tag(): string = "d"
+}
+extend int :: Rd {
+    static fn read(): int = 3
+}
+extend<T :: [Rd]> T[] :: Rd {
+    static fn read(): T[] = [T.read()]
+}
+extend<T :: [Rd]> ?T :: Rd {
+    static fn read(): ?T = T.read()
+}
+extend<A :: [Rd], B :: [Rd]> (A, B) :: Rd {
+    static fn read(): (A, B) = (A.read(), B.read())
+}
+struct P<T :: [Rd]> :: Rd {
+    a: T
+    static fn read(): P<T> = P<T> { a = T.read() }
+}
+enum E<T :: [Rd]> :: Rd {
+    Some(T)
+    static fn read(): E<T> = .Some(T.read())
+}
+class C<T :: [Rd]> :: Rd {
+    a: T
+    static fn read(): C<T> = C<T> { a = T.read() }
+}
+fn get<T :: Rd>(): T = T.read()
+fn late<T :: Rd>(): T {
+    let f = () => T.read()
+    return f()
+}
+fn tag<T :: Rd>(): string = T.tag()
+println(get<P<P<int>>>())
+println(get<P<P<P<int>>>>())
+println(get<P<int>[]>())
+println(get<P<P<int>>[]>())
+println(get<?P<P<int>>>())
+println(get<(P<P<int>>, int)>())
+println(late<P<P<int>>>())
+println(tag<P<P<int>>>())
+println(get<E<E<int>>>())
+println(get<C<C<int>>>().a.a)
+println(get<P<E<C<int>[]>>>().a)
