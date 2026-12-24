@@ -1,0 +1,8 @@
+import std.reflect { OnFunction }
+
+struct Route :: [OnFunction] {
+    path: string,
+}
+
+let root = "/"
+let home: string = root

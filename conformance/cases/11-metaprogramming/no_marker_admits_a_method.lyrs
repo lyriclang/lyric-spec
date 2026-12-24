@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0065
+//! since: 1.0.0
+// §11 rules 2 and 5: there is no marker for methods.
+import std.reflect { OnAny }
+
+struct Note :: [OnAny] { }
+
+class Counter {
+    @Note
+    fn one(): int = 1
+}

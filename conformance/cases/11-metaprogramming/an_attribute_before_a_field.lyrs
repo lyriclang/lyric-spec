@@ -1,7 +1,7 @@
 //! check
-//! error: LYS-PAR0042
+//! error: LYS-SEM0011
 //! since: 1.0.0
-// §11 rule 1: in a body an attribute stands before a method; a field carries none.
+// §11 rule 1: a field takes attributes, so its attribute's name is what is checked.
 struct Point {
     @Frobnicate
     x: int

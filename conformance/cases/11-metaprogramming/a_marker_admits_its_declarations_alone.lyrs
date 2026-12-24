@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0065
+//! since: 1.0.0
+// §11 rule 5: no marker of the struct admits a struct here.
+import std.reflect { OnFunction }
+
+struct Route :: [OnFunction] { }
+
+@Route
+struct Point {
+    x: int,
+}

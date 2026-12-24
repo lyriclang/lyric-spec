@@ -1,0 +1,15 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ok
+// §11 rules 3 and 6: the attribute and its argument by names another module gives.
+import web
+import web { home as start, Route }
+
+@Route(start)
+fn a() { }
+
+@web.Route(web.home)
+fn b() { }
+
+println("ok")

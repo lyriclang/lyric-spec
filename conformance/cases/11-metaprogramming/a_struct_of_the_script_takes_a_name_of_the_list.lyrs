@@ -1,0 +1,15 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 7
+// §11 rule 3: `Migrate` in scope is the script's struct, and the function stays an ordinary one.
+import std.reflect { OnFunction }
+
+struct Migrate :: [OnFunction] {
+    step: int,
+}
+
+@Migrate(1)
+fn seven(): int = 7
+
+println(seven())

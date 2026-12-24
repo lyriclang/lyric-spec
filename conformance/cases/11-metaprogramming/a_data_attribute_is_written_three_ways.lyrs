@@ -1,0 +1,27 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | served
+// §11 rules 2 and 4: a struct with a marker, its fields written, one value in parentheses, or none.
+import std.reflect { OnFunction }
+
+struct Route :: [OnFunction] {
+    path: string,
+    method: string = "GET",
+}
+
+struct Open :: [OnFunction] {
+    reason: string = "",
+}
+
+@Route { path = "/a", method = "PUT" }
+fn a() { }
+
+@Route("/b") fn b() { }
+
+@Open
+fn c() {
+    println("served")
+}
+
+c()

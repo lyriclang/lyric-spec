@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0001
+//! since: 1.0.0
+// §11 rule 4: the ordinary rules of an initializer.
+import std.reflect { OnFunction }
+
+struct Retry :: [OnFunction] {
+    times: int,
+}
+
+@Retry("three")
+fn a() { }

@@ -1,0 +1,16 @@
+//! check
+//! error: LYS-SEM0066
+//! since: 1.0.0
+// §11 rule 6: nothing runs to make an argument.
+import std.reflect { OnFunction }
+
+struct Retry :: [OnFunction] {
+    times: int,
+}
+
+fn three(): int = 3
+
+let times = three()
+
+@Retry(times)
+fn a() { }

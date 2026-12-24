@@ -1,0 +1,25 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 2
+// §11 rules 1 and 2: a field, a variant and a named field of a variant take attributes.
+import std.reflect { OnAny }
+
+struct Note :: [OnAny] {
+    text: string,
+}
+
+@Note("a type")
+struct Point {
+    @Note("a field") x: int,
+    @Note("another")
+    y: int,
+}
+
+enum Shape {
+    @Note("a variant") Dot
+    Line { @Note("a named field") length: int }
+}
+
+let p = Point { x = 1, y = 2 }
+println(p.y)

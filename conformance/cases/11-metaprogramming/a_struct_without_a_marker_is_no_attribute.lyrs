@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0065
+//! since: 1.0.0
+// §11 rules 2 and 5: a struct is an attribute by its marker alone.
+struct Route { }
+
+@Route
+fn f() { }
