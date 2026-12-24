@@ -44,8 +44,9 @@
    in another module.
 5. **Refusals.** No marker admits the declaration, the struct has none, or the name is a type that
    is no struct or has type parameters: `LYS-SEM0065`, naming the markers the struct has and the one
-   it would need. A data attribute on a generic function, type, enum or interface, or on a field or
-   a variant of one: `LYS-SEM0067`. One attribute type twice on a declaration, under one name or
+   it would need. A data attribute on a generic declaration, or on a field or a variant of one, is as on any other:
+   an argument is a constant and depends on no type parameter, and reflection shows it on every instance (Script's
+   deviation from Lyric 5, which refuses it with `LYR-SEM0067`). One attribute type twice on a declaration, under one name or
    two: `LYS-SEM0068`.
 6. **An argument is a constant**: a literal (a string without holes, `null`, `b"…"`, `re"…"`), a
    negated number, a list or a tuple of constants, a variant without a payload, or a top-level
@@ -128,6 +129,7 @@
 - No `comptime`, no macros, no `inline fn` ([02 W](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
 - A data attribute's argument is a constant as rule 6 names them, not a value computed while the program compiles
   (Lyric 5 [§11 rule 5](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md)): Script has no `comptime` ([02 W](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
+- A data attribute stands on a generic declaration too (rule 5); Lyric 5 refuses it.
 - Fewer markers than Lyric 5's rule 4: none for a module, a method, a parameter, an alias or an `extend` block, no
   sets but `OnAny`, and no attributes before those declarations; the markers are in `std.reflect`, not in the prelude.
 - Read-only reflection at run time; a module's function as a value of its written function type (`value<F>()`, rule

@@ -1,0 +1,62 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Page<int> [Tag { n = 1 }]
+//! |   items [Tag { n = 2 }]
+//! | Page<string> [Tag { n = 1 }]
+//! |   items [Tag { n = 2 }]
+//! | Box<int> [Tag { n = 3 }]
+//! |   x [Tag { n = 4 }]
+//! | Maybe<int> [Tag { n = 5 }]
+//! |   Some [Tag { n = 6 }]
+//! |     0 []
+//! |   No []
+//! |     why [Tag { n = 7 }]
+//! | Holds<int> [Tag { n = 8 }]
+//! | [Tag { n = 9 }]
+//! | Page<float> [Tag { n = 1 }]
+//! |   items [Tag { n = 2 }]
+//! | Page<string> [Tag { n = 1 }]
+//! |   items [Tag { n = 2 }]
+// §11 rule 5: an argument is a constant, the same for every instance of a generic declaration.
+import std.reflect { OnAny, TypeInfo }
+import std.reflect
+struct Tag :: OnAny { n: int }
+
+@Tag(1)
+struct Page<T> {
+    @Tag(2)
+    items: T[]
+}
+@Tag(3)
+class Box<T> { @Tag(4) x: T }
+@Tag(5)
+enum Maybe<T> {
+    @Tag(6)
+    Some(T)
+    No { @Tag(7) why: T }
+}
+@Tag(8)
+interface Holds<T> { fn get(): T }
+@Tag(9)
+fn first<T>(x: T): T = x
+
+fn show(t: TypeInfo) {
+    println(f"{t.name} {t.attributes()}")
+    for (f in t.fields()) { println(f"  {f.name} {f.attributes()}") }
+    for (v in t.variants()) {
+        println(f"  {v.name} {v.attributes()}")
+        for (f in v.fields()) { println(f"    {f.name} {f.attributes()}") }
+    }
+}
+show(TypeInfo.of<Page<int>>())
+show(TypeInfo.of<Page<string>>())
+show(TypeInfo.of<Box<int>>())
+show(TypeInfo.of<Maybe<int>>())
+show(TypeInfo.of<Holds<int>>())
+for (f in reflect.module().functions()) {
+    if (f.name == "first") { println(f.attributes()) }
+}
+fn via<T>(x: T) { show(TypeInfo.of<Page<T>>()) }
+via(1.5)
+via("s")
