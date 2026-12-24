@@ -754,6 +754,9 @@ next section's.
    at its first error, a loop that leaves it early closes it ([07 §2](07-statements.md) rule 7),
    and so does `close()`. After its end or an error it gives no more; after `close()` a call
    throws `Closed`, and what it had read ahead is not given.
+8. **A path holds no NUL byte.** The system reads a path to its first one, so every function of
+   `std.fs` that takes a path — the next section's too — refuses such a path (`InvalidInput`)
+   before the system sees it, and `exists` answers `false`: nothing is made, removed or read.
 
 ## Directories
 
