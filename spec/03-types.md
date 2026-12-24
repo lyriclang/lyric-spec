@@ -133,7 +133,9 @@ values, generics and `with` (S3) written; the rest a skeleton, written with the 
    table; every other type has a copy of its own (11 Gen). The arguments are not lost to the
    sharing: what a shared copy builds is of the exact type its arguments make — `wrap(Foo { })`
    of `fn wrap<T>(x: T): Box<T>` is a `Box<Foo>` —, and `x is T` on an interface value tests the
-   argument, as in Lyric 5's copy for it — in a lambda of the copy too.
+   argument, as in Lyric 5's copy for it — in a lambda of the copy too. A type built of the arguments is the type
+   written: `T[]`, `?T`, `(T, int)`, `fn(T) -> T` or `Box<T[]>` passed on to another generic are that type there, for
+   `is` and `TypeInfo.of` (11) alike.
 13. **`with`.** Lyric 5 §2.5 applies as written: `p with { x = 3, pos.y = 4 }` is a copy of
    the struct `p` with the named fields replaced, its values left to right over the old `p`, after
    `p` itself; a path reaches into the structs `p` holds; on a class, a tuple or an enum refused

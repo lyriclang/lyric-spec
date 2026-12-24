@@ -1,0 +1,18 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true true true true
+//! | false false
+// §3: in a generic function `is` tests against the type written, its type parameters those of the
+// call, however deep the type is built of them.
+struct P { a: int }
+struct Box<T> { item: T }
+
+fn isA<T>(y: Any): bool = y is T
+fn list<T>(t: T, y: Any): bool = isA<T[]>(y)
+fn lists<T>(t: T, y: Any): bool = isA<T[][]>(y)
+fn boxed<T>(t: T, y: Any): bool = isA<Box<T[]>>(y)
+
+let p = P { a = 1 }
+println(f"{list(p, [p])} {lists(p, [[p]])} {boxed(p, Box { item = [p] })} {list(1, [2])}")
+println(f"{list(p, [1])} {boxed(1, Box { item = [p] })}")
