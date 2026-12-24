@@ -92,7 +92,8 @@
 15. **A reload** ([§17 rule 11](17-host.md)) leaves a `TypeInfo`, a `Field` and a `Variant` as they were: they say
     what the type was. `get` reads a value of the new version's type of the same name where it has the field with the
     same name and type, and panics otherwise. `attributes()` answers from the running version — the type of the same
-    module and name, the field or variant of the same name in it — and panics (`LYS-RT0007`) only where that is gone.
+    module and name, the field or variant of the same name in it — and panics (`LYS-RT0007`) where that is gone, or
+    where nothing in the new version asks for that type or module any more.
     A `TypeInfo` is `Equatable` and `Hashable`: equal ones hash alike.
 
 ## Written (S10d, names of enums and functions of a module)
