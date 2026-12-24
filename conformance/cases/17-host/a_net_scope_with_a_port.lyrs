@@ -1,0 +1,37 @@
+//! run
+//! option: --allow=net=127.0.0.1:1
+//! stdout:
+//! | refused outside outside
+//! since: 1.0.0
+
+// §17 rule 6: a scope with a port gives that port alone, and port 0 is none of them
+import std.net { SocketAddr, TcpListener, TcpStream, resolve }
+
+fn said(f: fn() -> void): string {
+    try {
+        f()
+        return "ok"
+    } catch (e: IoError) {
+        if (e.kind == IoErrorKind.PermissionDenied && e.message().contains("outside the scopes this run was given")) {
+            return "outside"
+        }
+        return if (e.kind == IoErrorKind.ConnectionRefused) "refused" else e.message()
+    } catch (e: Cancelled) {
+        return "cancelled"
+    }
+}
+
+fn bind(address: string): string = said(() => {
+    using let listener = TcpListener.bind(SocketAddr.parse(address))
+})
+
+fn connect(address: string): string = said(() => {
+    using let stream = withTimeout(Duration.ofSecs(30), () => TcpStream.connect(SocketAddr.parse(address)))
+})
+
+fn name(host: string): string = said(() => {
+    resolve(host)
+})
+
+name("x.invalid")
+println(f"{connect("127.0.0.1:1")} {connect("127.0.0.1:2")} {bind("127.0.0.1:0")}")

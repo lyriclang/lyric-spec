@@ -1,0 +1,40 @@
+//! run
+//! option: --allow=net=127.0.0.1
+//! stdout:
+//! | ok refused
+//! | outside outside
+//! | outside ok
+//! since: 1.0.0
+
+// §17 rule 6: a scope of an address gives that address, at every port
+import std.net { SocketAddr, TcpListener, TcpStream, resolve }
+
+fn said(f: fn() -> void): string {
+    try {
+        f()
+        return "ok"
+    } catch (e: IoError) {
+        if (e.kind == IoErrorKind.PermissionDenied && e.message().contains("outside the scopes this run was given")) {
+            return "outside"
+        }
+        return if (e.kind == IoErrorKind.ConnectionRefused) "refused" else e.message()
+    } catch (e: Cancelled) {
+        return "cancelled"
+    }
+}
+
+fn bind(address: string): string = said(() => {
+    using let listener = TcpListener.bind(SocketAddr.parse(address))
+})
+
+fn connect(address: string): string = said(() => {
+    using let stream = withTimeout(Duration.ofSecs(30), () => TcpStream.connect(SocketAddr.parse(address)))
+})
+
+fn name(host: string): string = said(() => {
+    resolve(host)
+})
+
+println(f"{bind("127.0.0.1:0")} {connect("127.0.0.1:1")}")
+println(f"{connect("127.0.0.2:1")} {bind("[::1]:0")}")
+println(f"{name("localhost")} {name("127.0.0.1")}")

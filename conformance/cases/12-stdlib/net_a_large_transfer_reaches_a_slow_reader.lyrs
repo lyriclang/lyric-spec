@@ -1,0 +1,40 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | 4000000 16
+//! since: 1.0.0
+
+// §12 rule 50: `writeAll` writes more than the system takes at once, waiting while the reader is behind
+import std.net { SocketAddr, TcpListener, TcpStream }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let listener = TcpListener.bind(any())
+let sink = spawn((): string => {
+    using let s = listener.accept()
+    let chunk = Bytes.zeroed(65536)
+    var total = 0
+    var marks = 0
+    loop {
+        let n = s.read(chunk)
+        if (n == 0) {
+            return f"{total} {marks}"
+        }
+        // every 250000th byte is a one
+        var k = (250000 - total % 250000) % 250000
+        while (k < n) {
+            marks += chunk[k]
+            k += 250000
+        }
+        total += n
+        sleep(Duration.ofMillis(1))
+    }
+})
+let big = Bytes.zeroed(4000000)
+for (k in 0..16) {
+    big[k * 250000] = 1
+}
+let client = TcpStream.connect(listener.localAddr())
+withTimeout(Duration.ofSecs(60), () => client.writeAll(big))
+client.close()
+println(withTimeout(Duration.ofSecs(60), () => sink.await()))

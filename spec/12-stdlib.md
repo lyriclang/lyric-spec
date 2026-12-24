@@ -5,7 +5,7 @@
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
 format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
-`std.hash` and `std.uri` (S10a), `std.toml` (S10c); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.net` (S10f); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2, the core)
 
@@ -771,6 +771,33 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     holds itself therefore ends with. `parse(format(t))` equals `t` for every `t` that `format` writes, a NaN
     apart. The module is written in Script: it pays as a script does, and its work grows linearly with the text.
 
+50. **The network** (Lyric 5 12 §`std.net`; [01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S10f), in **`std.net`**, a module of the right `net`
+    ([17 rule 1](17-host.md)). **Addresses:** `enum IpAddr { V4(int, int, int, int), V6(int, int, int, int, int,
+    int, int, int) }` and `struct SocketAddr { ip: IpAddr, port: int }`, both equal by their parts, hashable, `Display`,
+    `Debug` and `Parse`, their text forms Lyric 5's, an IPv6 address as RFC 5952 writes it and in brackets before a
+    port. `int` being wider than an address's parts and ports, a value may hold a part outside 0 to 255 (version 4) or
+    0 to 65535 (version 6), or a port outside 0 to 65535: it is refused where it is used to bind, connect or send, an
+    `IoError` of kind `InvalidInput`; `parse` gives no such value. **TCP:** **`TcpListener.bind(addr)`** (port 0 asks
+    for a free one), `accept(): TcpStream`, `localAddr()`, `close()`. **`TcpStream.connect(addr)`**, a `Reader`, a
+    `Writer` and a `Closeable`: `read`, `write`, `writeAll`, `shutdown(how)` with `enum Shutdown { Read, Write, Both }`,
+    `setNoDelay(on)`, `peerAddr()`, `localAddr()`, `close()`. **UDP:** **`UdpSocket.bind(addr)`**,
+    `sendTo(from, addr): int`, `recvFrom(into): (int, SocketAddr)`, `localAddr()`, `close()`. **Names:**
+    **`resolve(host): IpAddr[]`**. Failures are `IoError`s, those of `bind`, `connect`, `sendTo` and `resolve` with the
+    address or name as `path`. One `read`, `write` or `recvFrom` moves at most 65536 bytes.
+
+    `connect`, `accept`, `read`, `write`, `sendTo`, `recvFrom`, `bind` and `resolve` let the other tasks go on. A
+    cancel ends the wait of all but `bind` and `resolve`, after which it shows at the task's next wait. A call ended
+    by a cancel **took nothing**: no byte, datagram or connection is lost to it — what had arrived is the next
+    call's —, and a `connect` leaves no socket; a `writeAll` may have written its earlier pieces. A call that had
+    already done its work when the cancel came gives its result. `close` ends the wait of every task on the socket with
+    `Closed`, as every later call is but `close`, which then does nothing. **One task at a time waits** in `accept`,
+    `read` or `recvFrom` of a socket; a second is refused with `InvalidInput`. Tasks that write or send wait their
+    turn; the pieces of two `writeAll`s may interleave.
+
+    The instance's end — a script's `exit`, a host's abort or close — closes the sockets still open and ends the
+    waits on them; a call the budget halted keeps them for `resume`. Waiting costs no fuel; the bytes moved are
+    charged as `std.fs`'s are. Under scopes of `net` a call reaches only what [17 rule 6](17-host.md) says.
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
@@ -811,5 +838,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
   `clock`; `format` is a function that throws where Lyric 5's `show()` writes. `decode` and `encode` come with
   `Codable`.
 - Lyric 5's API adapted to Lyric-Script's types, plus the batteries `cli`, `csv`, `log`, `fs.glob`, and `reflect`; no `sync`, `thread`, `ffi`, `meta`, `syntax`, `build` ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- `std.net` (rule 50): `resolve` gives an `IpAddr[]`, the parts of an address and its port are `int`, and the calls take
+  `Bytes`. Where Lyric 5 leaves a second task that reads a socket undefined, it is refused here, and writers wait their
+  turn; `writeAll` is the stream's own, linear in what it writes.
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

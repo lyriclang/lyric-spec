@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-CLI0007
+//! exit: 2
+//! option: --allow=net=localhost:0
+//! since: 1.0.0
+// §17 rule 6: a scope of `net` is `HOST` or `HOST:PORT`, the port 1 to 65535
+println(1)

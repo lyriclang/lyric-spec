@@ -1,0 +1,37 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | 192.0.2.1:8080
+//! | [2001:db8::1:0:0:1]:443
+//! | ::ffff:192.0.2.1
+//! | invalid
+//! | invalid
+//! | true 1
+//! | refused
+//! since: 1.0.0
+
+// §12 rule 50: the text forms of addresses (RFC 5952), their equality and hash; a port outside 0 to 65535 is refused
+// where the address is used
+import std.net { IpAddr, SocketAddr, TcpListener }
+
+println(SocketAddr.parse("192.0.2.1:8080"))
+println(SocketAddr.parse("[2001:DB8:0:0:1:0:0:1]:443"))
+println(IpAddr.V6(0, 0, 0, 0, 0, 65535, 49152, 513))
+for (text in ["192.0.2.01", "::1:65536"]) {
+    try {
+        println(SocketAddr.parse(text))
+    } catch (e: ParseError) {
+        println("invalid")
+    }
+}
+let address = SocketAddr { ip = IpAddr.V4(127, 0, 0, 1), port = 80 }
+let seen = Map<SocketAddr, int>.new()
+seen[address] = 1
+println(f"{address == SocketAddr.parse("127.0.0.1:80")} {seen[SocketAddr.parse("127.0.0.1:80")]}")
+try {
+    using let listener = TcpListener.bind(SocketAddr { ip = IpAddr.V4(127, 0, 0, 1), port = 65536 })
+} catch (e: IoError) {
+    if (e.kind == IoErrorKind.InvalidInput) {
+        println("refused")
+    }
+}

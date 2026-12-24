@@ -1,0 +1,28 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | 0
+//! | late
+//! | broken
+//! since: 1.0.0
+
+// §12 rule 50: `shutdown` ends one half: the other end reads to its end and still writes, and this end still reads
+import std.net { Shutdown, SocketAddr, TcpListener, TcpStream }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let listener = TcpListener.bind(any())
+let client = TcpStream.connect(listener.localAddr())
+let server = listener.accept()
+client.shutdown(Shutdown.Write)
+println(withTimeout(Duration.ofSecs(30), () => server.read(Bytes.zeroed(4))))
+server.writeString("late")
+server.close()
+println(withTimeout(Duration.ofSecs(30), () => client.readToString()))
+try {
+    client.writeString("x")
+    println("written")
+} catch (e: IoError) {
+    println("broken")
+}
+client.close()

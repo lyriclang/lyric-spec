@@ -1,0 +1,28 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | echo hello
+//! | 5
+//! | 0
+//! since: 1.0.0
+
+// §12 rule 50: a listener at a free port, a task that accepts, and a client; the end of what the client writes is the
+// server's end of stream, and what the server writes before it closes is the client's to read to its end
+import std.net { Shutdown, SocketAddr, TcpListener, TcpStream }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let listener = TcpListener.bind(any())
+let server = spawn((): int => {
+    using let s = listener.accept()
+    let got = s.readToString()
+    s.writeString("echo " + got)
+    return got.length()
+})
+let client = withTimeout(Duration.ofSecs(30), () => TcpStream.connect(listener.localAddr()))
+client.writeString("hello")
+client.shutdown(Shutdown.Write)
+println(withTimeout(Duration.ofSecs(30), () => client.readToString()))
+println(withTimeout(Duration.ofSecs(30), () => server.await()))
+println(client.read(Bytes.zeroed(4)))
+client.close()

@@ -1,0 +1,9 @@
+//! run
+//! exit: 2
+//! stderr-has: LYS-CAP0001
+//! since: 1.0.0
+
+// §12 rule 50: of the right `net`
+import std.net { IpAddr }
+
+println(IpAddr.parse("127.0.0.1"))

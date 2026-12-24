@@ -1,0 +1,39 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | accept cancelled
+//! | read cancelled
+//! | kept
+//! since: 1.0.0
+
+// §12 rule 50: a cancel ends the wait of `accept` and of `read`, which took nothing: the listener and the stream
+// serve the next call as before
+import std.net { SocketAddr, TcpListener, TcpStream }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let listener = TcpListener.bind(any())
+let accepting = spawn((): void => {
+    using let s = listener.accept()
+})
+sleep(Duration.ofMillis(10))
+accepting.cancel()
+try {
+    accepting.await()
+} catch (e: Cancelled) {
+    println("accept cancelled")
+}
+let client = TcpStream.connect(listener.localAddr())
+let server = withTimeout(Duration.ofSecs(30), () => listener.accept())
+let reading = spawn((): int => server.read(Bytes.zeroed(8)))
+sleep(Duration.ofMillis(10))
+reading.cancel()
+try {
+    reading.await()
+} catch (e: Cancelled) {
+    println("read cancelled")
+}
+client.writeString("kept")
+client.close()
+println(withTimeout(Duration.ofSecs(30), () => server.readToString()))
+server.close()

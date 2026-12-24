@@ -1,0 +1,25 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | 4 true
+//! | pi true
+//! since: 1.0.0
+
+// §12 rule 50: a datagram goes whole and comes with its sender; of one longer than the bytes given, the rest is lost
+import std.net { SocketAddr, UdpSocket }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let one = UdpSocket.bind(any())
+let other = UdpSocket.bind(any())
+let server = spawn((): void => {
+    let into = Bytes.zeroed(64)
+    let (n, from) = other.recvFrom(into)
+    other.sendTo(into[0..n], from)
+})
+let sent = one.sendTo(b"ping", other.localAddr())
+println(f"{sent} {one.localAddr().port > 0}")
+let into = Bytes.zeroed(2)
+let (n, from) = withTimeout(Duration.ofSecs(30), () => one.recvFrom(into))
+println(f"{string.fromUtf8(into)} {from == other.localAddr()}")
+server.await()

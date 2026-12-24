@@ -98,8 +98,17 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    `PermissionDenied`, saying it lies outside the scopes this run was given. A temporary file or
    directory lies outside every scope. Scopes are checked when a call is made; the class is checked
    when the program is loaded (rule 1). Scopes bind the script's own calls, not a program it starts
-   (`process`). The scopes of `net` are kept, and checked from the milestone that brings the
-   network.
+   (`process`). A scope of `net`
+   (S10f) is `HOST` or `HOST:PORT`, the host a name or an IP address, an IPv6 address in brackets where a port
+   follows (`[::1]:80`), the port 1 to 65535; another is `LYS-CLI0007`, and a host that gives it is refused when it
+   loads. `TcpStream.connect`, `UdpSocket.sendTo` and both `bind`s are checked at the address they name, `resolve` at
+   the name. An address lies in a scope whose host is that address, or whose host is a name that has resolved to it in
+   this run — the names of the scopes resolved when an address is first checked, what `resolve` gives for them counting
+   too —; a scope without a port counts for every port, one with a port for that port alone, so that `bind` at port 0
+   needs a scope without one. `resolve` reaches a name a scope names, compared without case, or the text of an address
+   that is a scope's. `accept`, `recvFrom` and the calls on an open stream are not checked; to answer a datagram the
+   sender's address must lie in a scope. What lies outside is an `IoError` of kind `PermissionDenied`, worded as that
+   of a file.
 
 ## Written (S9, reload)
 

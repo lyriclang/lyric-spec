@@ -1,0 +1,24 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | [IpAddr.V4(127, 0, 0, 1)]
+//! | true
+//! since: 1.0.0
+
+// §12 rule 50: `resolve` of a name, of an address's own text, and of the empty name
+import std.net { IpAddr, resolve }
+
+var loopback = false
+for (ip in resolve("localhost")) {
+    if (ip == IpAddr.parse("127.0.0.1") || ip == IpAddr.parse("::1")) {
+        loopback = true
+    }
+}
+println(loopback)
+println(resolve("127.0.0.1"))
+try {
+    resolve("")
+} catch (e: IoError) {
+    println(e.kind == IoErrorKind.InvalidInput)
+}

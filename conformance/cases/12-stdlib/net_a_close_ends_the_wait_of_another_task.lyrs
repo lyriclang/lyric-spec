@@ -1,0 +1,57 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | second reader true
+//! | accept true
+//! | read true
+//! | receive true
+//! | after true
+//! since: 1.0.0
+
+// §12 rule 50: one task waits to read a socket at a time, and a second is refused; `close` ends another task's wait
+// with `Closed`, and a call after it is `Closed` as well
+import std.net { SocketAddr, TcpListener, TcpStream, UdpSocket }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+fn closed(f: fn() -> void): bool {
+    try {
+        f()
+        return false
+    } catch (e: IoError) {
+        return e.kind == IoErrorKind.Closed
+    } catch (e: Cancelled) {
+        return false
+    }
+}
+
+let listener = TcpListener.bind(any())
+let client = TcpStream.connect(listener.localAddr())
+let server = listener.accept()
+let udp = UdpSocket.bind(any())
+let accepting = spawn((): bool => closed(() => {
+    using let s = listener.accept()
+}))
+let reading = spawn((): bool => closed(() => {
+    server.read(Bytes.zeroed(8))
+}))
+let receiving = spawn((): bool => closed(() => {
+    udp.recvFrom(Bytes.zeroed(8))
+}))
+sleep(Duration.ofMillis(20))
+try {
+    server.read(Bytes.zeroed(8))
+} catch (e: IoError) {
+    println(f"second reader {e.kind == IoErrorKind.InvalidInput}")
+}
+listener.close()
+server.close()
+udp.close()
+println(f"accept {withTimeout(Duration.ofSecs(30), () => accepting.await())}")
+println(f"read {withTimeout(Duration.ofSecs(30), () => reading.await())}")
+println(f"receive {withTimeout(Duration.ofSecs(30), () => receiving.await())}")
+let after = closed(() => {
+    listener.localAddr()
+})
+println(f"after {after}")
+client.close()

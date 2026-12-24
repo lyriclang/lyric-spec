@@ -1,0 +1,20 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true true
+//! since: 1.0.0
+
+// §12 rule 50: a connection to a port no listener holds is `ConnectionRefused`, with the address as its path
+import std.net { SocketAddr, TcpListener, TcpStream }
+
+fn any(): SocketAddr = SocketAddr.parse("127.0.0.1:0")
+
+let listener = TcpListener.bind(any())
+let address = listener.localAddr()
+listener.close()
+try {
+    using let client = withTimeout(Duration.ofSecs(30), () => TcpStream.connect(address))
+    println("connected")
+} catch (e: IoError) {
+    println(f"{e.kind == IoErrorKind.ConnectionRefused} {e.path == address.show()}")
+}
