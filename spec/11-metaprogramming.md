@@ -55,6 +55,8 @@ design documents decide.
    literal that a literal protocol would build — a `Json` or a `Set` from a literal, a type of the
    program from a string — is `LYS-SEM0066` too. The value of a `let` is what its declaration
    writes: what a list it holds has taken since is not part of the attribute.
+   Since each `let` stands for its value, one attribute's constants have at most 10000 parts — literals, lists,
+   tuples, names — and go through at most 100 `let`s; more is `LYS-SEM0066`.
 7. An attribute runs nothing and reaches nothing: a program with data attributes does what it does
    without them. Reflection reads them (the next part of S10).
 

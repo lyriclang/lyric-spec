@@ -1,0 +1,20 @@
+//! run
+//! stdout:
+//! | 1
+//! | closed
+//! since: 1.0.0
+
+// §06 rule 11: `using let` as a script's first statement sees the script's imports as any other statement does
+import std.collections { Deque }
+
+using let held = Held { items = Deque<int>.new() }
+held.items.pushBack(3)
+println(held.items.length())
+
+class Held :: Closeable {
+    items: Deque<int>
+
+    fn close(): void {
+        println("closed")
+    }
+}
