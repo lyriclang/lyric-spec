@@ -1,0 +1,44 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! | HTTP/1.1 400 Bad Request
+//! since: 1.0.0
+
+// §12 rule 51: a request a server cannot take one way alone is answered 400, and the connection closed
+import std.net { Shutdown, SocketAddr, TcpStream }
+import std.net.http { Response, Server }
+
+fn raw(to: SocketAddr, text: string): string {
+    using let s = TcpStream.connect(to)
+    s.writeString(text)
+    s.shutdown(Shutdown.Write)
+    return withTimeout(Duration.ofSecs(30), () => s.readToString())
+}
+
+fn line(reply: string): string = reply.splitOnce("\r\n")?.0 ?? reply
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+let serving = spawn { server.serve((r) => Response.withText("ok")) }
+let post = "POST / HTTP/1.1\r\nHost: a\r\n"
+for (request in [
+    post + "Content-Length: 1\r\nContent-Length: 2\r\n\r\nab",
+    post + "Content-Length: 1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+    post + "Content-Length: -1\r\n\r\n",
+    post + "Transfer-Encoding: gzip\r\n\r\n",
+    "GET / HTTP/1.1\r\nHost : a\r\n\r\n",
+    "GET / HTTP/1.1\r\nHost: a\r\n folded\r\n\r\n",
+    "GET / HTTP/1.1\n\n",
+    "GET / HTTP/1.1\r\n\r\n",
+]) {
+    println(line(raw(server.localAddr(), request)))
+}
+server.shutdown()
+serving.await()

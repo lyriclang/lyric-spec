@@ -1,0 +1,36 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | HTTP/1.1 100 Continue
+//! | true
+//! since: 1.0.0
+
+// §12 rule 51: requests sent in one piece are answered in turn, and `Expect: 100-continue` is told when the handler
+// reads the body
+import std.net { Shutdown, SocketAddr, TcpStream }
+import std.net.http { Response, Server }
+
+fn raw(to: SocketAddr, text: string): string {
+    using let s = TcpStream.connect(to)
+    s.writeString(text)
+    s.shutdown(Shutdown.Write)
+    return withTimeout(Duration.ofSecs(30), () => s.readToString())
+}
+
+fn line(reply: string): string = reply.splitOnce("\r\n")?.0 ?? reply
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+let serving = spawn { server.serve((r) => Response.withText(f"<{r.uri.path}{r.text()}>")) }
+let reply = raw(server.localAddr(), "GET /1 HTTP/1.1\r\nHost: a\r\n\r\nGET /2 HTTP/1.1\r\nHost: a\r\n\r\n")
+println(reply.contains("</1>") && reply.contains("</2>"))
+using let s = TcpStream.connect(server.localAddr())
+s.writeString("POST /e HTTP/1.1\r\nHost: a\r\nExpect: 100-continue\r\nContent-Length: 2\r\nConnection: close\r\n\r\n")
+let told = Bytes.zeroed(25)
+withTimeout(Duration.ofSecs(30), () => s.readExact(told))
+println(line(string.fromUtf8Lossy(told)))
+s.writeString("ok")
+println(withTimeout(Duration.ofSecs(30), () => s.readToString()).contains("</eok>"))
+server.shutdown()
+serving.await()

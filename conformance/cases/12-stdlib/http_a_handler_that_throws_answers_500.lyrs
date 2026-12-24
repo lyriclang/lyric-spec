@@ -1,0 +1,31 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | told the password
+//! | HTTP/1.1 500 Internal Server Error
+//! | false
+//! since: 1.0.0
+
+// §12 rule 51: a handler that throws answers 500 without the text of the error, which `onError` is told
+import std.net { Shutdown, SocketAddr, TcpStream }
+import std.net.http { Server, ServerOptions }
+
+fn raw(to: SocketAddr, text: string): string {
+    using let s = TcpStream.connect(to)
+    s.writeString(text)
+    s.shutdown(Shutdown.Write)
+    return withTimeout(Duration.ofSecs(30), () => s.readToString())
+}
+
+fn line(reply: string): string = reply.splitOnce("\r\n")?.0 ?? reply
+
+let server = Server.bind(
+    SocketAddr.parse("127.0.0.1:0"),
+    ServerOptions { onError = (text: string) => println(f"told {text}") },
+)
+let serving = spawn { server.serve((r) => throw Exception("the password")) }
+let reply = raw(server.localAddr(), "GET / HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n")
+println(line(reply))
+println(reply.contains("password"))
+server.shutdown()
+serving.await()

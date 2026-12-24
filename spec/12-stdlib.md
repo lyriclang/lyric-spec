@@ -5,7 +5,7 @@
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
 format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
-`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.net` (S10f); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.net` (S10f), `std.net.http` (S10g); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2, the core)
 
@@ -798,6 +798,46 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     waits on them; a call the budget halted keeps them for `resume`. Waiting costs no fuel; the bytes moved are
     charged as `std.fs`'s are. Under scopes of `net` a call reaches only what [17 rule 6](17-host.md) says.
 
+51. **HTTP** (Lyric 5 12 §`std.http`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-typen-und-daten.md); S10g), in **`std.net.http`**, HTTP/1.1
+    (RFC 9110, 9112) client and server over rule 50, of the right `net`, whose scopes ([17 rule 6](17-host.md)) hold
+    for every connection, a redirect's too. **Values:** `Method` (`Get`, `Head`, `Post`, `Put`, `Delete`, `Patch`,
+    `Options`, `Other(string)`), `Status` (`code`, `reason`), `Headers` (names compared without case; `get`, `all`,
+    `has`, `set`, `add`, `remove`, `length`, `pairs`), `Request` (`new`, `get`, `post`, `setBody`, `setText`), `Response`
+    (`of`, `withText`, `withJson`, `stream`, `empty`); both read their body with `bytes()`, `text()`, `json()` — a
+    `Json`, of the same bytes however often — and `Body` is a `Reader`. **Client:** `get(url)` and
+    `post(url, body, contentType)` make one request, follow redirects and give the response with its body read;
+    **`Client.new(ClientOptions)`** (`get`, `post`, `send`, `close`) keeps connections, and follows redirects where
+    `followRedirects` says so, at most `maxRedirects` (10). **Server:** **`Server.bind(addr, ServerOptions)`**,
+    `localAddr()`, `serve(handler: fn(Request) -> Response)`, `shutdown()`, `close()`. Each connection is served by a
+    task of its own; `serve` returns after `shutdown` once the requests under way are answered, and a cancel closes the
+    server and every connection. Failures are `HttpError` (`kind`: `Protocol`, `Redirects`, `Unsupported`), `IoError`,
+    and `TimedOut`.
+
+    **No TLS:** `https` without `ClientOptions.transport` (a `fn(host, port) -> Stream`) is `Unsupported`, and says so.
+    No HTTP/2, cookies or proxy.
+
+    **One reading of a message.** `Content-Length` together with `Transfer-Encoding`, a second `Content-Length`, a
+    length that is not digits alone, a `Transfer-Encoding` other than `chunked` or in HTTP/1.0, a blank before a
+    header's colon, a folded line, and a line that ends in LF alone (which RFC 9112 §2.2 lets a recipient take) are
+    refused: by a server with 400, the connection closed, by a client as `Protocol`. A CR, LF or NUL in a header, a
+    method, a target or a reason the script gives is refused when it is sent, before a byte goes out.
+
+    **Bounds.** A line 16 KiB, a head 64 KiB and 128 fields, a chunk-size line 4 KiB, trailers as a head; 16 interim
+    responses. `bytes()`, `text()` and `json()` read at most `maxBodyBytes` (16 MiB by default), counted after
+    decompression (`gzip` and `deflate`, `ClientOptions.decompress`); a server answers a longer body 413, and past the
+    bound a body can still be read in pieces. A compressed body is read whole, under the same bound. A server waits
+    `headTimeout` (30 s) for a request's head and `ioTimeout` (30 s) for each read or write after it, and answers 408
+    where a head or body stalls; `ClientOptions.timeout` (none by default) spans an exchange from the connection to
+    the body's last byte. A connection is closed on every way out that does not keep it for the next request.
+
+    A redirect to another scheme, host or port carries no `Authorization`, `Cookie` or `Proxy-Authorization`; one from
+    `https` to `http` is not followed (`Redirects`). 303, and 301 and 302 after a POST, make a GET without a body; 307
+    and 308 send the body again, which a `Reader` cannot give. A request is sent a second time only on a kept
+    connection that answered nothing, and only a GET, HEAD, PUT, DELETE or OPTIONS with a body of bytes.
+
+    A handler that throws answers 500 without the error's text, which goes to `ServerOptions.onError`, by default
+    standard error. A panic in a handler ends the run ([10](10-concurrency.md), a detached task's).
+
 ## Deviations (skeleton, written with later milestones)
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
@@ -841,5 +881,10 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 - `std.net` (rule 50): `resolve` gives an `IpAddr[]`, the parts of an address and its port are `int`, and the calls take
   `Bytes`. Where Lyric 5 leaves a second task that reads a socket undefined, it is refused here, and writers wait their
   turn; `writeAll` is the stream's own, linear in what it writes.
+
+- `std.net.http` (rule 51) is Lyric 5's `std.http` under `net`, its parent, and stricter where RFC 9112 asks or
+  allows: one framing, no bare LF, names and values checked, chunk lines parsed whole. A handler's error text is not
+  sent, the server waits a bounded time for a head, `get` leaves no connection open, redirects drop credentials for
+  another origin and never leave TLS, and `ClientOptions.timeout` covers the body.
 
 **Conformance.** `conformance/cases/12-stdlib/` (`since: 1.0.0`).

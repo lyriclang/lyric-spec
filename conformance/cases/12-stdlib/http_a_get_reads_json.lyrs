@@ -1,0 +1,22 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | 200 OK
+//! | application/json
+//! | [1,2,3]
+//! since: 1.0.0
+
+// §12 rule 51: a server and `get`: the handler answers with JSON, the client reads the body and parses it
+import std.json
+import std.net { SocketAddr }
+import std.net.http { Response, Server, get }
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+let serving = spawn { server.serve((r) => Response.withJson(json.of([1, 2, 3]))) }
+let response = get(f"{base}/repos")
+println(response.status)
+println(response.headers.get("content-type") ?? "-")
+println(json.format(json.parse(response.text())))
+server.shutdown()
+serving.await()

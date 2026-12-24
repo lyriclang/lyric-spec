@@ -1,0 +1,9 @@
+//! run
+//! exit: 2
+//! stderr-has: LYS-CAP0001
+//! since: 1.0.0
+
+// §12 rule 51: of the right `net`
+import std.net.http { Method }
+
+println(Method.Get)

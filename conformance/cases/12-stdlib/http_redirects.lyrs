@@ -1,0 +1,41 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | GET - .
+//! | GET key .
+//! | POST key sent.
+//! | GET - .
+//! since: 1.0.0
+
+// §12 rule 51: redirects are followed by `get`; 303 makes a GET of a POST, 307 keeps the body; to another port no
+// `Authorization` goes with it
+import std.net { SocketAddr }
+import std.net.http { Client, ClientOptions, Request, Response, Server, get }
+import std.uri { Uri }
+
+fn handle(r: Request): Response {
+    if (r.uri.path == "/who") {
+        return Response.withText(f"{r.method} {r.headers.get("authorization") ?? "-"} {r.text()}.")
+    }
+    let out = Response.empty(if (r.uri.path == "/307") 307 else 303)
+    out.headers.set("Location", r.uri.query ?? "/who")
+    return out
+}
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let other = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+let serving = spawn { server.serve(handle) }
+let others = spawn { other.serve(handle) }
+println(get(f"{base}/303").text())
+using let client = Client.new(ClientOptions { followRedirects = true })
+for (path in ["/303", "/307", f"/303?http://{other.localAddr()}/who"]) {
+    let request = Request.post(Uri.parse(base + path), b"sent")
+    request.headers.set("Authorization", "key")
+    println(client.send(request).text())
+}
+client.close()
+server.shutdown()
+other.shutdown()
+serving.await()
+others.await()

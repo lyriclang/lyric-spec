@@ -1,0 +1,33 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | still answered
+//! | true
+//! since: 1.0.0
+
+// §12 rule 51: `shutdown` takes no further request, and `serve` returns once those under way are answered
+import std.net { SocketAddr }
+import std.net.http { Response, Server, get }
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+var begun = false
+let serving = spawn {
+    server.serve((r) => {
+        begun = true
+        sleep(Duration.ofMillis(100))
+        return Response.withText("still answered")
+    })
+}
+let asking = spawn((): string => get(base).text())
+while (!begun) {
+    sleep(Duration.ofMillis(1))
+}
+server.shutdown()
+serving.await()
+println(asking.await())
+try {
+    get(base)
+} catch (e: IoError) {
+    println(e.kind == IoErrorKind.ConnectionRefused)
+}

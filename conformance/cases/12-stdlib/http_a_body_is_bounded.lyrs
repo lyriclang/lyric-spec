@@ -1,0 +1,42 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | 1000
+//! | 200 OK
+//! | 413 Content Too Large
+//! since: 1.0.0
+
+// §12 rule 51: `text()` reads no more than `maxBodyBytes`, counted after decompression; a server answers a longer
+// request 413
+import std.compress { Gzip }
+import std.net { SocketAddr }
+import std.net.http { Client, ClientOptions, Response, Server, ServerOptions, post }
+import std.uri { Uri }
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"), ServerOptions { maxBodyBytes = 10 })
+let base = f"http://{server.localAddr()}"
+let serving = spawn {
+    server.serve((r) => {
+        if (r.uri.path == "/gzip") {
+            let out = Response.of(200, Gzip.compress("a".repeat(1000).bytes()))
+            out.headers.set("Content-Encoding", "gzip")
+            return out
+        }
+        return Response.withText(r.text())
+    })
+}
+for (bound in [999, 1000]) {
+    using let client = Client.new(ClientOptions { maxBodyBytes = bound })
+    try {
+        println(client.get(Uri.parse(f"{base}/gzip")).text().length())
+    } catch (e: IoError) {
+        println(e.kind == IoErrorKind.InvalidData)
+    } catch (e) {
+        println(e.message())
+    }
+}
+println(post(f"{base}/", b"0123456789").status)
+println(post(f"{base}/", b"0123456789x").status)
+server.shutdown()
+serving.await()

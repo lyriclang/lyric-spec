@@ -1,0 +1,29 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | timed out
+//! since: 1.0.0
+
+// §12 rule 51: a server closes a connection whose request head does not come in time, and a client gives up past
+// `timeout`
+import std.net { SocketAddr, TcpListener, TcpStream }
+import std.net.http { Client, ClientOptions, Response, Server, ServerOptions }
+import std.uri { Uri }
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"), ServerOptions { headTimeout = Duration.ofMillis(200) })
+let serving = spawn { server.serve((r) => Response.withText("ok")) }
+using let half = TcpStream.connect(server.localAddr())
+half.writeString("GET / HT")
+println(withTimeout(Duration.ofSecs(30), () => half.readToString()).startsWith("HTTP/1.1 408 "))
+server.shutdown()
+serving.await()
+
+// a listener that never answers
+using let mute = TcpListener.bind(SocketAddr.parse("127.0.0.1:0"))
+using let client = Client.new(ClientOptions { timeout = Duration.ofMillis(200) })
+try {
+    client.get(Uri.parse(f"http://{mute.localAddr()}/"))
+} catch (e: TimedOut) {
+    println("timed out")
+}

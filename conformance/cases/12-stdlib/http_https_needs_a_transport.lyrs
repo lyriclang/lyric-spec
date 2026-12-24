@@ -1,0 +1,16 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | true
+//! since: 1.0.0
+
+// §12 rule 51: `https` without a `transport` is `Unsupported`, and says there is no TLS
+import std.net.http { HttpError, HttpErrorKind, get }
+
+try {
+    get("https://localhost/")
+} catch (e: HttpError) {
+    println(e.kind == HttpErrorKind.Unsupported)
+    println(e.message().contains("TLS") && e.message().contains("transport"))
+}

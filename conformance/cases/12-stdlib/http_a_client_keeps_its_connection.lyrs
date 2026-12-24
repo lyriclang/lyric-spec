@@ -1,0 +1,35 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | POST /a one
+//! | 8 []
+//! | in chunks
+//! since: 1.0.0
+
+// §12 rule 51: a client asks one server several times: a POST with bytes, a HEAD, and a body of unknown length
+// in chunks both ways
+import std.net { SocketAddr }
+import std.net.http { Body, Client, Method, Request, Response, Server }
+import std.uri { Uri }
+
+let server = Server.bind(SocketAddr.parse("127.0.0.1:0"))
+let base = f"http://{server.localAddr()}"
+let serving = spawn {
+    server.serve((r) => {
+        if (r.method == Method.Put) {
+            return Response.stream(200, Body.of(r.bytes()))
+        }
+        return Response.withText(f"{r.method} {r.uri.path} {r.text()}")
+    })
+}
+using let client = Client.new()
+println(client.post(Uri.parse(f"{base}/a"), b"one").text())
+let head = client.send(Request.new(Method.Head, Uri.parse(f"{base}/b")))
+println(f"{head.headers.get("content-length") ?? "-"} [{head.text()}]")
+let put = Request.new(Method.Put, Uri.parse(f"{base}/c"))
+put.body = Body.of(b"in chunks")
+put.contentLength = null
+println(client.send(put).text())
+client.close()
+server.shutdown()
+serving.await()

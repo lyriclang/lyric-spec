@@ -1,0 +1,58 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | HttpErrorKind.Protocol
+//! | HttpErrorKind.Protocol
+//! | HttpErrorKind.Protocol
+//! | HttpErrorKind.Protocol
+//! | 204
+//! since: 1.0.0
+
+// §12 rule 51: a header, a method or a target the script makes with a CR, a LF or a blank where HTTP has none is
+// refused before a byte is sent
+import std.net.http { Client, ClientOptions, HttpError, Method, Request, Stream }
+import std.uri { Uri }
+
+// a connection in memory: it gives `reply` and takes what is written
+class Fake :: Stream {
+    reply: Bytes
+    var at: int = 0
+
+    fn read(into: Bytes): int throws IoError {
+        let rest = this.reply.length() - this.at
+        let n = if (rest < into.length()) rest else into.length()
+        this.reply.copyInto(into, 0, this.at, this.at + n)
+        this.at += n
+        return n
+    }
+
+    fn write(from: Bytes): int throws IoError = from.length()
+
+    fn close() { }
+}
+
+fn over(reply: string): Client =
+    Client.new(ClientOptions { transport = (host: string, port: int): Stream => Fake { reply = reply.bytes() } })
+
+fn tried(change: fn(Request) -> void) {
+    try {
+        using let client = over("HTTP/1.1 204 No Content\r\n\r\n")
+        let request = Request.get(Uri.parse("http://h/"))
+        change(request)
+        println(client.send(request).status.code)
+    } catch (e: HttpError) {
+        println(e.kind)
+    } catch (e) {
+        println(e.message())
+    }
+}
+
+tried((r) => r.headers.set("X", "1\r\nY: 2"))
+tried((r) => r.headers.set("X Y", "1"))
+tried((r) => {
+    r.method = Method.Other("GET /")
+})
+tried((r) => {
+    r.uri = Uri { scheme = "http", host = "h", path = "/a b" }
+})
+tried((r) => r.headers.set("X", "fine"))

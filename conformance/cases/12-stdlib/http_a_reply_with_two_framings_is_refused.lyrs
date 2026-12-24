@@ -1,0 +1,54 @@
+//! run
+//! option: --allow=net
+//! stdout:
+//! | true
+//! | true
+//! | true
+//! | true
+//! | true
+//! | true
+//! | ok
+//! since: 1.0.0
+
+// §12 rule 51: a reply whose framing could be read two ways is a `Protocol` error, and so is a line that ends in LF
+// alone
+import std.net.http { Client, ClientOptions, HttpError, HttpErrorKind, Stream }
+import std.uri { Uri }
+
+// a connection in memory: it gives `reply` and takes what is written
+class Fake :: Stream {
+    reply: Bytes
+    var at: int = 0
+
+    fn read(into: Bytes): int throws IoError {
+        let rest = this.reply.length() - this.at
+        let n = if (rest < into.length()) rest else into.length()
+        this.reply.copyInto(into, 0, this.at, this.at + n)
+        this.at += n
+        return n
+    }
+
+    fn write(from: Bytes): int throws IoError = from.length()
+
+    fn close() { }
+}
+
+fn over(reply: string): Client =
+    Client.new(ClientOptions { transport = (host: string, port: int): Stream => Fake { reply = reply.bytes() } })
+
+for (reply in [
+    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 3\r\n\r\nhi!",
+    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+    "HTTP/1.1 200 OK\r\nContent-Length: +2\r\n\r\nhi",
+    "HTTP/1.1 200 OK\r\nContent-Length : 2\r\n\r\nhi",
+    "HTTP/1.1 200 OK\r\nX: a\r\n b\r\n\r\n",
+    "HTTP/1.1 200 OK\n\n",
+    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok",
+]) {
+    try {
+        using let client = over(reply)
+        println(client.get(Uri.parse("http://h/")).text())
+    } catch (e: HttpError) {
+        println(e.kind == HttpErrorKind.Protocol)
+    }
+}
