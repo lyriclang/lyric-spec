@@ -798,7 +798,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     waits on them; a call the budget halted keeps them for `resume`. Waiting costs no fuel; the bytes moved are
     charged as `std.fs`'s are. Under scopes of `net` a call reaches only what [17 rule 6](17-host.md) says.
 
-51. **HTTP** (Lyric 5 12 §`std.http`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-typen-und-daten.md); S10g), in **`std.net.http`**, HTTP/1.1
+51. **HTTP** (Lyric 5 12 §`std.http`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10g), in **`std.net.http`**, HTTP/1.1
     (RFC 9110, 9112) client and server over rule 50, of the right `net`, whose scopes ([17 rule 6](17-host.md)) hold
     for every connection, a redirect's too. **Values:** `Method` (`Get`, `Head`, `Post`, `Put`, `Delete`, `Patch`,
     `Options`, `Other(string)`), `Status` (`code`, `reason`), `Headers` (names compared without case; `get`, `all`,
