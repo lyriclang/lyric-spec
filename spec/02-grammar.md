@@ -72,8 +72,8 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
    `quote`, `macro` and a macro's call, `name!(…)`; `inline fn`; `extern "C"`; `module;`; an attribute
    as a value, `@name`; a `throws` after a parameter's type.
 3. A name of Lyric 5's that Script has not — `Slice`, `Ptr`, `Box`, `Thread`, `Mutex`, `RwLock`, `Once`,
-   `Atomic…`, `unsafe`, and an attribute before a declaration, `@Test`, `@When`, that the compiler's list
-   ([11](11-metaprogramming.md) rule 1) lacks — is the unknown name's own error (`LYS-SEM0011`,
+   `Atomic…`, `unsafe`, and an attribute before a declaration, `@Test`, `@When`, that no type in scope
+   is named and the compiler's list ([11](11-metaprogramming.md) rules 1 and 2) lacks — is the unknown name's own error (`LYS-SEM0011`,
    `LYS-SEM0002`) with such a hint.
    A script may declare it.
 
