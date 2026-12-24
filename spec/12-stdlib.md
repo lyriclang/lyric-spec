@@ -284,7 +284,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     1.0)`, `shuffle(s)`, `choice(s)`, `sample(s, k)`, of a list, taking the draws Lyric 5's do. An empty
     range, and a `k` outside the list, panic (`LYS-RT0008`).
 
-    What draws from the system is the module **`std.random.system`**, of the right `os`
+    What draws from the system is the module **`std.random.system`**, of the right `clock`
     ([17 rule 1](17-host.md)): `fresh()`, Lyric 5's `Random.fresh()`, and the free forms `nextInRange`,
     `nextFloat`, `shuffle` over the program's one generator, keyed when the module is loaded. A program
     without that import, and without the other rights, repeats itself. A draw costs what a call costs.
