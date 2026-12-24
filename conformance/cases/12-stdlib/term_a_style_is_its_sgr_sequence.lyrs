@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | ^[1;31;48;5;255mx^[0m
+//! | ^[38;2;0;128;255m
+//! | y true
+//! since: 1.0.0
+
+// §12 rule 52: a style is the SGR sequence and the reset; a part of a colour is held within 0 to 255; a plain style is no text
+import std.term { Style, Color }
+
+fn seen(s: string): string = s.replace("\u{1b}", "^")
+
+println(seen(Style { fg = Color.Red, bg = Color.Index(300), bold = true }.force("x")))
+println(seen(Style { fg = Color.Rgb(-5, 128, 999) }.sgr()))
+println(f"{Style { }.force("y")} {Style { }.isPlain()}")

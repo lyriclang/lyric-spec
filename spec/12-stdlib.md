@@ -838,6 +838,44 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     A handler that throws answers 500 without the error's text, which goes to `ServerOptions.onError`, by default
     standard error. A panic in a handler ends the run ([10](10-concurrency.md), a detached task's).
 
+52. **The terminal** (Lyric 5 12 §`std.term`; S10h), in **`std.term`**, a module of no right, as `std.io`.
+    **Questions:** `isTerminal(StdStream)`, `size() : ?(int, int)` (columns and rows of the standard output),
+    `colorsEnabled()` — `NO_COLOR` set and not empty says no, else `FORCE_COLOR` set and not empty says yes, else
+    `TERM=dumb` says no, else a terminal on the standard output says yes; a script learns the answer, not the
+    variables. **Styles:** `Color` (the 16, `Index`, `Rgb`; a part held within 0 to 255), `Style` (`fg`, `bg`,
+    `bold`, `dim`, `italic`, `underline`, `inverse`, `strike`; `isPlain`, `sgr`, `apply`, which styles only where
+    colours are enabled, `force`), `reset()`. **Sequences**, each a `string` to print: `cursorUp`, `cursorDown`,
+    `cursorForward`, `cursorBack`, `cursorNextLine` (a move by less than 1 is the empty string), `cursorTo` (both
+    numbers held at 1 or more), `cursorHide`, `cursorShow`, `cursorSave`, `cursorRestore`, `clearScreen`,
+    `clearToEnd`, `eraseLine`, `eraseToEndOfLine`.
+
+    **Events:** `TermEvent` (`Key(KeyEvent)`, `Mouse(MouseEvent)`, `Resize(int, int)`, `Paste(string)`, `Eof`),
+    with `KeyCode`, `KeyMods` and `MouseKind`. **`TermDecoder.new()`** (`feed(Bytes)`, `nextEvent()`,
+    `flushTimeout()`, `hasPending()`) makes events of a terminal's bytes, however they are cut: no bytes make it
+    panic, a number in a sequence is held at 1114112, and decoding takes time linear in the bytes. A sequence it
+    does not know gives no event; ESC with nothing after it is the key once `flushTimeout` says so.
+
+    **A session** is `TermSession.enter()`: the standard input in raw mode — no echo, no lines, Ctrl+C a key —
+    with bracketed paste on; `close()`, and so `using`, ends it. `enter` throws `IoError`: `Unsupported` where the
+    standard input is no terminal or the host has not given it ([13 rule 2](13-embedding.md)), `AlreadyExists`
+    while a session is open. `enableMouse`, `disableMouse`; `readEvent(timeout: ?Duration = null) : ?TermEvent`
+    gives the next event, `null` only once the time is over, `.Eof` at the end of the input; a duration of zero
+    asks without waiting; other tasks run meanwhile, a cancel throws `Cancelled`, and a read that timed out or was
+    cancelled loses no byte. A lone ESC waits 25 ms for what may follow it. `events()` iterates them to the end of
+    the input. A closed session's `readEvent` is `IoError` `Closed`.
+
+    **Every end restores the terminal**: the script's end, an error or a panic that leaves it, `exit`, a deadlock,
+    and a host's `close` or `abort` of its instance — before the error's text is written. A host closes its
+    instance: one it only drops restores nothing. A call of a host that ends well keeps the session, and so does a
+    reload that keeps the state. A halt for the budget restores the terminal, and `resume` switches raw mode, paste
+    and mouse on again; where that fails the session counts as closed. What a signal from outside does is the
+    system's: a process it ends leaves the terminal as it was then.
+
+    On Linux and macOS raw mode does not turn a line end into carriage return and line feed: a script writes
+    `\r\n` there. A limit of the reference toolchain on Windows, not a rule of the language: a character outside
+    the Basic Multilingual Plane that the console reports on a key's release — as a pseudo console does for text
+    sent to it — is lost.
+
 53. **Values written and read, `std.codec`** (Lyric 5 §14 rules 6–9, 12 §`std.codec`; Script [05 Syn](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md),
     [02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e), a module of no right. `interface Encode { fn encode(e: Encoder) }` throwing
     `EncodeError`, `interface Decode { static fn decode(d: Decoder): Self }` throwing `DecodeError`, and

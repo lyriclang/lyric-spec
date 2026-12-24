@@ -1,0 +1,55 @@
+//! run
+//! stdout:
+//! | true true
+//! | Esc false
+//! since: 1.0.0
+
+// §12 rule 52: ESC with nothing after it is the key once `flushTimeout` says so
+import std.term { TermDecoder, TermEvent, KeyCode, MouseKind }
+
+fn name(e: TermEvent): string = match (e) {
+    .Key(k) => (if (k.mods.ctrl) "C-" else "") + (if (k.mods.alt) "M-" else "") + match (k.code) {
+        .Char(c) => f"'{c}'",
+        .Up => "Up",
+        .Right => "Right",
+        .Delete => "Delete",
+        .Esc => "Esc",
+        .F(n) => f"F{n}",
+        _ => "another key",
+    },
+    .Mouse(m) => match (m.kind) {
+        .Down(b) => f"down {b}",
+        .Up(b) => f"up {b}",
+        .ScrollDown => "scroll down",
+        _ => "another move",
+    } + f" at {m.col},{m.row}",
+    .Paste(t) => "paste " + t.replace("\u{1b}", "^"),
+    _ => "another event",
+}
+
+// the events of `bytes` fed `step` at a time
+fn events(bytes: Bytes, step: int): string {
+    let decoder = TermDecoder.new()
+    let out: string[] = []
+    var at = 0
+    while (at < bytes.length()) {
+        let to = if (at + step < bytes.length()) at + step else bytes.length()
+        decoder.feed(bytes[at..to])
+        at = to
+        while (true) {
+            if (let e = decoder.nextEvent()) {
+                out.push(name(e))
+            } else {
+                break
+            }
+        }
+    }
+    return out.join(", ")
+}
+
+let decoder = TermDecoder.new()
+decoder.feed("\u{1b}".bytes())
+println(f"{decoder.nextEvent() == null} {decoder.hasPending()}")
+if (let e = decoder.flushTimeout()) {
+    println(f"{name(e)} {decoder.hasPending()}")
+}

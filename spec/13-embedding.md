@@ -25,7 +25,11 @@ isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h) a
    values, each with its code, message, file, line and column, and the rights with their imports
    — nothing is printed. Bytecode the host compiled itself loads with **`loadTrusted`**: not
    compiled and not checked, its rights checked as a source's; bytecode of another format or
-   toolchain does not load.
+   toolchain does not load. **The terminal** is the host's: a load has an option **`terminal`**,
+   off unless the host sets it, without which `TermSession.enter()` of `std.term` is `IoError`
+   `Unsupported` ([12 rule 52](12-stdlib.md); S10h). The command line gives it. A host that does
+   closes its instance, which restores the terminal. The C ABI has no such option yet: a host of
+   C's gives no terminal.
 3. **Values at the boundary** ([01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host calls the **public functions of the
    script's top level** that are not generic, by name — not a `private` or `internal` one, not a
    method, not the top level itself. What crosses is `int`, `float`, `bool`, `char`, `string`,

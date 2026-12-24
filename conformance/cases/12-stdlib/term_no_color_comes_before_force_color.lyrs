@@ -1,0 +1,13 @@
+//! run
+//! env: NO_COLOR=1
+//! env: FORCE_COLOR=1
+//! stdout:
+//! | false
+//! | x
+//! since: 1.0.0
+
+// §12 rule 52: `NO_COLOR` set and not empty says no, whatever `FORCE_COLOR` says
+import std.term { colorsEnabled, Style, Color }
+
+println(colorsEnabled())
+println(Style { fg = Color.Red }.apply("x"))

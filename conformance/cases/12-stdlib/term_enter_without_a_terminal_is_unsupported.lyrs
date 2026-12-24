@@ -1,0 +1,14 @@
+//! run
+//! stdout:
+//! | Unsupported
+//! since: 1.0.0
+
+// §12 rule 52: the standard input of a run that is no terminal gives no session
+import std.term { TermSession }
+
+try {
+    using let term = TermSession.enter()
+    println("entered")
+} catch (e: IoError) {
+    println(if (e.kind == IoErrorKind.Unsupported) "Unsupported" else "another kind")
+}

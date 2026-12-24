@@ -1,0 +1,14 @@
+//! run
+//! env: NO_COLOR=
+//! env: FORCE_COLOR=1
+//! env: TERM=dumb
+//! stdout:
+//! | true
+//! | ^[31mx^[0m
+//! since: 1.0.0
+
+// §12 rule 52: an empty `NO_COLOR` counts as not set, and `FORCE_COLOR` comes before `TERM=dumb`
+import std.term { colorsEnabled, Style, Color }
+
+println(colorsEnabled())
+println(Style { fg = Color.Red }.apply("x").replace("\u{1b}", "^"))

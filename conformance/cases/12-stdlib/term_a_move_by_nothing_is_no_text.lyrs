@@ -1,0 +1,18 @@
+//! run
+//! stdout:
+//! | ^[1A ^[2B ^[3C ^[4D ^[5E
+//! | '' '' ^[1;1H
+//! | ^[2J^[H ^[0J ^[0K ^[?25l ^[?25h ^[s ^[u
+//! since: 1.0.0
+
+// §12 rule 52: the sequences; a move by less than 1 is the empty string, a position is held at 1 or more
+import std.term {
+    cursorUp, cursorDown, cursorForward, cursorBack, cursorNextLine, cursorTo, cursorHide, cursorShow,
+    cursorSave, cursorRestore, clearScreen, clearToEnd, eraseToEndOfLine,
+}
+
+fn seen(s: string): string = s.replace("\u{1b}", "^")
+
+println(seen([cursorUp(), cursorDown(2), cursorForward(3), cursorBack(4), cursorNextLine(5)].join(" ")))
+println(seen(f"'{cursorUp(0)}' '{cursorBack(-2)}' {cursorTo(0, -1)}"))
+println(seen([clearScreen(), clearToEnd(), eraseToEndOfLine(), cursorHide(), cursorShow(), cursorSave(), cursorRestore()].join(" ")))

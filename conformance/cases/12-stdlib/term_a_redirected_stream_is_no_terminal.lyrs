@@ -1,0 +1,9 @@
+//! run
+//! stdout:
+//! | false false true
+//! since: 1.0.0
+
+// §12 rule 52: a stream redirected to a pipe is no terminal, and then there is no size
+import std.term { StdStream, isTerminal, size }
+
+println(f"{isTerminal(StdStream.Stdin)} {isTerminal(StdStream.Stdout)} {size() == null}")
