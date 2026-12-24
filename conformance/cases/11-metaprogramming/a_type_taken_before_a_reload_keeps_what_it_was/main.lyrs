@@ -8,9 +8,13 @@
 //! | b: "one"
 //! | 3
 //! | true
-// §11 rule 15: a `TypeInfo` held over a reload stays what it was.
-import std.reflect { TypeInfo, typeOf }
+//! | [Tag { n = 2 }]
+// §11 rule 15: a `TypeInfo` held over a reload stays what it was; its attributes are the running
+// version's.
+import std.reflect { OnType, TypeInfo, typeOf }
 
+struct Tag :: [OnType] { n: int }
+@Tag(1)
 struct U { a: int, b: string }
 var kept: ?TypeInfo = null
 var old: ?U = null

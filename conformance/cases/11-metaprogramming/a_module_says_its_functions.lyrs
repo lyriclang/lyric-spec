@@ -1,0 +1,26 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | index ["path"] fn(string) -> string
+//! | /: home /
+//! | about ["path"] fn(string) -> string
+//! | /about: about /about
+//! | twice ["x"] null
+// §11 rules 19 and 20: the functions in the order declared, their names, parameters, types and
+// attributes, and each as a value where its type is the one asked.
+import std.reflect
+import std.reflect { OnFunction }
+
+struct Route :: [OnFunction] { path: string }
+
+@Route("/") fn index(path: string): string = f"home {path}"
+@Route("/about") fn about(path: string): string = f"about {path}"
+fn twice<T>(x: T): T[] = [x, x]
+
+for (f in reflect.module().functions()) {
+    println(f"{f.name} {f.params()} {f.type()}")
+    if (let r = f.attribute<Route>()) {
+        let handler = f.value<fn(string) -> string>() ?? panic(f"{f.name} is no handler")
+        println(f"{r.path}: {handler(r.path)}")
+    }
+}

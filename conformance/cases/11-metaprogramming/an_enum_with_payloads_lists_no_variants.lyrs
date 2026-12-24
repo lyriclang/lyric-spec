@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0012
+//! since: 1.0.0
+// §11 rule 17: a variant that holds a value is no value of its own.
+enum Shape { Dot, Circle(float) }
+
+println(Shape.variants())

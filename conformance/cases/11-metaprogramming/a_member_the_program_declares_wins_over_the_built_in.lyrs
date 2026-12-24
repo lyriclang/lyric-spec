@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | mine 7 z
+//! | default
+//! | extended
+// §11 rule 18: a method, a static function, a default of an interface or an extension of the name
+// is what the call reaches.
+enum Own { A, B
+    fn name(): string = "mine"
+    static fn variants(): int = 7
+    static fn fromName(s: string): string = s
+}
+interface Named { fn name(): string = "default" }
+enum Has :: Named { X }
+enum Ext { P }
+extend Ext { fn name(): string = "extended" }
+
+println(f"{Own.A.name()} {Own.variants()} {Own.fromName("z")}")
+println(Has.X.name())
+println(Ext.P.name())

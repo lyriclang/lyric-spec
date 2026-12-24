@@ -3,9 +3,8 @@
 **Base.** Lyric 5.0 [§11](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md) applies, with the deviations below.
 
 **Status.** The attributes' syntax and the compiler's closed list written (S8f1), `@Migrate` (S9f2), data attributes
-(S10d), and reflection over a program's own types (S10d). `e.name()`, `E.variants()`, `E.fromName` and
-`reflect.module` come with the rest of S10, the list's other members with S11 — until then the design documents
-decide.
+(S10d), reflection over a program's own types and the functions of its modules, and the names of an enum's variants
+(S10d). The list's other members come with S11 — until then the design documents decide.
 
 ## Written (S8f1, attributes)
 
@@ -92,8 +91,36 @@ decide.
     where there is none.
 15. **A reload** ([§17 rule 11](17-host.md)) leaves a `TypeInfo`, a `Field` and a `Variant` as they were: they say
     what the type was. `get` reads a value of the new version's type of the same name where it has the field with the
-    same name and type, and panics otherwise. The attributes of a type taken before a reload cannot be read any more:
-    `LYS-RT0007`.
+    same name and type, and panics otherwise. `attributes()` answers from the running version — the type of the same
+    module and name, the field or variant of the same name in it — and panics (`LYS-RT0007`) only where that is gone.
+    A `TypeInfo` is `Equatable` and `Hashable`: equal ones hash alike.
+
+## Written (S10d, names of enums and functions of a module)
+
+16. **`e.name()`** of a value of any enum, the prelude's too, is the name of its variant, a `string`; no import is
+    needed. It is a call on a value whose type is known to be an enum where it stands: a value of a type parameter
+    has it only through an interface that gives `name`.
+17. **`E.variants()` and `E.fromName(s)`** are members of an enum without type parameters none of whose variants
+    holds a value: the variants as a new `E[]` in the order declared, and as a `?E` the variant whose name is exactly
+    `s`, case included, `null` where there is none. On another enum both are `LYS-SEM0012`.
+18. **The program's own member wins.** Where the enum has a member of the name — a method, a static function, a
+    variant, one of an `extend` or a conformance block, or a default of an interface it conforms to — the name means
+    that member, and rules 16 and 17 add nothing.
+19. **A module at run time.** `reflect.module()` is the `ModuleInfo` of the module the call stands in, and
+    `reflect.module("a.b")` that of a module the program loads, its path written there as an `import` writes it: a
+    path of no such module, a text made while the program runs, and `reflect.module` with a path taken as a value are
+    `LYS-SEM0940`. `path` is the module's path, empty for the entry. `functions()` are its top-level functions in the
+    order declared, overloads each once; a `private` one is listed in its own module alone, an `internal` one in its
+    package (rule 10). A module of the host lists the functions it declares. The types a module declares are not
+    listed.
+20. **A function.** A `Function` has `name`, `params()` (the parameters' names), its attributes (rule 14) and
+    `type()`, its function type as a `?TypeInfo`. `value<F>()` is the function as a value where its type is exactly
+    `F`, and `null` otherwise; `F` is a function type written there — or given by the position's type —, and any
+    other type, a type parameter too, is `LYS-SEM0001`. A generic function is listed with its name and attributes;
+    its `type()` and `value` are `null`.
+21. **A reload** leaves a `ModuleInfo` and a `Function` as they were taken. `attributes()` answers as rule 15 says,
+    and `value<F>()` gives the running version's function of the same name, parameters and type, `null` where there
+    is none.
 
 ## Deviations
 
@@ -102,6 +129,7 @@ decide.
   (Lyric 5 [§11 rule 5](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md)): Script has no `comptime` ([02 W](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
 - Fewer markers than Lyric 5's rule 4: none for a module, a method, a parameter, an alias or an `extend` block, no
   sets but `OnAny`, and no attributes before those declarations; the markers are in `std.reflect`, not in the prelude.
-- Read-only reflection at run time; function values as `Any`; data attributes readable at run time; the closed compiler-attribute list without `@When`, `@Export` and the inline hints ([09 Rf, At](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
+- Read-only reflection at run time; a module's function as a value of its written function type (`value<F>()`, rule
+  20), since no `Any` holds a function value; data attributes readable at run time; the closed compiler-attribute list without `@When`, `@Export` and the inline hints ([09 Rf, At](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)).
 
 **Conformance.** `conformance/cases/11-metaprogramming/` (`since: 1.0.0`).

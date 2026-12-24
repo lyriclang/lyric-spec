@@ -1,0 +1,18 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true false false false
+//! | 3
+// §11 rule 20: another parameter, another result and a generic function give `null`.
+import std.reflect
+
+fn inc(x: int): int = x + 1
+fn id<T>(x: T): T = x
+
+let f = reflect.module().functions()
+println(f"{f[0].value<fn(int) -> int>() != null} {f[0].value<fn(int) -> string>() != null} {f[0].value<fn(float) -> int>() != null} {f[1].value<fn(int) -> int>() != null}")
+type Step = fn(int) -> int
+let step: ?Step = f[0].value()
+if (let s = step) {
+    println(s(2))
+}

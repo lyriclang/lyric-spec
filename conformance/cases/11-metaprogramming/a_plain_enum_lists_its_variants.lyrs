@@ -1,0 +1,16 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | [Color.Red, Color.Green]
+//! | 3 2
+//! | Color.Green
+//! | null
+// §11 rule 17: `variants()` gives a new list, `fromName` the variant of exactly the name.
+enum Color { Red, Green }
+
+println(Color.variants())
+let mine = Color.variants()
+mine.push(Color.Red)
+println(f"{mine.length()} {Color.variants().length()}")
+println(Color.fromName("Green"))
+println(Color.fromName("green"))

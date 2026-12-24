@@ -1,5 +1,7 @@
-import std.reflect { TypeInfo, typeOf }
+import std.reflect { OnType, TypeInfo, typeOf }
 
+struct Tag :: [OnType] { n: int }
+@Tag(2)
 struct U { c: int = 3, a: int, b: string }
 var kept: ?TypeInfo = null
 var old: ?U = null
@@ -8,3 +10,4 @@ for (f in kept!.fields()) {
 }
 println(typeOf(old!).fields().length())
 println(typeOf(old!) == kept!)
+println(kept!.attributes())

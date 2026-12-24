@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0001
+//! since: 1.0.0
+// §11 rule 20: the type argument is a function type.
+import std.reflect
+
+println(reflect.module().functions()[0].value<int>())

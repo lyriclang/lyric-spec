@@ -1,0 +1,3 @@
+pub fn shown() { }
+private fn secret() { }
+internal fn kept() { }

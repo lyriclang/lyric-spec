@@ -1,0 +1,13 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3 2 2 1
+// §11 rule 8: equal types hash alike.
+import std.reflect { TypeInfo, typeOf }
+
+let counts = Map<TypeInfo, int>.new()
+let values: Any[] = [1, 2, [1], [2], ["a"]]
+for (v in values) {
+    counts[typeOf(v)] = (counts[typeOf(v)] ?? 0) + 1
+}
+println(f"{counts.length()} {counts[TypeInfo.of<int>()]} {counts[TypeInfo.of<int[]>()]} {counts[TypeInfo.of<string[]>()]}")

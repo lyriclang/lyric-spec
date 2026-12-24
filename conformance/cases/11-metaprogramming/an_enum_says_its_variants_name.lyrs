@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | Green
+//! | Circle Rect
+//! | Some None
+//! | Less
+// §11 rule 16: every enum has `name()`, with a payload or without, a generic one and the prelude's.
+enum Color { Red, Green }
+enum Shape { Dot, Circle(float), Rect { w: int, h: int } }
+enum Maybe<T> { Some(T), None }
+
+fn of<T>(m: Maybe<T>): string = m.name()
+
+println(Color.Green.name())
+println(f"{Shape.Circle(1.0).name()} {Shape.Rect { w = 1, h = 2 }.name()}")
+let none: Maybe<int> = .None
+println(f"{of(Maybe.Some("s"))} {of(none)}")
+let order: Ordering = .Less
+println(order.name())

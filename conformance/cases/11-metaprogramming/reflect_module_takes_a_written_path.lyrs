@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0940
+//! since: 1.0.0
+// §11 rule 19: the path is a text written there.
+import std.reflect
+
+let path = "web"
+println(reflect.module(path).path)

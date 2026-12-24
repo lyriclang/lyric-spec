@@ -1,0 +1,26 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | shown, kept
+//! | own, mine
+//! | web
+// §11 rules 19 and 21: a `private` function is listed to the module that declares it alone.
+import std.reflect
+import web
+
+fn own() { }
+private fn mine() { }
+
+fn names(m: reflect.ModuleInfo): string {
+    let out: string[] = []
+    for (f in m.functions()) {
+        if (f.name != "names") {
+            out.push(f.name)
+        }
+    }
+    return out.join(", ")
+}
+
+println(names(reflect.module("web")))
+println(names(reflect.module()))
+println(reflect.module("web").path)

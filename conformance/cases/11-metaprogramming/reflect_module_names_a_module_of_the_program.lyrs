@@ -1,0 +1,7 @@
+//! check
+//! error: LYS-SEM0940
+//! since: 1.0.0
+// §11 rule 19: the program loads no module of this path.
+import std.reflect
+
+println(reflect.module("web").functions().length())
