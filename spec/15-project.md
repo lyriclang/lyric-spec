@@ -363,10 +363,13 @@ that call their native part or whose manifest a rule refuses; the toolchain's ow
     `int` it fits, unsigned with a `u` suffix or where a hexadecimal or octal one needs it, `int`
     or `uint` with an `l` —, so that it goes where C's `int` goes; its string as `string`. A name
     that is a word of Lyric or a builtin type's name gets a `_` after it: `string` as `string_`.
-19. What it cannot write — a union, a bit field, a struct with one, a function-like macro, a
-    `static inline` function, a variable, a declaration that needs one of them — is **left out**,
+19. What it cannot write — a union, a bit field, a struct with one, a struct C lays out another
+    way than `@Layout(C)` would lay out its fields (another size, alignment or field offset for the
+    target: packed, or an alignment raised), a function-like macro, a `static inline` function, a
+    variable, a declaration that needs one of them — is **left out**,
     and the module's last lines list each by its name, its file and line, and why; a `#define`
-    with an empty body — an include guard — is passed over. No lint looks at the module
+    with an empty body — an include guard — is passed over. A pointer to a left-out struct is a
+    `Ptr<void>`. No lint looks at the module
     ([16 §5](16-diagnostics.md#5-lints)): it is written by the toolchain, as a dependency's
     modules are written by others.
 20. A header that does not compile, or a module the toolchain cannot write — a C compiler that
