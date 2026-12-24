@@ -31,7 +31,11 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
    waits for something other than a task's end, else of the oldest (SC0h). It is the end Lyric 5 §2
    rule 12 comes to as well, where that task panics and what awaits it panics again. A task whose wait the system ends — a native that waits (rule 18), a child
    process, a channel of signals ([12](12-stdlib.md) rules 27, 28) — is waiting for no task:
-   nothing is said while one does.
+   nothing is said while one does. A task that panicked, or ended with an error, and that nobody
+   awaited is often why: the deadlock's report then also shows each such task, its panic or
+   error with code, message and frames — at most three of them, then how many more. A task whose
+   end was taken (`await`, `status`, its scope) is not told again, and where there is no deadlock
+   nothing changes (S10i).
 
 ## Written (S6b1, coroutines)
 

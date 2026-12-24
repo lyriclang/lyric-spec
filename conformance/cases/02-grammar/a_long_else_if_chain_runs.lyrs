@@ -1,0 +1,2008 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 999
+// §2 rule 1: a chain has at least 1000 links, each `else if` one of them — a script of so many
+// cases compiles, where four hundred overflowed the compiler once (S7e1, S10i).
+let n = 999
+if (n == 0) {
+    println(0)
+} else if (n == 1) {
+    println(1)
+} else if (n == 2) {
+    println(2)
+} else if (n == 3) {
+    println(3)
+} else if (n == 4) {
+    println(4)
+} else if (n == 5) {
+    println(5)
+} else if (n == 6) {
+    println(6)
+} else if (n == 7) {
+    println(7)
+} else if (n == 8) {
+    println(8)
+} else if (n == 9) {
+    println(9)
+} else if (n == 10) {
+    println(10)
+} else if (n == 11) {
+    println(11)
+} else if (n == 12) {
+    println(12)
+} else if (n == 13) {
+    println(13)
+} else if (n == 14) {
+    println(14)
+} else if (n == 15) {
+    println(15)
+} else if (n == 16) {
+    println(16)
+} else if (n == 17) {
+    println(17)
+} else if (n == 18) {
+    println(18)
+} else if (n == 19) {
+    println(19)
+} else if (n == 20) {
+    println(20)
+} else if (n == 21) {
+    println(21)
+} else if (n == 22) {
+    println(22)
+} else if (n == 23) {
+    println(23)
+} else if (n == 24) {
+    println(24)
+} else if (n == 25) {
+    println(25)
+} else if (n == 26) {
+    println(26)
+} else if (n == 27) {
+    println(27)
+} else if (n == 28) {
+    println(28)
+} else if (n == 29) {
+    println(29)
+} else if (n == 30) {
+    println(30)
+} else if (n == 31) {
+    println(31)
+} else if (n == 32) {
+    println(32)
+} else if (n == 33) {
+    println(33)
+} else if (n == 34) {
+    println(34)
+} else if (n == 35) {
+    println(35)
+} else if (n == 36) {
+    println(36)
+} else if (n == 37) {
+    println(37)
+} else if (n == 38) {
+    println(38)
+} else if (n == 39) {
+    println(39)
+} else if (n == 40) {
+    println(40)
+} else if (n == 41) {
+    println(41)
+} else if (n == 42) {
+    println(42)
+} else if (n == 43) {
+    println(43)
+} else if (n == 44) {
+    println(44)
+} else if (n == 45) {
+    println(45)
+} else if (n == 46) {
+    println(46)
+} else if (n == 47) {
+    println(47)
+} else if (n == 48) {
+    println(48)
+} else if (n == 49) {
+    println(49)
+} else if (n == 50) {
+    println(50)
+} else if (n == 51) {
+    println(51)
+} else if (n == 52) {
+    println(52)
+} else if (n == 53) {
+    println(53)
+} else if (n == 54) {
+    println(54)
+} else if (n == 55) {
+    println(55)
+} else if (n == 56) {
+    println(56)
+} else if (n == 57) {
+    println(57)
+} else if (n == 58) {
+    println(58)
+} else if (n == 59) {
+    println(59)
+} else if (n == 60) {
+    println(60)
+} else if (n == 61) {
+    println(61)
+} else if (n == 62) {
+    println(62)
+} else if (n == 63) {
+    println(63)
+} else if (n == 64) {
+    println(64)
+} else if (n == 65) {
+    println(65)
+} else if (n == 66) {
+    println(66)
+} else if (n == 67) {
+    println(67)
+} else if (n == 68) {
+    println(68)
+} else if (n == 69) {
+    println(69)
+} else if (n == 70) {
+    println(70)
+} else if (n == 71) {
+    println(71)
+} else if (n == 72) {
+    println(72)
+} else if (n == 73) {
+    println(73)
+} else if (n == 74) {
+    println(74)
+} else if (n == 75) {
+    println(75)
+} else if (n == 76) {
+    println(76)
+} else if (n == 77) {
+    println(77)
+} else if (n == 78) {
+    println(78)
+} else if (n == 79) {
+    println(79)
+} else if (n == 80) {
+    println(80)
+} else if (n == 81) {
+    println(81)
+} else if (n == 82) {
+    println(82)
+} else if (n == 83) {
+    println(83)
+} else if (n == 84) {
+    println(84)
+} else if (n == 85) {
+    println(85)
+} else if (n == 86) {
+    println(86)
+} else if (n == 87) {
+    println(87)
+} else if (n == 88) {
+    println(88)
+} else if (n == 89) {
+    println(89)
+} else if (n == 90) {
+    println(90)
+} else if (n == 91) {
+    println(91)
+} else if (n == 92) {
+    println(92)
+} else if (n == 93) {
+    println(93)
+} else if (n == 94) {
+    println(94)
+} else if (n == 95) {
+    println(95)
+} else if (n == 96) {
+    println(96)
+} else if (n == 97) {
+    println(97)
+} else if (n == 98) {
+    println(98)
+} else if (n == 99) {
+    println(99)
+} else if (n == 100) {
+    println(100)
+} else if (n == 101) {
+    println(101)
+} else if (n == 102) {
+    println(102)
+} else if (n == 103) {
+    println(103)
+} else if (n == 104) {
+    println(104)
+} else if (n == 105) {
+    println(105)
+} else if (n == 106) {
+    println(106)
+} else if (n == 107) {
+    println(107)
+} else if (n == 108) {
+    println(108)
+} else if (n == 109) {
+    println(109)
+} else if (n == 110) {
+    println(110)
+} else if (n == 111) {
+    println(111)
+} else if (n == 112) {
+    println(112)
+} else if (n == 113) {
+    println(113)
+} else if (n == 114) {
+    println(114)
+} else if (n == 115) {
+    println(115)
+} else if (n == 116) {
+    println(116)
+} else if (n == 117) {
+    println(117)
+} else if (n == 118) {
+    println(118)
+} else if (n == 119) {
+    println(119)
+} else if (n == 120) {
+    println(120)
+} else if (n == 121) {
+    println(121)
+} else if (n == 122) {
+    println(122)
+} else if (n == 123) {
+    println(123)
+} else if (n == 124) {
+    println(124)
+} else if (n == 125) {
+    println(125)
+} else if (n == 126) {
+    println(126)
+} else if (n == 127) {
+    println(127)
+} else if (n == 128) {
+    println(128)
+} else if (n == 129) {
+    println(129)
+} else if (n == 130) {
+    println(130)
+} else if (n == 131) {
+    println(131)
+} else if (n == 132) {
+    println(132)
+} else if (n == 133) {
+    println(133)
+} else if (n == 134) {
+    println(134)
+} else if (n == 135) {
+    println(135)
+} else if (n == 136) {
+    println(136)
+} else if (n == 137) {
+    println(137)
+} else if (n == 138) {
+    println(138)
+} else if (n == 139) {
+    println(139)
+} else if (n == 140) {
+    println(140)
+} else if (n == 141) {
+    println(141)
+} else if (n == 142) {
+    println(142)
+} else if (n == 143) {
+    println(143)
+} else if (n == 144) {
+    println(144)
+} else if (n == 145) {
+    println(145)
+} else if (n == 146) {
+    println(146)
+} else if (n == 147) {
+    println(147)
+} else if (n == 148) {
+    println(148)
+} else if (n == 149) {
+    println(149)
+} else if (n == 150) {
+    println(150)
+} else if (n == 151) {
+    println(151)
+} else if (n == 152) {
+    println(152)
+} else if (n == 153) {
+    println(153)
+} else if (n == 154) {
+    println(154)
+} else if (n == 155) {
+    println(155)
+} else if (n == 156) {
+    println(156)
+} else if (n == 157) {
+    println(157)
+} else if (n == 158) {
+    println(158)
+} else if (n == 159) {
+    println(159)
+} else if (n == 160) {
+    println(160)
+} else if (n == 161) {
+    println(161)
+} else if (n == 162) {
+    println(162)
+} else if (n == 163) {
+    println(163)
+} else if (n == 164) {
+    println(164)
+} else if (n == 165) {
+    println(165)
+} else if (n == 166) {
+    println(166)
+} else if (n == 167) {
+    println(167)
+} else if (n == 168) {
+    println(168)
+} else if (n == 169) {
+    println(169)
+} else if (n == 170) {
+    println(170)
+} else if (n == 171) {
+    println(171)
+} else if (n == 172) {
+    println(172)
+} else if (n == 173) {
+    println(173)
+} else if (n == 174) {
+    println(174)
+} else if (n == 175) {
+    println(175)
+} else if (n == 176) {
+    println(176)
+} else if (n == 177) {
+    println(177)
+} else if (n == 178) {
+    println(178)
+} else if (n == 179) {
+    println(179)
+} else if (n == 180) {
+    println(180)
+} else if (n == 181) {
+    println(181)
+} else if (n == 182) {
+    println(182)
+} else if (n == 183) {
+    println(183)
+} else if (n == 184) {
+    println(184)
+} else if (n == 185) {
+    println(185)
+} else if (n == 186) {
+    println(186)
+} else if (n == 187) {
+    println(187)
+} else if (n == 188) {
+    println(188)
+} else if (n == 189) {
+    println(189)
+} else if (n == 190) {
+    println(190)
+} else if (n == 191) {
+    println(191)
+} else if (n == 192) {
+    println(192)
+} else if (n == 193) {
+    println(193)
+} else if (n == 194) {
+    println(194)
+} else if (n == 195) {
+    println(195)
+} else if (n == 196) {
+    println(196)
+} else if (n == 197) {
+    println(197)
+} else if (n == 198) {
+    println(198)
+} else if (n == 199) {
+    println(199)
+} else if (n == 200) {
+    println(200)
+} else if (n == 201) {
+    println(201)
+} else if (n == 202) {
+    println(202)
+} else if (n == 203) {
+    println(203)
+} else if (n == 204) {
+    println(204)
+} else if (n == 205) {
+    println(205)
+} else if (n == 206) {
+    println(206)
+} else if (n == 207) {
+    println(207)
+} else if (n == 208) {
+    println(208)
+} else if (n == 209) {
+    println(209)
+} else if (n == 210) {
+    println(210)
+} else if (n == 211) {
+    println(211)
+} else if (n == 212) {
+    println(212)
+} else if (n == 213) {
+    println(213)
+} else if (n == 214) {
+    println(214)
+} else if (n == 215) {
+    println(215)
+} else if (n == 216) {
+    println(216)
+} else if (n == 217) {
+    println(217)
+} else if (n == 218) {
+    println(218)
+} else if (n == 219) {
+    println(219)
+} else if (n == 220) {
+    println(220)
+} else if (n == 221) {
+    println(221)
+} else if (n == 222) {
+    println(222)
+} else if (n == 223) {
+    println(223)
+} else if (n == 224) {
+    println(224)
+} else if (n == 225) {
+    println(225)
+} else if (n == 226) {
+    println(226)
+} else if (n == 227) {
+    println(227)
+} else if (n == 228) {
+    println(228)
+} else if (n == 229) {
+    println(229)
+} else if (n == 230) {
+    println(230)
+} else if (n == 231) {
+    println(231)
+} else if (n == 232) {
+    println(232)
+} else if (n == 233) {
+    println(233)
+} else if (n == 234) {
+    println(234)
+} else if (n == 235) {
+    println(235)
+} else if (n == 236) {
+    println(236)
+} else if (n == 237) {
+    println(237)
+} else if (n == 238) {
+    println(238)
+} else if (n == 239) {
+    println(239)
+} else if (n == 240) {
+    println(240)
+} else if (n == 241) {
+    println(241)
+} else if (n == 242) {
+    println(242)
+} else if (n == 243) {
+    println(243)
+} else if (n == 244) {
+    println(244)
+} else if (n == 245) {
+    println(245)
+} else if (n == 246) {
+    println(246)
+} else if (n == 247) {
+    println(247)
+} else if (n == 248) {
+    println(248)
+} else if (n == 249) {
+    println(249)
+} else if (n == 250) {
+    println(250)
+} else if (n == 251) {
+    println(251)
+} else if (n == 252) {
+    println(252)
+} else if (n == 253) {
+    println(253)
+} else if (n == 254) {
+    println(254)
+} else if (n == 255) {
+    println(255)
+} else if (n == 256) {
+    println(256)
+} else if (n == 257) {
+    println(257)
+} else if (n == 258) {
+    println(258)
+} else if (n == 259) {
+    println(259)
+} else if (n == 260) {
+    println(260)
+} else if (n == 261) {
+    println(261)
+} else if (n == 262) {
+    println(262)
+} else if (n == 263) {
+    println(263)
+} else if (n == 264) {
+    println(264)
+} else if (n == 265) {
+    println(265)
+} else if (n == 266) {
+    println(266)
+} else if (n == 267) {
+    println(267)
+} else if (n == 268) {
+    println(268)
+} else if (n == 269) {
+    println(269)
+} else if (n == 270) {
+    println(270)
+} else if (n == 271) {
+    println(271)
+} else if (n == 272) {
+    println(272)
+} else if (n == 273) {
+    println(273)
+} else if (n == 274) {
+    println(274)
+} else if (n == 275) {
+    println(275)
+} else if (n == 276) {
+    println(276)
+} else if (n == 277) {
+    println(277)
+} else if (n == 278) {
+    println(278)
+} else if (n == 279) {
+    println(279)
+} else if (n == 280) {
+    println(280)
+} else if (n == 281) {
+    println(281)
+} else if (n == 282) {
+    println(282)
+} else if (n == 283) {
+    println(283)
+} else if (n == 284) {
+    println(284)
+} else if (n == 285) {
+    println(285)
+} else if (n == 286) {
+    println(286)
+} else if (n == 287) {
+    println(287)
+} else if (n == 288) {
+    println(288)
+} else if (n == 289) {
+    println(289)
+} else if (n == 290) {
+    println(290)
+} else if (n == 291) {
+    println(291)
+} else if (n == 292) {
+    println(292)
+} else if (n == 293) {
+    println(293)
+} else if (n == 294) {
+    println(294)
+} else if (n == 295) {
+    println(295)
+} else if (n == 296) {
+    println(296)
+} else if (n == 297) {
+    println(297)
+} else if (n == 298) {
+    println(298)
+} else if (n == 299) {
+    println(299)
+} else if (n == 300) {
+    println(300)
+} else if (n == 301) {
+    println(301)
+} else if (n == 302) {
+    println(302)
+} else if (n == 303) {
+    println(303)
+} else if (n == 304) {
+    println(304)
+} else if (n == 305) {
+    println(305)
+} else if (n == 306) {
+    println(306)
+} else if (n == 307) {
+    println(307)
+} else if (n == 308) {
+    println(308)
+} else if (n == 309) {
+    println(309)
+} else if (n == 310) {
+    println(310)
+} else if (n == 311) {
+    println(311)
+} else if (n == 312) {
+    println(312)
+} else if (n == 313) {
+    println(313)
+} else if (n == 314) {
+    println(314)
+} else if (n == 315) {
+    println(315)
+} else if (n == 316) {
+    println(316)
+} else if (n == 317) {
+    println(317)
+} else if (n == 318) {
+    println(318)
+} else if (n == 319) {
+    println(319)
+} else if (n == 320) {
+    println(320)
+} else if (n == 321) {
+    println(321)
+} else if (n == 322) {
+    println(322)
+} else if (n == 323) {
+    println(323)
+} else if (n == 324) {
+    println(324)
+} else if (n == 325) {
+    println(325)
+} else if (n == 326) {
+    println(326)
+} else if (n == 327) {
+    println(327)
+} else if (n == 328) {
+    println(328)
+} else if (n == 329) {
+    println(329)
+} else if (n == 330) {
+    println(330)
+} else if (n == 331) {
+    println(331)
+} else if (n == 332) {
+    println(332)
+} else if (n == 333) {
+    println(333)
+} else if (n == 334) {
+    println(334)
+} else if (n == 335) {
+    println(335)
+} else if (n == 336) {
+    println(336)
+} else if (n == 337) {
+    println(337)
+} else if (n == 338) {
+    println(338)
+} else if (n == 339) {
+    println(339)
+} else if (n == 340) {
+    println(340)
+} else if (n == 341) {
+    println(341)
+} else if (n == 342) {
+    println(342)
+} else if (n == 343) {
+    println(343)
+} else if (n == 344) {
+    println(344)
+} else if (n == 345) {
+    println(345)
+} else if (n == 346) {
+    println(346)
+} else if (n == 347) {
+    println(347)
+} else if (n == 348) {
+    println(348)
+} else if (n == 349) {
+    println(349)
+} else if (n == 350) {
+    println(350)
+} else if (n == 351) {
+    println(351)
+} else if (n == 352) {
+    println(352)
+} else if (n == 353) {
+    println(353)
+} else if (n == 354) {
+    println(354)
+} else if (n == 355) {
+    println(355)
+} else if (n == 356) {
+    println(356)
+} else if (n == 357) {
+    println(357)
+} else if (n == 358) {
+    println(358)
+} else if (n == 359) {
+    println(359)
+} else if (n == 360) {
+    println(360)
+} else if (n == 361) {
+    println(361)
+} else if (n == 362) {
+    println(362)
+} else if (n == 363) {
+    println(363)
+} else if (n == 364) {
+    println(364)
+} else if (n == 365) {
+    println(365)
+} else if (n == 366) {
+    println(366)
+} else if (n == 367) {
+    println(367)
+} else if (n == 368) {
+    println(368)
+} else if (n == 369) {
+    println(369)
+} else if (n == 370) {
+    println(370)
+} else if (n == 371) {
+    println(371)
+} else if (n == 372) {
+    println(372)
+} else if (n == 373) {
+    println(373)
+} else if (n == 374) {
+    println(374)
+} else if (n == 375) {
+    println(375)
+} else if (n == 376) {
+    println(376)
+} else if (n == 377) {
+    println(377)
+} else if (n == 378) {
+    println(378)
+} else if (n == 379) {
+    println(379)
+} else if (n == 380) {
+    println(380)
+} else if (n == 381) {
+    println(381)
+} else if (n == 382) {
+    println(382)
+} else if (n == 383) {
+    println(383)
+} else if (n == 384) {
+    println(384)
+} else if (n == 385) {
+    println(385)
+} else if (n == 386) {
+    println(386)
+} else if (n == 387) {
+    println(387)
+} else if (n == 388) {
+    println(388)
+} else if (n == 389) {
+    println(389)
+} else if (n == 390) {
+    println(390)
+} else if (n == 391) {
+    println(391)
+} else if (n == 392) {
+    println(392)
+} else if (n == 393) {
+    println(393)
+} else if (n == 394) {
+    println(394)
+} else if (n == 395) {
+    println(395)
+} else if (n == 396) {
+    println(396)
+} else if (n == 397) {
+    println(397)
+} else if (n == 398) {
+    println(398)
+} else if (n == 399) {
+    println(399)
+} else if (n == 400) {
+    println(400)
+} else if (n == 401) {
+    println(401)
+} else if (n == 402) {
+    println(402)
+} else if (n == 403) {
+    println(403)
+} else if (n == 404) {
+    println(404)
+} else if (n == 405) {
+    println(405)
+} else if (n == 406) {
+    println(406)
+} else if (n == 407) {
+    println(407)
+} else if (n == 408) {
+    println(408)
+} else if (n == 409) {
+    println(409)
+} else if (n == 410) {
+    println(410)
+} else if (n == 411) {
+    println(411)
+} else if (n == 412) {
+    println(412)
+} else if (n == 413) {
+    println(413)
+} else if (n == 414) {
+    println(414)
+} else if (n == 415) {
+    println(415)
+} else if (n == 416) {
+    println(416)
+} else if (n == 417) {
+    println(417)
+} else if (n == 418) {
+    println(418)
+} else if (n == 419) {
+    println(419)
+} else if (n == 420) {
+    println(420)
+} else if (n == 421) {
+    println(421)
+} else if (n == 422) {
+    println(422)
+} else if (n == 423) {
+    println(423)
+} else if (n == 424) {
+    println(424)
+} else if (n == 425) {
+    println(425)
+} else if (n == 426) {
+    println(426)
+} else if (n == 427) {
+    println(427)
+} else if (n == 428) {
+    println(428)
+} else if (n == 429) {
+    println(429)
+} else if (n == 430) {
+    println(430)
+} else if (n == 431) {
+    println(431)
+} else if (n == 432) {
+    println(432)
+} else if (n == 433) {
+    println(433)
+} else if (n == 434) {
+    println(434)
+} else if (n == 435) {
+    println(435)
+} else if (n == 436) {
+    println(436)
+} else if (n == 437) {
+    println(437)
+} else if (n == 438) {
+    println(438)
+} else if (n == 439) {
+    println(439)
+} else if (n == 440) {
+    println(440)
+} else if (n == 441) {
+    println(441)
+} else if (n == 442) {
+    println(442)
+} else if (n == 443) {
+    println(443)
+} else if (n == 444) {
+    println(444)
+} else if (n == 445) {
+    println(445)
+} else if (n == 446) {
+    println(446)
+} else if (n == 447) {
+    println(447)
+} else if (n == 448) {
+    println(448)
+} else if (n == 449) {
+    println(449)
+} else if (n == 450) {
+    println(450)
+} else if (n == 451) {
+    println(451)
+} else if (n == 452) {
+    println(452)
+} else if (n == 453) {
+    println(453)
+} else if (n == 454) {
+    println(454)
+} else if (n == 455) {
+    println(455)
+} else if (n == 456) {
+    println(456)
+} else if (n == 457) {
+    println(457)
+} else if (n == 458) {
+    println(458)
+} else if (n == 459) {
+    println(459)
+} else if (n == 460) {
+    println(460)
+} else if (n == 461) {
+    println(461)
+} else if (n == 462) {
+    println(462)
+} else if (n == 463) {
+    println(463)
+} else if (n == 464) {
+    println(464)
+} else if (n == 465) {
+    println(465)
+} else if (n == 466) {
+    println(466)
+} else if (n == 467) {
+    println(467)
+} else if (n == 468) {
+    println(468)
+} else if (n == 469) {
+    println(469)
+} else if (n == 470) {
+    println(470)
+} else if (n == 471) {
+    println(471)
+} else if (n == 472) {
+    println(472)
+} else if (n == 473) {
+    println(473)
+} else if (n == 474) {
+    println(474)
+} else if (n == 475) {
+    println(475)
+} else if (n == 476) {
+    println(476)
+} else if (n == 477) {
+    println(477)
+} else if (n == 478) {
+    println(478)
+} else if (n == 479) {
+    println(479)
+} else if (n == 480) {
+    println(480)
+} else if (n == 481) {
+    println(481)
+} else if (n == 482) {
+    println(482)
+} else if (n == 483) {
+    println(483)
+} else if (n == 484) {
+    println(484)
+} else if (n == 485) {
+    println(485)
+} else if (n == 486) {
+    println(486)
+} else if (n == 487) {
+    println(487)
+} else if (n == 488) {
+    println(488)
+} else if (n == 489) {
+    println(489)
+} else if (n == 490) {
+    println(490)
+} else if (n == 491) {
+    println(491)
+} else if (n == 492) {
+    println(492)
+} else if (n == 493) {
+    println(493)
+} else if (n == 494) {
+    println(494)
+} else if (n == 495) {
+    println(495)
+} else if (n == 496) {
+    println(496)
+} else if (n == 497) {
+    println(497)
+} else if (n == 498) {
+    println(498)
+} else if (n == 499) {
+    println(499)
+} else if (n == 500) {
+    println(500)
+} else if (n == 501) {
+    println(501)
+} else if (n == 502) {
+    println(502)
+} else if (n == 503) {
+    println(503)
+} else if (n == 504) {
+    println(504)
+} else if (n == 505) {
+    println(505)
+} else if (n == 506) {
+    println(506)
+} else if (n == 507) {
+    println(507)
+} else if (n == 508) {
+    println(508)
+} else if (n == 509) {
+    println(509)
+} else if (n == 510) {
+    println(510)
+} else if (n == 511) {
+    println(511)
+} else if (n == 512) {
+    println(512)
+} else if (n == 513) {
+    println(513)
+} else if (n == 514) {
+    println(514)
+} else if (n == 515) {
+    println(515)
+} else if (n == 516) {
+    println(516)
+} else if (n == 517) {
+    println(517)
+} else if (n == 518) {
+    println(518)
+} else if (n == 519) {
+    println(519)
+} else if (n == 520) {
+    println(520)
+} else if (n == 521) {
+    println(521)
+} else if (n == 522) {
+    println(522)
+} else if (n == 523) {
+    println(523)
+} else if (n == 524) {
+    println(524)
+} else if (n == 525) {
+    println(525)
+} else if (n == 526) {
+    println(526)
+} else if (n == 527) {
+    println(527)
+} else if (n == 528) {
+    println(528)
+} else if (n == 529) {
+    println(529)
+} else if (n == 530) {
+    println(530)
+} else if (n == 531) {
+    println(531)
+} else if (n == 532) {
+    println(532)
+} else if (n == 533) {
+    println(533)
+} else if (n == 534) {
+    println(534)
+} else if (n == 535) {
+    println(535)
+} else if (n == 536) {
+    println(536)
+} else if (n == 537) {
+    println(537)
+} else if (n == 538) {
+    println(538)
+} else if (n == 539) {
+    println(539)
+} else if (n == 540) {
+    println(540)
+} else if (n == 541) {
+    println(541)
+} else if (n == 542) {
+    println(542)
+} else if (n == 543) {
+    println(543)
+} else if (n == 544) {
+    println(544)
+} else if (n == 545) {
+    println(545)
+} else if (n == 546) {
+    println(546)
+} else if (n == 547) {
+    println(547)
+} else if (n == 548) {
+    println(548)
+} else if (n == 549) {
+    println(549)
+} else if (n == 550) {
+    println(550)
+} else if (n == 551) {
+    println(551)
+} else if (n == 552) {
+    println(552)
+} else if (n == 553) {
+    println(553)
+} else if (n == 554) {
+    println(554)
+} else if (n == 555) {
+    println(555)
+} else if (n == 556) {
+    println(556)
+} else if (n == 557) {
+    println(557)
+} else if (n == 558) {
+    println(558)
+} else if (n == 559) {
+    println(559)
+} else if (n == 560) {
+    println(560)
+} else if (n == 561) {
+    println(561)
+} else if (n == 562) {
+    println(562)
+} else if (n == 563) {
+    println(563)
+} else if (n == 564) {
+    println(564)
+} else if (n == 565) {
+    println(565)
+} else if (n == 566) {
+    println(566)
+} else if (n == 567) {
+    println(567)
+} else if (n == 568) {
+    println(568)
+} else if (n == 569) {
+    println(569)
+} else if (n == 570) {
+    println(570)
+} else if (n == 571) {
+    println(571)
+} else if (n == 572) {
+    println(572)
+} else if (n == 573) {
+    println(573)
+} else if (n == 574) {
+    println(574)
+} else if (n == 575) {
+    println(575)
+} else if (n == 576) {
+    println(576)
+} else if (n == 577) {
+    println(577)
+} else if (n == 578) {
+    println(578)
+} else if (n == 579) {
+    println(579)
+} else if (n == 580) {
+    println(580)
+} else if (n == 581) {
+    println(581)
+} else if (n == 582) {
+    println(582)
+} else if (n == 583) {
+    println(583)
+} else if (n == 584) {
+    println(584)
+} else if (n == 585) {
+    println(585)
+} else if (n == 586) {
+    println(586)
+} else if (n == 587) {
+    println(587)
+} else if (n == 588) {
+    println(588)
+} else if (n == 589) {
+    println(589)
+} else if (n == 590) {
+    println(590)
+} else if (n == 591) {
+    println(591)
+} else if (n == 592) {
+    println(592)
+} else if (n == 593) {
+    println(593)
+} else if (n == 594) {
+    println(594)
+} else if (n == 595) {
+    println(595)
+} else if (n == 596) {
+    println(596)
+} else if (n == 597) {
+    println(597)
+} else if (n == 598) {
+    println(598)
+} else if (n == 599) {
+    println(599)
+} else if (n == 600) {
+    println(600)
+} else if (n == 601) {
+    println(601)
+} else if (n == 602) {
+    println(602)
+} else if (n == 603) {
+    println(603)
+} else if (n == 604) {
+    println(604)
+} else if (n == 605) {
+    println(605)
+} else if (n == 606) {
+    println(606)
+} else if (n == 607) {
+    println(607)
+} else if (n == 608) {
+    println(608)
+} else if (n == 609) {
+    println(609)
+} else if (n == 610) {
+    println(610)
+} else if (n == 611) {
+    println(611)
+} else if (n == 612) {
+    println(612)
+} else if (n == 613) {
+    println(613)
+} else if (n == 614) {
+    println(614)
+} else if (n == 615) {
+    println(615)
+} else if (n == 616) {
+    println(616)
+} else if (n == 617) {
+    println(617)
+} else if (n == 618) {
+    println(618)
+} else if (n == 619) {
+    println(619)
+} else if (n == 620) {
+    println(620)
+} else if (n == 621) {
+    println(621)
+} else if (n == 622) {
+    println(622)
+} else if (n == 623) {
+    println(623)
+} else if (n == 624) {
+    println(624)
+} else if (n == 625) {
+    println(625)
+} else if (n == 626) {
+    println(626)
+} else if (n == 627) {
+    println(627)
+} else if (n == 628) {
+    println(628)
+} else if (n == 629) {
+    println(629)
+} else if (n == 630) {
+    println(630)
+} else if (n == 631) {
+    println(631)
+} else if (n == 632) {
+    println(632)
+} else if (n == 633) {
+    println(633)
+} else if (n == 634) {
+    println(634)
+} else if (n == 635) {
+    println(635)
+} else if (n == 636) {
+    println(636)
+} else if (n == 637) {
+    println(637)
+} else if (n == 638) {
+    println(638)
+} else if (n == 639) {
+    println(639)
+} else if (n == 640) {
+    println(640)
+} else if (n == 641) {
+    println(641)
+} else if (n == 642) {
+    println(642)
+} else if (n == 643) {
+    println(643)
+} else if (n == 644) {
+    println(644)
+} else if (n == 645) {
+    println(645)
+} else if (n == 646) {
+    println(646)
+} else if (n == 647) {
+    println(647)
+} else if (n == 648) {
+    println(648)
+} else if (n == 649) {
+    println(649)
+} else if (n == 650) {
+    println(650)
+} else if (n == 651) {
+    println(651)
+} else if (n == 652) {
+    println(652)
+} else if (n == 653) {
+    println(653)
+} else if (n == 654) {
+    println(654)
+} else if (n == 655) {
+    println(655)
+} else if (n == 656) {
+    println(656)
+} else if (n == 657) {
+    println(657)
+} else if (n == 658) {
+    println(658)
+} else if (n == 659) {
+    println(659)
+} else if (n == 660) {
+    println(660)
+} else if (n == 661) {
+    println(661)
+} else if (n == 662) {
+    println(662)
+} else if (n == 663) {
+    println(663)
+} else if (n == 664) {
+    println(664)
+} else if (n == 665) {
+    println(665)
+} else if (n == 666) {
+    println(666)
+} else if (n == 667) {
+    println(667)
+} else if (n == 668) {
+    println(668)
+} else if (n == 669) {
+    println(669)
+} else if (n == 670) {
+    println(670)
+} else if (n == 671) {
+    println(671)
+} else if (n == 672) {
+    println(672)
+} else if (n == 673) {
+    println(673)
+} else if (n == 674) {
+    println(674)
+} else if (n == 675) {
+    println(675)
+} else if (n == 676) {
+    println(676)
+} else if (n == 677) {
+    println(677)
+} else if (n == 678) {
+    println(678)
+} else if (n == 679) {
+    println(679)
+} else if (n == 680) {
+    println(680)
+} else if (n == 681) {
+    println(681)
+} else if (n == 682) {
+    println(682)
+} else if (n == 683) {
+    println(683)
+} else if (n == 684) {
+    println(684)
+} else if (n == 685) {
+    println(685)
+} else if (n == 686) {
+    println(686)
+} else if (n == 687) {
+    println(687)
+} else if (n == 688) {
+    println(688)
+} else if (n == 689) {
+    println(689)
+} else if (n == 690) {
+    println(690)
+} else if (n == 691) {
+    println(691)
+} else if (n == 692) {
+    println(692)
+} else if (n == 693) {
+    println(693)
+} else if (n == 694) {
+    println(694)
+} else if (n == 695) {
+    println(695)
+} else if (n == 696) {
+    println(696)
+} else if (n == 697) {
+    println(697)
+} else if (n == 698) {
+    println(698)
+} else if (n == 699) {
+    println(699)
+} else if (n == 700) {
+    println(700)
+} else if (n == 701) {
+    println(701)
+} else if (n == 702) {
+    println(702)
+} else if (n == 703) {
+    println(703)
+} else if (n == 704) {
+    println(704)
+} else if (n == 705) {
+    println(705)
+} else if (n == 706) {
+    println(706)
+} else if (n == 707) {
+    println(707)
+} else if (n == 708) {
+    println(708)
+} else if (n == 709) {
+    println(709)
+} else if (n == 710) {
+    println(710)
+} else if (n == 711) {
+    println(711)
+} else if (n == 712) {
+    println(712)
+} else if (n == 713) {
+    println(713)
+} else if (n == 714) {
+    println(714)
+} else if (n == 715) {
+    println(715)
+} else if (n == 716) {
+    println(716)
+} else if (n == 717) {
+    println(717)
+} else if (n == 718) {
+    println(718)
+} else if (n == 719) {
+    println(719)
+} else if (n == 720) {
+    println(720)
+} else if (n == 721) {
+    println(721)
+} else if (n == 722) {
+    println(722)
+} else if (n == 723) {
+    println(723)
+} else if (n == 724) {
+    println(724)
+} else if (n == 725) {
+    println(725)
+} else if (n == 726) {
+    println(726)
+} else if (n == 727) {
+    println(727)
+} else if (n == 728) {
+    println(728)
+} else if (n == 729) {
+    println(729)
+} else if (n == 730) {
+    println(730)
+} else if (n == 731) {
+    println(731)
+} else if (n == 732) {
+    println(732)
+} else if (n == 733) {
+    println(733)
+} else if (n == 734) {
+    println(734)
+} else if (n == 735) {
+    println(735)
+} else if (n == 736) {
+    println(736)
+} else if (n == 737) {
+    println(737)
+} else if (n == 738) {
+    println(738)
+} else if (n == 739) {
+    println(739)
+} else if (n == 740) {
+    println(740)
+} else if (n == 741) {
+    println(741)
+} else if (n == 742) {
+    println(742)
+} else if (n == 743) {
+    println(743)
+} else if (n == 744) {
+    println(744)
+} else if (n == 745) {
+    println(745)
+} else if (n == 746) {
+    println(746)
+} else if (n == 747) {
+    println(747)
+} else if (n == 748) {
+    println(748)
+} else if (n == 749) {
+    println(749)
+} else if (n == 750) {
+    println(750)
+} else if (n == 751) {
+    println(751)
+} else if (n == 752) {
+    println(752)
+} else if (n == 753) {
+    println(753)
+} else if (n == 754) {
+    println(754)
+} else if (n == 755) {
+    println(755)
+} else if (n == 756) {
+    println(756)
+} else if (n == 757) {
+    println(757)
+} else if (n == 758) {
+    println(758)
+} else if (n == 759) {
+    println(759)
+} else if (n == 760) {
+    println(760)
+} else if (n == 761) {
+    println(761)
+} else if (n == 762) {
+    println(762)
+} else if (n == 763) {
+    println(763)
+} else if (n == 764) {
+    println(764)
+} else if (n == 765) {
+    println(765)
+} else if (n == 766) {
+    println(766)
+} else if (n == 767) {
+    println(767)
+} else if (n == 768) {
+    println(768)
+} else if (n == 769) {
+    println(769)
+} else if (n == 770) {
+    println(770)
+} else if (n == 771) {
+    println(771)
+} else if (n == 772) {
+    println(772)
+} else if (n == 773) {
+    println(773)
+} else if (n == 774) {
+    println(774)
+} else if (n == 775) {
+    println(775)
+} else if (n == 776) {
+    println(776)
+} else if (n == 777) {
+    println(777)
+} else if (n == 778) {
+    println(778)
+} else if (n == 779) {
+    println(779)
+} else if (n == 780) {
+    println(780)
+} else if (n == 781) {
+    println(781)
+} else if (n == 782) {
+    println(782)
+} else if (n == 783) {
+    println(783)
+} else if (n == 784) {
+    println(784)
+} else if (n == 785) {
+    println(785)
+} else if (n == 786) {
+    println(786)
+} else if (n == 787) {
+    println(787)
+} else if (n == 788) {
+    println(788)
+} else if (n == 789) {
+    println(789)
+} else if (n == 790) {
+    println(790)
+} else if (n == 791) {
+    println(791)
+} else if (n == 792) {
+    println(792)
+} else if (n == 793) {
+    println(793)
+} else if (n == 794) {
+    println(794)
+} else if (n == 795) {
+    println(795)
+} else if (n == 796) {
+    println(796)
+} else if (n == 797) {
+    println(797)
+} else if (n == 798) {
+    println(798)
+} else if (n == 799) {
+    println(799)
+} else if (n == 800) {
+    println(800)
+} else if (n == 801) {
+    println(801)
+} else if (n == 802) {
+    println(802)
+} else if (n == 803) {
+    println(803)
+} else if (n == 804) {
+    println(804)
+} else if (n == 805) {
+    println(805)
+} else if (n == 806) {
+    println(806)
+} else if (n == 807) {
+    println(807)
+} else if (n == 808) {
+    println(808)
+} else if (n == 809) {
+    println(809)
+} else if (n == 810) {
+    println(810)
+} else if (n == 811) {
+    println(811)
+} else if (n == 812) {
+    println(812)
+} else if (n == 813) {
+    println(813)
+} else if (n == 814) {
+    println(814)
+} else if (n == 815) {
+    println(815)
+} else if (n == 816) {
+    println(816)
+} else if (n == 817) {
+    println(817)
+} else if (n == 818) {
+    println(818)
+} else if (n == 819) {
+    println(819)
+} else if (n == 820) {
+    println(820)
+} else if (n == 821) {
+    println(821)
+} else if (n == 822) {
+    println(822)
+} else if (n == 823) {
+    println(823)
+} else if (n == 824) {
+    println(824)
+} else if (n == 825) {
+    println(825)
+} else if (n == 826) {
+    println(826)
+} else if (n == 827) {
+    println(827)
+} else if (n == 828) {
+    println(828)
+} else if (n == 829) {
+    println(829)
+} else if (n == 830) {
+    println(830)
+} else if (n == 831) {
+    println(831)
+} else if (n == 832) {
+    println(832)
+} else if (n == 833) {
+    println(833)
+} else if (n == 834) {
+    println(834)
+} else if (n == 835) {
+    println(835)
+} else if (n == 836) {
+    println(836)
+} else if (n == 837) {
+    println(837)
+} else if (n == 838) {
+    println(838)
+} else if (n == 839) {
+    println(839)
+} else if (n == 840) {
+    println(840)
+} else if (n == 841) {
+    println(841)
+} else if (n == 842) {
+    println(842)
+} else if (n == 843) {
+    println(843)
+} else if (n == 844) {
+    println(844)
+} else if (n == 845) {
+    println(845)
+} else if (n == 846) {
+    println(846)
+} else if (n == 847) {
+    println(847)
+} else if (n == 848) {
+    println(848)
+} else if (n == 849) {
+    println(849)
+} else if (n == 850) {
+    println(850)
+} else if (n == 851) {
+    println(851)
+} else if (n == 852) {
+    println(852)
+} else if (n == 853) {
+    println(853)
+} else if (n == 854) {
+    println(854)
+} else if (n == 855) {
+    println(855)
+} else if (n == 856) {
+    println(856)
+} else if (n == 857) {
+    println(857)
+} else if (n == 858) {
+    println(858)
+} else if (n == 859) {
+    println(859)
+} else if (n == 860) {
+    println(860)
+} else if (n == 861) {
+    println(861)
+} else if (n == 862) {
+    println(862)
+} else if (n == 863) {
+    println(863)
+} else if (n == 864) {
+    println(864)
+} else if (n == 865) {
+    println(865)
+} else if (n == 866) {
+    println(866)
+} else if (n == 867) {
+    println(867)
+} else if (n == 868) {
+    println(868)
+} else if (n == 869) {
+    println(869)
+} else if (n == 870) {
+    println(870)
+} else if (n == 871) {
+    println(871)
+} else if (n == 872) {
+    println(872)
+} else if (n == 873) {
+    println(873)
+} else if (n == 874) {
+    println(874)
+} else if (n == 875) {
+    println(875)
+} else if (n == 876) {
+    println(876)
+} else if (n == 877) {
+    println(877)
+} else if (n == 878) {
+    println(878)
+} else if (n == 879) {
+    println(879)
+} else if (n == 880) {
+    println(880)
+} else if (n == 881) {
+    println(881)
+} else if (n == 882) {
+    println(882)
+} else if (n == 883) {
+    println(883)
+} else if (n == 884) {
+    println(884)
+} else if (n == 885) {
+    println(885)
+} else if (n == 886) {
+    println(886)
+} else if (n == 887) {
+    println(887)
+} else if (n == 888) {
+    println(888)
+} else if (n == 889) {
+    println(889)
+} else if (n == 890) {
+    println(890)
+} else if (n == 891) {
+    println(891)
+} else if (n == 892) {
+    println(892)
+} else if (n == 893) {
+    println(893)
+} else if (n == 894) {
+    println(894)
+} else if (n == 895) {
+    println(895)
+} else if (n == 896) {
+    println(896)
+} else if (n == 897) {
+    println(897)
+} else if (n == 898) {
+    println(898)
+} else if (n == 899) {
+    println(899)
+} else if (n == 900) {
+    println(900)
+} else if (n == 901) {
+    println(901)
+} else if (n == 902) {
+    println(902)
+} else if (n == 903) {
+    println(903)
+} else if (n == 904) {
+    println(904)
+} else if (n == 905) {
+    println(905)
+} else if (n == 906) {
+    println(906)
+} else if (n == 907) {
+    println(907)
+} else if (n == 908) {
+    println(908)
+} else if (n == 909) {
+    println(909)
+} else if (n == 910) {
+    println(910)
+} else if (n == 911) {
+    println(911)
+} else if (n == 912) {
+    println(912)
+} else if (n == 913) {
+    println(913)
+} else if (n == 914) {
+    println(914)
+} else if (n == 915) {
+    println(915)
+} else if (n == 916) {
+    println(916)
+} else if (n == 917) {
+    println(917)
+} else if (n == 918) {
+    println(918)
+} else if (n == 919) {
+    println(919)
+} else if (n == 920) {
+    println(920)
+} else if (n == 921) {
+    println(921)
+} else if (n == 922) {
+    println(922)
+} else if (n == 923) {
+    println(923)
+} else if (n == 924) {
+    println(924)
+} else if (n == 925) {
+    println(925)
+} else if (n == 926) {
+    println(926)
+} else if (n == 927) {
+    println(927)
+} else if (n == 928) {
+    println(928)
+} else if (n == 929) {
+    println(929)
+} else if (n == 930) {
+    println(930)
+} else if (n == 931) {
+    println(931)
+} else if (n == 932) {
+    println(932)
+} else if (n == 933) {
+    println(933)
+} else if (n == 934) {
+    println(934)
+} else if (n == 935) {
+    println(935)
+} else if (n == 936) {
+    println(936)
+} else if (n == 937) {
+    println(937)
+} else if (n == 938) {
+    println(938)
+} else if (n == 939) {
+    println(939)
+} else if (n == 940) {
+    println(940)
+} else if (n == 941) {
+    println(941)
+} else if (n == 942) {
+    println(942)
+} else if (n == 943) {
+    println(943)
+} else if (n == 944) {
+    println(944)
+} else if (n == 945) {
+    println(945)
+} else if (n == 946) {
+    println(946)
+} else if (n == 947) {
+    println(947)
+} else if (n == 948) {
+    println(948)
+} else if (n == 949) {
+    println(949)
+} else if (n == 950) {
+    println(950)
+} else if (n == 951) {
+    println(951)
+} else if (n == 952) {
+    println(952)
+} else if (n == 953) {
+    println(953)
+} else if (n == 954) {
+    println(954)
+} else if (n == 955) {
+    println(955)
+} else if (n == 956) {
+    println(956)
+} else if (n == 957) {
+    println(957)
+} else if (n == 958) {
+    println(958)
+} else if (n == 959) {
+    println(959)
+} else if (n == 960) {
+    println(960)
+} else if (n == 961) {
+    println(961)
+} else if (n == 962) {
+    println(962)
+} else if (n == 963) {
+    println(963)
+} else if (n == 964) {
+    println(964)
+} else if (n == 965) {
+    println(965)
+} else if (n == 966) {
+    println(966)
+} else if (n == 967) {
+    println(967)
+} else if (n == 968) {
+    println(968)
+} else if (n == 969) {
+    println(969)
+} else if (n == 970) {
+    println(970)
+} else if (n == 971) {
+    println(971)
+} else if (n == 972) {
+    println(972)
+} else if (n == 973) {
+    println(973)
+} else if (n == 974) {
+    println(974)
+} else if (n == 975) {
+    println(975)
+} else if (n == 976) {
+    println(976)
+} else if (n == 977) {
+    println(977)
+} else if (n == 978) {
+    println(978)
+} else if (n == 979) {
+    println(979)
+} else if (n == 980) {
+    println(980)
+} else if (n == 981) {
+    println(981)
+} else if (n == 982) {
+    println(982)
+} else if (n == 983) {
+    println(983)
+} else if (n == 984) {
+    println(984)
+} else if (n == 985) {
+    println(985)
+} else if (n == 986) {
+    println(986)
+} else if (n == 987) {
+    println(987)
+} else if (n == 988) {
+    println(988)
+} else if (n == 989) {
+    println(989)
+} else if (n == 990) {
+    println(990)
+} else if (n == 991) {
+    println(991)
+} else if (n == 992) {
+    println(992)
+} else if (n == 993) {
+    println(993)
+} else if (n == 994) {
+    println(994)
+} else if (n == 995) {
+    println(995)
+} else if (n == 996) {
+    println(996)
+} else if (n == 997) {
+    println(997)
+} else if (n == 998) {
+    println(998)
+} else if (n == 999) {
+    println(999)
+}

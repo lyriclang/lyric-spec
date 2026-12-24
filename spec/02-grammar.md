@@ -55,10 +55,17 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
 
 ### D6. Bounds and codes
 
-1. The parser refuses nesting deeper than its bound (`LYS-PAR0045`), at least **64** levels of
-   expressions, blocks and prefix operators — Lyric 5's parser carries 192 (`LYR-PAR0045`); a
-   script is compiled on a task's stack as well. A link of an `else if` chain is such a level
-   (S7e1): past the bound a chain is refused, pointing to a `match`, whose arms nest not.
+1. The parser refuses what reaches past its bounds (`LYS-PAR0045`), and no text a script or a
+   host writes ends the run that compiles it: every program compiles or is told why not. Two
+   bounds, each with a floor every implementation takes (S10i):
+   - **nesting** — expressions, blocks, prefix operators, types, patterns, import lists and the
+     holes of an f-string within one another: at least **128** levels, Lyric 5's floor;
+   - **a chain** — what reads as a list and makes a tree as deep as it is long: `a + b + …`,
+     `a.b().c()…`, `a ?? b ?? …`, `x = y = …`, a link of an `else if` chain, the `[]` of `T[][]`:
+     at least **1000** links. Chains within one another count together along the path.
+   The reference toolchain takes 128 levels and 2000 links, and reports at the level or the link
+   too many. What no bound of the text names — declarations that lead one into the next, further
+   than the compiler carries — is refused with the same code.
 2. A code means what Lyric 5's `LYR-PAR` code of the same number means; Lyric-Script's own
    codes start at 0900 (§16). `LYS-PAR0900` is a digit beyond its literal's
    base (`0b12`).

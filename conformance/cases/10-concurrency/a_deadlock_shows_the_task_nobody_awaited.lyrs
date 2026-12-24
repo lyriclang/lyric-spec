@@ -1,0 +1,13 @@
+//! run
+//! panic: LYS-RT0018
+//! stderr-has: LYS-RT0003
+//! since: 1.0.0
+// §2 rule 3: a task that panicked and that nobody awaits is silent until the deadlock it leaves
+// behind, whose report shows it (S10i).
+let ch = Channel<int>.new(1)
+spawn((): int => {
+    let xs: int[] = []
+    return xs[3]
+})
+let v = ch.recv() ?? 0
+println(v)
