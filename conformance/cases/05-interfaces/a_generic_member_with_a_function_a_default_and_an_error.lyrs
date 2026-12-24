@@ -1,0 +1,29 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 20 1! 2?
+//! | caught bad
+// §5 rule 10: through a constraint a generic member takes a lambda, a default argument, and
+// throws its error.
+struct Bad :: Error {
+    fn message(): string = "bad"
+}
+interface F {
+    fn apply<T, U :: [Display]>(x: T, f: fn(T) -> U): string = f"{f(x)}"
+    fn mark<T :: [Display]>(x: T, s: string = "!"): string = f"{x}{s}"
+    fn risk<T :: [Display]>(x: T): string throws Bad
+}
+struct M :: F {
+    fn risk<T :: [Display]>(x: T): string throws Bad {
+        throw Bad {}
+    }
+}
+fn use<D :: [F]>(d: D) {
+    println(f"{d.apply(2, (v) => v * 10)} {d.mark(1)} {d.mark(2, "?")}")
+    try {
+        println(d.risk(0))
+    } catch (e: Bad) {
+        println(f"caught {e.message()}")
+    }
+}
+use(M {})

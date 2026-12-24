@@ -93,6 +93,13 @@ S7, `Debug` and `Display` (S7e3).
    (`LYS-SEM0127`), `static let zero: Self`, read through a type parameter, `T.zero`. A member of
    an interface that names `Self` may have type parameters of its own (S7c4c1), bound by its
    call's arguments; a constant of a generic type comes later.
+   A generic member is called through a type parameter, and by a default on `this`, as on the
+   conforming type: the parameter such an interface constrains gets a copy per argument, as in
+   rule 11, and the copy calls the conformer's member — its own, a blanket block's or the
+   interface's default — at the call's type arguments; no table holds a generic member. So an
+   interface that declares or inherits one is generic over `Self`, as one that names it, and its
+   defaults are copied for each conformer. Copies of one generic made one inside another without
+   end, its type arguments growing, are refused (`LYS-SEM0197`, Lyric 5's).
 11. **Associated types** (§8 rules 1–4): an interface declares `type Item`, with a default
    `type Item = T` or none; a conforming type answers in its body or its extend block,
    `type Item = int` — without an answer and a default it is refused (`LYS-SEM0128`), an answer

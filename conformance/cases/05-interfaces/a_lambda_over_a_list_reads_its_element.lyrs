@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 1x,2x
+// §5 rule 9 (Lyric 5 05 §13 rule 7): a blanket block's answer at a list of a type parameter that
+// is not the generic's first: the lambda's parameter is the element.
+fn all<S :: [Display], T :: [Display]>(s: S, xs: T[]): string =
+    xs.map((v) => f"{v}{s}").join(",")
+println(all("x", [1, 2]))

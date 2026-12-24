@@ -1,0 +1,28 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 5 5 | 0 0 | 1 1
+//! | 5 5 | 0 0 | 1 1
+//! | 6 6
+//! | A1,A2
+// §5 rule 10: a default calls a generic member on `this` — through a constraint and on the
+// conforming type, from a lambda too.
+interface Twice {
+    fn make<T :: [Display]>(x: T): string
+    fn twice<T :: [Display]>(x: T): string = f"{this.make(x)} {this.make(x)}"
+    fn zero(): string = this.twice(0)
+    fn me<T :: [Display]>(x: T): Self = this
+    fn chain(): string = this.me("m").twice(1)
+    fn each(xs: int[]): string = xs.map((v) => "A" + this.make(v)).join(",")
+}
+struct S :: Twice {
+    fn make<T :: [Display]>(x: T): string = f"{x}"
+}
+class C :: Twice {
+    fn make<T :: [Display]>(x: T): string = f"{x}"
+}
+fn use<D :: [Twice]>(d: D): string = f"{d.twice(5)} | {d.zero()} | {d.chain()}"
+println(use(S {}))
+println(use(C {}))
+println(S {}.twice(6))
+println(C {}.each([1, 2]))

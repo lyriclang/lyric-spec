@@ -1,0 +1,15 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ..1 ..x
+//! | ..2
+// §5 rule 10: generic members that call themselves and each other on `this`.
+interface R {
+    fn rec<T :: [Display]>(x: T, n: int): string =
+        if (n == 0) f"{x}" else this.other(x, n - 1)
+    fn other<T :: [Display]>(x: T, n: int): string = "." + this.rec(x, n)
+}
+struct M :: R {}
+fn use<D :: [R]>(d: D): string = f"{d.rec(1, 2)} {d.rec("x", 2)}"
+println(use(M {}))
+println(M {}.rec(2, 2))

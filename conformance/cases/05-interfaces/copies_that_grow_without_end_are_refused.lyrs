@@ -1,0 +1,17 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0197
+// §5 rule 10: each copy asks for one of a type a level deeper, without end.
+interface Maker {
+    fn make<T :: [Display]>(x: T): string
+}
+struct M :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"{x}"
+}
+struct Wr<D> :: Maker {
+    d: D
+    fn make<T :: [Display]>(x: T): string = f"w{x}"
+}
+fn grow<D :: [Maker]>(d: D, n: int): string =
+    if (n == 0) d.make(1) else grow(Wr { d = d }, n - 1)
+println(grow(M {}, 2))

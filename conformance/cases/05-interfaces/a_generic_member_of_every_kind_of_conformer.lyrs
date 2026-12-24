@@ -1,0 +1,45 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | E.B:1 E.B:x
+//! | int 3:1 int 3:x
+//! | list [4]:1 list [4]:x
+//! | blanket g:1 blanket g:x
+//! | box 9:1 box 9:x
+//! | box w:1 box w:x
+// §5 rule 10: an enum, a built-in type, a list, a blanket block and a generic type as
+// conformers of an interface with a generic member.
+interface Maker {
+    fn make<T :: [Display]>(x: T): string
+}
+enum E :: Maker {
+    A, B
+    fn make<T :: [Display]>(x: T): string = f"{this}:{x}"
+}
+extend int :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"int {this}:{x}"
+}
+extend int[] :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"list {this}:{x}"
+}
+interface Tag {
+    fn tag(): string
+}
+struct G :: Tag {
+    fn tag(): string = "g"
+}
+extend<X :: [Tag]> X :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"blanket {this.tag()}:{x}"
+}
+struct Box<A :: [Display]> :: Maker {
+    v: A
+    fn make<T :: [Display]>(x: T): string = f"box {this.v}:{x}"
+}
+fn use<D :: [Maker]>(d: D): string = f"{d.make(1)} {d.make("x")}"
+fn wrap<A :: [Display]>(a: A): string = use(Box { v = a })
+println(use(E.B))
+println(use(3))
+println(use([4]))
+println(use(G {}))
+println(use(Box { v = 9 }))
+println(wrap("w"))

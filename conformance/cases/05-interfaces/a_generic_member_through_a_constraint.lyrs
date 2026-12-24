@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | <5> <s> <7> <8>
+//! | (5) (s) (7) (8)
+// §5 rule 10: a generic member through a type parameter is the conformer's own — a struct's and
+// a class's, at a scalar, a reference, a written type argument and the caller's own parameter.
+interface Maker {
+    fn make<T :: [Display]>(x: T): string
+}
+struct S :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"<{x}>"
+}
+class C :: Maker {
+    fn make<T :: [Display]>(x: T): string = f"({x})"
+}
+fn hand<D :: [Maker], T :: [Display]>(d: D, x: T): string = d.make(x)
+fn use<D :: [Maker]>(d: D): string =
+    f"{d.make(5)} {d.make("s")} {d.make<int>(7)} {hand(d, 8)}"
+println(use(S {}))
+println(use(C {}))

@@ -1,0 +1,34 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3b; 31; 3 .
+//! | [2] [1] s [3]
+// §5 rule 10: a generic interface's generic member, a parent's one reached through the child and
+// through its default, and several constraints on one parameter.
+interface Conv<E> {
+    fn pair<T :: [Display]>(e: E, x: T): string
+    fn once(e: E): string = this.pair(e, 1)
+}
+interface More<E> :: Conv<E> {
+    fn all(e: E): string = f"{this.pair(e, "b")} {this.once(e)} {e} ."
+}
+struct K :: More<int> {
+    fn pair<T :: [Display]>(e: int, x: T): string = f"{e}{x};"
+}
+fn conv<D :: [More<int>]>(d: D): string = d.all(3)
+println(conv(K {}))
+interface Maker {
+    fn make<T :: [Display]>(x: T): string
+}
+interface Child :: Maker {
+    fn one(): string = this.make(1)
+}
+interface Named {
+    fn name(): string
+}
+struct S :: Child & Named {
+    fn make<T :: [Display]>(x: T): string = f"[{x}]"
+    fn name(): string = "s"
+}
+fn use<D :: Child & Named>(d: D): string = f"{d.make(2)} {d.one()} {d.name()} {d.make(3)}"
+println(use(S {}))

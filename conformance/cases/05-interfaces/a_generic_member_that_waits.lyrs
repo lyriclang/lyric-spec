@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | ww 1
+// §5 rule 10: a generic member that waits, called through a constraint and from a task a default
+// starts.
+interface W {
+    fn slow<T :: [Display]>(x: T): string
+    fn both<T :: [Display]>(x: T): string {
+        let t = spawn { this.slow(x) }
+        return t.await() + this.slow(x)
+    }
+}
+struct M :: W {
+    fn slow<T :: [Display]>(x: T): string {
+        sleep(Duration.ofMillis(1))
+        return f"{x}"
+    }
+}
+fn use<D :: [W]>(d: D): string = f"{d.both("w")} {d.slow(1)}"
+println(use(M {}))
