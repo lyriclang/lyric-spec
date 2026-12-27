@@ -24,7 +24,7 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
    is not generic (`LYR-SEM0067`, as for every attribute but the compiler instructions of rule 7).
    It may throw: an error that leaves it
    fails the test. `skip` says why the test is not run, `timeout` how many seconds it may take
-   (60 unless it says; 0 for no limit).
+   (0 for no limit; unless it says, the run's, 60 by default — [14 §3](14-cli.md) rule 3).
 3. **`@callerExpr(p)`** — in the prelude — sits on a parameter: where a call leaves that
    parameter out, it gets the text the call wrote for `p`, another parameter of the function —
    `assertEq(xs.length(), 3)` hands the assertion the words `xs.length()` — as it is written,
