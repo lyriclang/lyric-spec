@@ -5,7 +5,8 @@
 **Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
 collections (S7d), the strings' members, reading values from text, builders of text, the
 format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
-`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.net` (S10f), `std.net.http` (S10g); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.codec` with the typed reading and writing of `std.json` and `std.toml`
+(S10e), `std.net` (S10f), `std.net.http` (S10g); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2, the core)
 
