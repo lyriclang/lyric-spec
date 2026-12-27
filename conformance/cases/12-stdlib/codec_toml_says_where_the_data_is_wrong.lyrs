@@ -1,0 +1,21 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | type mismatch: expected a string, got an integer (at users[0].mail)
+//! | missing: field 'mail' (at users[0])
+//! | no TOML
+// §12 rules 53, 54: the path of a `DecodeError`; a text that is no TOML.
+import std.toml
+import std.toml { TomlError }
+import std.codec { DecodeError }
+struct User :: Codable { mail: string }
+struct Users :: Codable { users: User[] }
+for (text in ["[[users]]\nmail = 1", "[[users]]", "a = "]) {
+    try {
+        println(toml.decode<Users>(text))
+    } catch (e: DecodeError) {
+        println(e.message())
+    } catch (e: TomlError) {
+        println("no TOML")
+    }
+}

@@ -1,0 +1,17 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | title = "t"
+//! |
+//! | [main]
+//! | host = "a"
+//! | ports = [1, 2]
+//! | true
+// §12 rules 53, 54: a struct is a table; TOML has no null.
+import std.toml
+struct Server :: Codable { host: string, note: ?string, ports: int[] }
+struct Config :: Codable { title: string, main: Server }
+let c = Config { title = "t", main = Server { host = "a", note = null, ports = [1, 2] } }
+let text = toml.encode(c)
+println(text.trim())
+println(toml.decode<Config>(text).main.note == null)

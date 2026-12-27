@@ -1,0 +1,13 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | at = 2024-05-01T12:00:00Z
+//! | day = 2024-05-01
+//! | raw = 07:30:00
+// §12 rule 54: a time of `std.time` and a `TomlDatetime` are date-times; a text of one is read too.
+import std.toml
+import std.toml { TomlDatetime }
+import std.time { Instant, Date }
+struct S :: Codable { at: Instant, day: Date, raw: TomlDatetime }
+let s = toml.decode<S>("at = 2024-05-01T12:00:00Z\nday = '2024-05-01'\nraw = 07:30:00")
+println(toml.encode(s).trim())

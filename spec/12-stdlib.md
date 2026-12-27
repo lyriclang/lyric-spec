@@ -880,7 +880,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     [02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e), a module of no right. `interface Encode { fn encode(e: Encoder) }` throwing
     `EncodeError`, `interface Decode { static fn decode(d: Decoder): Self }` throwing `DecodeError`, and
     `interface Codable :: Encode & Decode`. A format implements `Encoder` and `Decoder`; over them lies the layer a
-    conformance writes with (`e.field`, `e.element`, `e.entry`, `d.field<T>`, `d.optional<T>`, `d.next<T>`, …).
+    conformance writes with (`e.field`, `e.element`, `e.entry`, `d.field<T>`, `d.optional<T>`, `d.next<T>`, …). `Encoder.encodeDateTime(text)`,
+    a date, a time or both as RFC 3339 writes it, is `encodeString` unless a format has date-times of its own; a
+    `Date`, `Time`, `DateTime` and `Instant` write through it.
     **`Codable` needs no import**: a module that declares and imports no `Codable` of its own means this one; every
     other name is imported.
 
@@ -916,8 +918,17 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     key are `EncodeError`. Encoding and decoding nest at most 256 deep, as `json.parse` does: a value that holds
     itself ends in `EncodeError`.
 
-    **Only a script that asks pays:** importing `std.json` without naming `Codable` or calling `decode`, `encode` or
-    `toJson` loads nothing of `std.codec`.
+    **`std.toml`** has the same three: `toml.decode<T>(from)` out of a text or a `Toml`, `toml.encode(v)` the document,
+    `toml.toToml(v)` the tree; `Toml` and `TomlDatetime` are `Codable`. A text that is no TOML throws `TomlError`.
+    Where TOML differs: a struct and a map are tables, `Bytes` an array of integers, the times of `std.time` and a
+    `TomlDatetime` date-times, each read from its text too (a `Duration` stays a string). TOML has no null: a field or
+    a map's value that is `null` is left out, so reading it gives the field's default where one is declared; a `null`
+    elsewhere (an element, a variant's payload) is `EncodeError`, and so is a document that is no table and a time
+    TOML cannot write. Lyric 5 writes the times as strings, and a variant's `null` payload as an empty table, which it
+    cannot read back.
+
+    **Only a script that asks pays:** importing `std.json` or `std.toml` without naming `Codable` or calling `decode`,
+    `encode`, `toJson` or `toToml` loads nothing of `std.codec`.
 
 ## Deviations (skeleton, written with later milestones)
 

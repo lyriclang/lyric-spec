@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | a TOML document is a table: encode a struct or a map
+//! | TOML has no null: a field or a map's value alone is left out (at a[1])
+//! | Toml.Int(5)
+// §12 rule 54: a document is a table; a `null` in an array is refused.
+import std.toml
+import std.codec { Encode, EncodeError }
+fn said<T :: [Encode]>(v: T) {
+    try {
+        println(toml.encode(v))
+    } catch (e: EncodeError) {
+        println(e.message())
+    }
+}
+said(5)
+let holes: (?int)[] = [1, null]
+said(["a": holes])
+println(toml.toToml(5))
