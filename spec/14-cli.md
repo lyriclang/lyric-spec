@@ -234,24 +234,33 @@ the standard library's own tests through it, `StdTests`).
    after the rest, each in a task of its own on a pool of a thread for each processor (X3: an
    opt-in, since what tests share — the working directory, the environment, a global `var` — they
    share as threads do). Their lines come in their order; their `timeout`s are one deadline, the
-   longest of them, from their start; and a parallel test has no subtest — `subtest` fails it, as
-   a subtest is reported under the test that runs alone.
+   longest of them, from their start — when it passes, each of them still running fails, and one
+   that had not begun, a thread being held, runs afterwards (rule 3) —; and a parallel test has no
+   subtest — `subtest` fails it, as a subtest is reported under the test that runs alone.
 3. After each test has ended, a line: `ok`, `FAIL` with the panic or the error below it, or
    `skip` with the reason — a test's own output comes before its line —; then the count. A
    subtest — `std.test.subtest("name") { … }` — runs in a task of its own and has a line of its
    own, `app.tests.math.table/name`; one that fails fails its test, and the test goes on.
-   A test that outlives its `timeout` ends the run, with its `FAIL` line, exit 1: a task gives
-   way only where it waits, so nothing stops it short of the end. A failure's further lines —
-   the first difference of two values too long to compare by eye — stand under its first.
+   A failure's further lines — the first difference of two values too long to compare by eye —
+   stand under its first. A test may take the seconds its `timeout` says, and one that writes none
+   the run's: **`--timeout <seconds>`**, 60 where the command line names none, `0` for no limit;
+   another value is refused. One that outlives its time fails, with its `FAIL` line, and the tests
+   after it run: a task gives way only where it waits, so nothing stops it short of the end of its
+   process — the test program ends and is started again for the tests that are left, which find
+   the program's state as at its start, and the count goes on: each chosen test is in it once. A
+   program built by `--no-run` and started by hand has none to start it again, and ends at such a
+   test.
    `-f <text>` (`--filter <text>`) runs the tests whose name — the module's path and the
-   function's, `app.tests.math.adds` — holds the text.
+   function's, `app.tests.math.adds` — holds the text; given more than once, those whose name
+   holds one of the texts.
 4. The exit is 0 when every test held — or when there is none to run —, and 1 when one failed or
    the program was refused (§1.3).
 5. **Doc-tests**: each ` ```lyric ` block in a documentation comment — `///` or `//!` — of the
    package's modules under `src/` is a test of its own, after the marked ones, module by module in
    the order of their paths. It is named `doc: <module>.<element> (<file>:<line>)` — the element
    the comment documents, a member as `Type.member`, the module alone for `//!` — and `-f` and the
-   count take it as the others. Its fence says what it must do, as the Book's snippets
+   count take it as the others; the run's time (rule 3) is each one's. Its fence says what it must
+   do, as the Book's snippets
    ([Book](https://lyriclang.de/dev/book/)) do: `lyric` builds and runs, and prints what an
    ` ```output ` block right below it says; `lyric,no_run` builds; `lyric,compile_fail=CODE` fails
    to build with that code and no other, and says what a ` ```diagnostic ` block right below it
@@ -278,8 +287,8 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
 2. A line for each: `bench app.tests.speed.reads: 412.3 ns/op, 0 allocs/op, 0 B/op, 2483.2 MB/s
    (290000 runs)` — the nanoseconds a run, the allocations a run and their bytes, the megabytes a
    second where the benchmark said its bytes, and the runs measured. `-f <text>`
-   (`--filter <text>`) runs those whose name holds the text; where none does, or there is none,
-   a line says so.
+   (`--filter <text>`) runs those whose name holds the text, given more than once those whose
+   name holds one of the texts; where none does, or there is none, a line says so.
 3. **`--save <file>`** writes the run's times to the file, a line a benchmark — its name, then the
    nanoseconds, the allocations and the bytes a run, apart by tabs —; **`--compare <file>`** reads
    such a file, and the line of a benchmark it has a row for ends with how its time changed:
@@ -313,7 +322,7 @@ The package's benchmarks ([12 §Benchmarks](12-stdlib.md), [10 X4](https://githu
 | `run` | `[<file.lyr>] [-- <args>…]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | yes |
 | `check` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q` | yes | yes |
 | `expand` | `[<file.lyr>]` | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--bin <name>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q` | yes | — |
-| `test` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q`, `--filter, -f <text>`, `--no-run` | yes | yes |
+| `test` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--timings`, `--quiet, -q`, `--filter, -f <text>`, `--timeout <seconds>`, `--no-run` | yes | yes |
 | `bench` | — | `--profile <name>`, `--release`, `--opt <0-3>`, `--gc <immix|boehm>`, `--runtime <static|shared>`, `--[no-]lto`, `--[no-]debug-info`, `--[no-]deny-warnings`, `--[no-]overflow-checks`, `--[no-]fast-math`, `--target <triple>`, `--cc <compiler>`, `-C <dir>`, `--offline`, `--locked`, `--verbose, -v`, `--quiet, -q`, `--filter, -f <text>`, `--save <file>`, `--compare <file>` | yes | — |
 | `fix` | `[<file.lyr>]` | `-C <dir>`, `--offline`, `--dry-run`, `--from-4` | yes | yes |
 | `fmt` | `[<file.lyr>…]` | `-C <dir>`, `--check`, `--diff` | — | — |
