@@ -1,0 +1,14 @@
+//! run
+//! exit: 10
+//! warning: LYR-SEM0240
+//! since: 5.2.0
+// 03 §3.3 rule 3: '!' on a value that is never null gives the value and draws a warning.
+fn half(x: ?int): int {
+    if (x == null) { return 0; }
+    return x! / 2;
+}
+
+fn main(): int {
+    let n: int = 5;
+    return n! + half(10);
+}

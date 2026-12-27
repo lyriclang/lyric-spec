@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0005
+//! since: 5.0.0
+// 03 §3.3 rule 3: an instantiation may bind the parameter to an optional.
+fn take<T>(x: T): T {
+    return x!;
+}
+
+fn main(): int {
+    return take(0);
+}
