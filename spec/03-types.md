@@ -769,7 +769,7 @@ Type parameters, their inference, and what an instance is
    at a depth of 128 (`LYR-SEM0197`), the message naming the chain by its first links and its
    last — `fn grow<T>(x: T, n: int)` that calls `grow(W<T> { v = x }, n - 1)` asks for
    `grow<W<T>>` at every level and is refused, whatever `n` is at run time; a program that asks
-   for more than 20 000 instances is refused alike.
+   for more than 500 000 instances is refused alike, whether they end or not.
 5. A type parameter may carry a **default** (T18): `interface Add<Rhs = Self> { … }`,
    `class Map<K, V, H = DefaultHasher>`. A use that writes fewer arguments takes the defaults
    for the trailing ones, resolved where the type is declared — `Self` there is the conforming
