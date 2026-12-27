@@ -338,8 +338,8 @@ A value or nothing ([03 T4](https://github.com/lyriclang/lyric/blob/main/design/
 3. `x!` is the value of `x`, one level down, and **panics** with `LYR-RT0004` when `x` holds
    nothing ([13 §1.4](13-abi.md)). On a value that is never `null` — a name proven present
    (§3.2), or a value whose type is not optional — the `!` does nothing: `x!` is the value of
-   `x`, and the `!` draws a warning (`LYR-SEM0240`, the lint `useless-unwrap`) whose fix removes
-   it. On an expression of a bare type parameter there is no `!` (§3.2 rule 2): an instantiation
+   `x` (the value and not the place `x`: nothing is written through it), and the `!` draws a
+   warning (`LYR-SEM0240`, the lint `useless-unwrap`) whose fix removes it. On an expression of a bare type parameter there is no `!` (§3.2 rule 2): an instantiation
    may bind the parameter to an optional, so it is refused (`LYR-SEM0005`).
 4. `a?.m` reads the member `m` of the value of `a` when there is one, and is `null` otherwise.
    Chains **flatten**: the result is an optional of the member's type, and when the member's
