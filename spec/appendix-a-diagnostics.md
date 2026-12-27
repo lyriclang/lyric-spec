@@ -608,6 +608,6 @@ Every warning is a lint (16 §5): its name, its code, its group and its level un
 | `unused-variable` | LYR-SEM0071 | unused | warn | a local that is never used |
 | `useless-allow` | LYR-SEM0180 | unused | warn | an '@Allow' that takes back nothing |
 | `useless-try` | LYR-SEM0139 | style | warn | a 'try' mark over nothing that can throw |
-| `useless-unwrap` | LYR-SEM0240 | unused | warn | a force-unwrap of a value that is never null |
+| `useless-unwrap` | LYR-SEM0240 | style | warn | a force-unwrap of a value that is never null |
 | `visibility-leak` | LYR-SEM0152 | correctness | warn | a member is written wider than its type |
 | `void-binding` | LYR-SEM0173 | correctness | warn | a binding or parameter holds a 'void' |
