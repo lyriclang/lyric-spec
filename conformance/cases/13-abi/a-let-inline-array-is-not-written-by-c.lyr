@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0156
+//! since: 5.3.0
+// 13 §3 rule 14: C writes a '*mut' where it lies: a 'var'.
+extern "C" {
+    fn take(p: *mut uint8): void;
+}
+
+fn open(): void {
+    let x: uint8[2] = [0u8, 0u8];
+    take(x);
+}
+
+fn main(): void {
+}

@@ -1,0 +1,14 @@
+//! check
+//! error: LYR-SEM0001
+//! since: 5.3.0
+// 13 §3 rule 14: a 'StringView' stands for a '*uint8' only.
+extern "C" {
+    fn take(p: *mut uint8): void;
+}
+
+fn open(s: string): void {
+    take(s[0..]);
+}
+
+fn main(): void {
+}

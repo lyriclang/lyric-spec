@@ -418,6 +418,13 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       stands elsewhere in an `unsafe` block only: handed to a Lyric function (`LYR-SEM0233`), and
       as a value of its own, where outside one it is `LYR-PAR0054`, as it is where no pointer type
       is expected. A variadic argument has no parameter, so `&x` is none there (`LYR-SEM0157`).
+    - Where a C function takes a pointer, an array, a view or an inline array of the pointee's type
+      may stand — any where the pointee is `void` —, and a `StringView` where a `*uint8` is: C gets
+      the address of the first element, for the call, aligned for the pointee, and an empty one an
+      address all the same, never null — a `?*T` too. An inline array handed to a `*mut T` is a
+      place that may be written (`LYR-SEM0156`), and C writes it where it lies. The elements are
+      what C holds (`LYR-SEM0099`). No other value and no other callee takes this step
+      (`LYR-SEM0001`).
 
 ## 4. Exports and libraries
 
