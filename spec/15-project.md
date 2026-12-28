@@ -197,6 +197,9 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    `"immix"`, its own, or `"boehm"`, the Boehm–Demers–Weiser collector it began with, kept to
    compare against. What a program does is the same under either; what it costs in time and
    memory is not.
+   `"boehm"` is deprecated from 5.2: a command that builds with it, from the profile or from
+   `--gc boehm`, warns (`LYR-PKG0013`) and goes on. The next major version has the built-in
+   collector alone.
 
 ## 5. The native part
 

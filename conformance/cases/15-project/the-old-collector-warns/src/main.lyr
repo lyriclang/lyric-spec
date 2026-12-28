@@ -1,0 +1,6 @@
+//! check
+//! warning: LYR-PKG0013
+//! since: 5.2.0
+// 15 §1 rule 7: the collector Lyric began with is deprecated; choosing it warns.
+fn main(): void {
+}
