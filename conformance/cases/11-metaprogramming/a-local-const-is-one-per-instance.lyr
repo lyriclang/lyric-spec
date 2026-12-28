@@ -1,0 +1,27 @@
+//! run
+//! stdout:
+//! | 16 2 16
+//! since: 5.3.0
+// 11 §2.1 rule 6: a local constant of a generic function that names its type parameter.
+import std.io { println };
+
+interface Sized {
+    const size: int;
+}
+
+struct Small :: [Sized] {
+    const size = 1;
+}
+
+struct Large :: [Sized] {
+    const size = 8;
+}
+
+fn doubled<T :: [Sized]>(): int {
+    const twice = T.size * 2;
+    return twice;
+}
+
+fn main(): void {
+    println(f"{doubled<Large>()} {doubled<Small>()} {doubled<Large>()}");
+}

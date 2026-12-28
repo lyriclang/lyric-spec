@@ -1,0 +1,12 @@
+//! run
+//! stdout:
+//! | 4 4
+//! since: 5.3.0
+// 11 §2.1 rules 3 and 7: a constant of another module, as a value and as a length.
+import std.io { println };
+import app.limits { half };
+
+fn main(): void {
+    let xs: int[half] = [1, 2, 3, 4];
+    println(f"{half} {xs.length()}");
+}

@@ -162,6 +162,31 @@ the error paths — in the toolchain's own tests (`tests/Lyric5.Tests`, `Comptim
    panic —, and the program carries nothing of it. The standard library's tables cost a build
    only where it reads them.
 
+### 2.1 `const`
+
+**Conformance.** `conformance/cases/11-metaprogramming/`, the cases on `const`.
+
+1. **`const name: T = e;`** declares a constant, with or without `: T`, at the top of a module, in
+   the body of a type or of a conformance block, or in a block. It has the visibility any such
+   declaration has. `e` is evaluated whole while the program is compiled, as a `comptime` site's
+   is (rules 1 to 5), without the word being written: its value is of a value type, and a panic,
+   a call that reaches the world and an exceeded budget are errors at the constant.
+2. A constant of a module or a type and a local one **have a value** (`LYR-SEM0243` otherwise).
+   An interface declares one without, for its conformers ([05 §7](05-interfaces.md#7-self-and-static-members) rule 2).
+3. Constants of a module or a type have **no order**: one may name a constant declared later, or
+   in another module. Constants that need each other in a circle are refused (`LYR-SEM0242`),
+   and the error names the circle. A local constant is bound from its statement on, as `let` is.
+4. A constant's value **reads no `let`, `var` or `static let`** (`LYR-SEM0241`), whatever they
+   hold. Nothing assigns to a constant.
+5. A constant is **no variable**: every read of it is its value, and the program sets nothing at
+   its start for it. An array read from a constant is the reader's own, a fresh one each time
+   (§2 rule 1).
+6. A local constant of a **generic function** whose value names a type parameter — `sizeOf<T>()`,
+   `T.size` — is evaluated once for each instance the program makes; an instance whose evaluation
+   fails is an error at the constant. A constant of a module or of a type names no type
+   parameter.
+7. A constant may be a **pattern** by its qualified name ([09 §2](09-patterns.md#2-the-forms)
+   rule 2) and the **length** of an inline array ([03 §5.3](03-types.md#53-tn) rule 7).
 
 ## 3. Target, profile, `@When`
 

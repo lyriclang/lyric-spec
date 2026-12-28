@@ -355,6 +355,10 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0238 | E | [10-concurrency](10-concurrency.md) | a task's type that names several thrown types *(retired)* | A task's type was written `Task<T> throws [A, B]`, a set of several thrown types. Retired: sets as type arguments: a body that throws several makes a task that throws their set, and a task's type writes the set as a clause does, 'Task<int> throws [A, B]' |
 | LYR-SEM0239 | W | [04-modules](04-modules.md) | an import forbidden by '@ForbidImport' | An `import` brings in a module or submodule forbidden by `@ForbidImport` on the module header. |
 | LYR-SEM0240 | W | [03-types](03-types.md) | a force-unwrap of a value that is never null | A `!` stands on a value that is never `null` — a name proven present, or a value whose type is not optional — so it does nothing: the expression is the value. |
+| LYR-SEM0241 | E | [11-metaprogramming](11-metaprogramming.md) | a constant that reads a binding the program sets | The value of a `const` names a `let`, a `var` or a `static let`, which is set when the program starts. |
+| LYR-SEM0242 | E | [11-metaprogramming](11-metaprogramming.md) | a constant that depends on itself | The value of a `const` needs that same constant, directly or through other constants and functions. |
+| LYR-SEM0243 | E | [11-metaprogramming](11-metaprogramming.md) | a constant without a value | A `const` has no initializer. |
+| LYR-SEM0244 | E | [03-types](03-types.md) | a length that is no constant number | The length in 'T[N]' is a number or a 'const' whose value is a positive number. |
 
 ## A.5 MAC — Macros
 

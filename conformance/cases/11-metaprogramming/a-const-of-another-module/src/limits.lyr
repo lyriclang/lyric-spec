@@ -1,0 +1,2 @@
+pub const half = whole / 2;
+const whole = 8;

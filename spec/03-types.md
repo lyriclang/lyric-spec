@@ -502,7 +502,8 @@ Elements in a row: behind a reference, through a view, or as a value
 
 ### 5.3 `T[N]`
 
-1. `T[N]` is a **value** of exactly `N` elements, `N` a positive decimal literal, laid out
+1. `T[N]` is a **value** of exactly `N` elements, `N` a positive decimal literal or the name of a
+   constant (rule 7), laid out
    inline where it lies — in a local, in a struct, in an object, in an element of an array —
    with the size and the identity of a struct ([§2.1](#21-values-and-references)): a binding,
    an assignment, an argument and a return **copy** it. The length is part of the type:
@@ -537,6 +538,13 @@ Elements in a row: behind a reference, through a view, or as a value
    ([12 §Arrays and views](12-stdlib.md#arrays-and-views)): `[1, 2, 3]`, each element in its debug text, the display text
    the same — `{x.toBytesLE()}`, and a width pads it. Wherever it lies: `names.show()` on an array
    in a frame is its own member, not a view's (M8c S16).
+7. A **length may name a constant** ([11 §2.1](11-metaprogramming.md#21-const)): `int[size]`,
+   `int[Frame.size]`. The type is the one the number gives — `int[size]` with `size` of 4 is
+   `int[4]`. A length is settled before anything is checked, from the declarations alone: the
+   constant's value is written as a number, as `-`, `+`, `-`, `*`, `/`, `%`, `<<` or `>>` over
+   numbers and other constants, or as another constant's name. A name that is no constant, a
+   value that is not positive and one that takes a call are refused (`LYR-SEM0244`). The brackets
+   hold one number or one name, no computation.
 
 ## 6. Tuples
 

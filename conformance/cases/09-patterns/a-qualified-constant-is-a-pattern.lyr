@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | four eight other
+//! | 7
+//! since: 5.3.0
+// 09 §2 rule 2: a qualified name of a constant matches its value; a bare name binds.
+import std.io { println };
+
+struct Frame {
+    const small = 4;
+    const large = 8;
+}
+
+const limit = 100;
+
+fn name(n: int): string {
+    return match (n) {
+        Frame.small => "four",
+        Frame.large => "eight",
+        _ => "other",
+    };
+}
+
+fn main(): void {
+    println(f"{name(4)} {name(8)} {name(5)}");
+    let bound = match (7) {
+        limit => limit,
+    };
+    println(f"{bound}");
+}

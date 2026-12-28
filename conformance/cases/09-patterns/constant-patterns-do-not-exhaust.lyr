@@ -1,0 +1,18 @@
+//! check
+//! error: LYR-SEM0050
+//! since: 5.3.0
+// 09 §2 rule 2: a constant pattern counts nothing for exhaustiveness.
+struct Flag {
+    const on = true;
+    const off = false;
+}
+
+fn text(b: bool): int {
+    return match (b) {
+        Flag.on => 1,
+        Flag.off => 0,
+    };
+}
+
+fn main(): void {
+}
