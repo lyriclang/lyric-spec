@@ -1,0 +1,10 @@
+//! fmt
+//! exit: 1
+//! args: --check -
+//! stdin:
+//! | let x=1
+//! stdout:
+//! | <stdin>
+//! since: 1.0.0
+
+// §14 rule 12.2

@@ -1,0 +1,9 @@
+//! fmt
+//! exit: 2
+//! args: -
+//! stdin:
+//! | fn (
+//! stderr-has: <stdin>
+//! since: 1.0.0
+
+// §14 rule 12.1

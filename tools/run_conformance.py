@@ -46,7 +46,7 @@ def parse_header(path):
         body = line[3:].strip()
         if body == "run":
             spec["mode"] = "run"
-        elif body in ("test", "explain"):
+        elif body in ("test", "explain", "fmt"):
             spec["mode"] = body
         elif body == "frames-aside":
             spec["frames_aside"] = True
@@ -104,7 +104,7 @@ def parse_header(path):
         else:
             raise ValueError(f"{path}: unknown directive '{body}'")
     if spec["mode"] is None:
-        raise ValueError(f"{path}: the header must lead with 'run', 'check', 'test' or 'explain'")
+        raise ValueError(f"{path}: the header must lead with 'run', 'check', 'test', 'explain' or 'fmt'")
     if spec["since"] is None or spec["since"] < (1, 0, 0):
         raise ValueError(f"{path}: every case carries 'since:', at least 1.0.0")
     return spec
@@ -245,7 +245,7 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
         # `run-option:` belongs to `run` alone (S9f2)
         extra = spec["run_options"] if verb == "run" else []
         args = [str(exe), verb, *spec["options"], *extra]
-        if package is None and verb != "explain":
+        if package is None and verb not in ("explain", "fmt"):
             args.append(str(path))
         # `args:` what the run is given after its file, or a check case's; a package's program
         # names none, `--` says so
@@ -284,7 +284,7 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
         if updated.returncode != 0:
             return fail(f"update exited {updated.returncode}:\n{updated.stderr}")
 
-    if spec["mode"] in ("test", "explain"):
+    if spec["mode"] in ("test", "explain", "fmt"):
         done = command(spec["mode"])
         if done is None:
             return fail(f"{spec['mode']} timed out after {CASE_TIMEOUT} s")

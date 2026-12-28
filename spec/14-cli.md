@@ -209,9 +209,30 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     the codes are listed with their titles, by code. `--json` writes an object
     `{"type":"code","version":1,"code":…,"title":…,"area":…,"summary":…}`, and in the list one a line without the
     summary.
+12. **`lyric-script fmt [FILE|FOLDER…] [--check] [--diff]`** puts sources in the one form ([09 Y10](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)); there are no
+    options of style.
+    1. **The files.** A folder's `.lyrs` files at every depth, those whose name begins with `.` left out; without a
+       path those of the package's `src/` and `tests/`, and without a package `LYS-CLI0016`. `-` is standard input,
+       whose form is written to standard output. A file that does not parse is reported and left as it is, the
+       others are formatted; the exit code is then 2.
+    2. **What is written.** Without `--check` and `--diff` each file that differs is replaced, the new text
+       renamed into its place, and its path written. `--check` writes the paths of the files that differ and no
+       file, and exits 1 where there are any; `--diff` writes the changes as a unified diff and no file.
+    3. **The form.** The line breaks are the author's: no lines are joined, and a line is broken only where it
+       holds more than 120 columns and a list in `( )` or `[ ]` with a comma — then one element a line, each with
+       a comma after it, at its first such list. A list inside `{ }`, one after an `if` and a type after
+       `extend<…>` are not broken. A line is set in four spaces for each line that opened a bracket
+       around it; a line that goes on a statement ([01](01-lexical.md)) keeps its place relative to the statement's
+       first line, four spaces where it has none. One space stands around a binary operator, `=`, `=>` and `->`,
+       after `,` and `:` and inside `{ }`; none before `,` and `:` or inside `( )` and `[ ]`. A `;` at the end of a
+       line goes. At most one blank line stands in a row, none at the start, and the file ends with one line end.
+       Comments stay on their lines and nothing inside a token changes; a CRLF file stays CRLF.
+    4. **Nothing changes what the source says.** The formatted text has the source's tokens — line ends, the `;`
+       and the commas that closed a list aside —, syntax tree and comments, and formatting it again changes
+       nothing. Where that would not hold, the file is left as it is (`LYS-CLI0017`, exit 2).
 
 ## Deviations (skeleton, written with later milestones)
 
-- The verbs the later milestones build — `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- The verbs the later milestones build — `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).

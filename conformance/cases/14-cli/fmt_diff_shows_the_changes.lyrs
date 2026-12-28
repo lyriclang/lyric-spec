@@ -1,0 +1,13 @@
+//! fmt
+//! args: --diff -
+//! stdin:
+//! | let x=1
+//! stdout:
+//! | --- <stdin>
+//! | +++ <stdin>
+//! | @@ -1,1 +1,1 @@
+//! | -let x=1
+//! | +let x = 1
+//! since: 1.0.0
+
+// §14 rule 12.2
