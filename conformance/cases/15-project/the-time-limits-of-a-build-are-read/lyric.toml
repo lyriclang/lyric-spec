@@ -1,0 +1,5 @@
+[package]
+name = "app"
+version = "0.1.0"
+ccTimeout = 1800
+linkTimeout = 1800
