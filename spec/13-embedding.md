@@ -291,7 +291,10 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     instance (`InstanceMisuse`, as a function of the host's within a call). What it throws is the
     script's panic (`LYS-RT0900`), the instance taking calls after it as after any panic; it stays
     over a reload. A program the script starts with its output inherited writes to the **process's**
-    streams all the same. An instance without it writes as before.
+    streams all the same. With it, and no `terminal` given, the standard output and error are no
+    terminal to the script: `isTerminal` is false for both, `size()` is `null` and
+    `colorsEnabled()` is false, the standard input answering as before; with `terminal` all answer
+    as the process's streams do. An instance without it writes as before.
 19. **Enums of the API that may grow** (S14a; [§18](18-stability.md)). The API in Lyric 5 marks
     `Halt`, `StopReason`, `Value`, `Boundary`, `TypeFate`, `FieldFate` and `BindingFate`
     `@NonExhaustive`: a host's `match` over one writes a `_`. `CallResult` is closed: a host
