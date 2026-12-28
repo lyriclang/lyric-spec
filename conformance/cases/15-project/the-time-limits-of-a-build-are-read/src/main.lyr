@@ -1,0 +1,5 @@
+//! check
+//! since: 5.2.0
+// 15 §1 rule 8: both limits are keys of '[package]'.
+fn main(): void {
+}

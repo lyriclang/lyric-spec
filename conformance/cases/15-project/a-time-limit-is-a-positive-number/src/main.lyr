@@ -1,0 +1,6 @@
+//! check
+//! error: LYR-PKG0002
+//! since: 5.2.0
+// 15 §1 rule 8: 'ccTimeout' is a positive number of seconds.
+fn main(): void {
+}

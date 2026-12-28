@@ -63,6 +63,10 @@ in `ProgramTests`.
    ([11 §2](11-metaprogramming.md) rule 5), for the whole program but the standard library where
    it stands in the root manifest; a dependency's changes no build. A number that is not positive, or another value,
    is refused (`LYR-PKG0002`).
+8. **`ccTimeout = 1800`** and **`linkTimeout = 1800`** in `[package]` are the seconds one run of
+   the C compiler, and the link, may take; the root manifest's hold for the whole build, a
+   dependency's change no build. Without them the toolchain's own limit stands. A number that is
+   not positive, or another value, is refused (`LYR-PKG0002`).
 
 ## 2. Dependencies
 
