@@ -1,9 +1,9 @@
 //! run
 //! since: 1.0.0
 //! stdout:
-//! | true
+//! | known
 // §9 rule 3: the `_` of a match over a growing enum is never one no value reaches.
-import std.os { platform }
+import std.time { TimeErrorKind }
 
-let known = match (platform()) { .Linux => true, .MacOS => true, .Windows => true, .Other => true, _ => false }
-println(known)
+let kind = TimeErrorKind.Invalid
+println(match (kind) { .Invalid => "known", .NoZoneData => "known", .NoSuchZone => "known", _ => "later" })

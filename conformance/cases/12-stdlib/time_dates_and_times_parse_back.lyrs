@@ -17,6 +17,7 @@ fn kind(e: ParseError): string = match (e.kind) {
     .Empty => "Empty",
     .Invalid => "Invalid",
     .Overflow => "Overflow",
+    _ => "another",
 }
 
 fn date(s: string): string {

@@ -43,6 +43,7 @@ fn kindOnly(s: string) {
             .Empty => "Empty",
             .Invalid => "Invalid",
             .Overflow => "Overflow",
+            _ => "another",
         })
     }
 }

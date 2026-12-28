@@ -37,6 +37,7 @@ fn kind(k: TimeErrorKind): string = match (k) {
     .Invalid => "Invalid",
     .NoZoneData => "NoZoneData",
     .NoSuchZone => "NoSuchZone",
+    _ => "another",
 }
 
 fn refused(load: fn() -> Zone): string {
