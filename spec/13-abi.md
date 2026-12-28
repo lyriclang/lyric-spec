@@ -386,6 +386,22 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       (`LYR-RT0022`), as it does where the thread that made the Callback runs no scheduler.
     - While a thread's Callbacks are not released, its scheduler is not deadlocked when every task
       waits (10 §2 rule 12): a call from C may come and wake one.
+14. **Raw pointer types** *(from 5.3)*: `*T` is a pointer that reads, C's `const T *`, and
+    `*mut T` one that writes too, C's `T *`; `?*T` and `?*mut T` may be null. They are written
+    without an import. `*mut T` and `Ptr<T>` are one type, and a message writes it `*mut T`.
+    Wherever rules 1 to 13 say `Ptr<T>`, a `*mut T` stands as it is and a `*T` where only reading
+    is asked: both are fields of a `@Layout(C)` struct, parameters and results of C functions, and
+    a library's header writes a `*T` as `const`.
+    - A `*mut T` stands where a `*T` is expected, and any pointer where a `*void` is — a `*T` only
+      there, not where a `*mut void` is, so that nothing gains the right to write. The same holds
+      of their optionals. No other pointer type stands for another (`LYR-SEM0001`).
+    - A `*T` has `read()`, `offset(n)`, `cast<U>()` (a `*U`) and `address()`, and is `Equatable`
+      and `Hashable`; it has no `write` (`LYR-SEM0012`). `read`, `offset` and `cast` are memory
+      operations of rule 8 (`LYR-SEM0233`).
+    - `p as *mut T` makes a `*T` into a `*mut T`, the same address, and a `?*T` into a `?*mut T`;
+      the pointee stays, or becomes `void`. It is written in an `unsafe` block (`LYR-SEM0233`):
+      nothing checks that the memory may be written. `as` changes no pointer's pointee beyond that
+      (`LYR-SEM0006`); `cast<U>()` does.
 
 ## 4. Exports and libraries
 

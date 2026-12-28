@@ -1,0 +1,12 @@
+//! check
+//! error: LYR-SEM0001
+//! since: 5.3.0
+// 13 §3 rule 14: a '*T' stands where no '*mut T' and no '*mut void' is expected.
+extern "C" fn fill(p: *mut void): void;
+
+fn poke(p: *int): void {
+    fill(p);
+}
+
+fn main(): void {
+}
