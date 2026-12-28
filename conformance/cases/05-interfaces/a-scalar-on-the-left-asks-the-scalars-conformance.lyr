@@ -1,0 +1,25 @@
+//! run
+//! stdout:
+//! | 21.0 21.0 3.0
+//! since: 5.3.0
+// 05 §12.1: 's + v' and '2.0 + v' ask the scalar's block, 'v + s' the type's own conformance.
+import std.io { println };
+import std.core { Add };
+
+struct V :: Add<float32> {
+    x: float32,
+    type Out = V;
+    fn add(rhs: float32): V { return V { x = this.x + rhs }; }
+}
+
+extend float32 :: [Add<V>] {
+    type Out = V;
+    fn add(rhs: V): V { return V { x = this * 10.0 + rhs.x }; }
+}
+
+fn main(): int {
+    let v = V { x = 1.0 };
+    let s: float32 = 2.0;
+    println(f"{(s + v).x} {(2.0 + v).x} {(v + s).x}");
+    return 0;
+}
