@@ -188,6 +188,10 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
       run no code of the script. `releaseObject` lets it go; the instance keeps it, and what it
       reaches, until then. An instance that ends holds nothing. Another instance's object, or a
       released one, is the host's mistake.
+      An object **a result gives as an interface** — of a private or generic class, a struct, an
+      enum or an `int` extended with it — is held and passed like any other, wherever the interface
+      is taken; only `getField` and `setField` need the public class. Lists, not maps: a map that
+      holds objects does not cross.
     - A **struct** crosses as a copy, as a struct of the host does (rule 7): one whose fields are all
       `pub`, of types that cross, and hold no object; any other does not cross.
     - After a reload that keeps state a held object is the converted one ([§17](17-host.md)); where
