@@ -569,6 +569,7 @@ Every warning is a lint (16 §5): its name, its code, its group and its level un
 | `dead-code` | LYR-SEM0201 | unused | warn | a declaration nothing uses |
 | `deprecated` | LYR-SEM0076 | deprecation | warn | a use of a deprecated declaration |
 | `deprecated-edition` | LYR-SEM0214 | deprecation | warn | a construct an edition retires |
+| `deprecated-setting` | LYR-PKG0013 | deprecation | warn | the profile asks for the retired collector |
 | `exit-code-range` | LYR-SEM0210 | correctness | warn | an exit code outside 0 to 255 |
 | `float-equality` | LYR-SEM0205 | correctness | allow | an equality test on floats |
 | `forbidden-import` | LYR-SEM0239 | style | deny | an import forbidden by '@ForbidImport' |

@@ -1,0 +1,6 @@
+//! check
+//! clean: deprecated-setting
+//! since: 5.2.0
+// 15 §1 rule 7: the built-in collector, chosen by name, is no deprecated setting.
+fn main(): void {
+}
