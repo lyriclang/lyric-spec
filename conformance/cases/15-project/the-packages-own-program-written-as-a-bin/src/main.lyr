@@ -1,0 +1,10 @@
+//! run
+//! stdout:
+//! | app
+//! since: 5.2.0
+// 15 §1 rule 5: a [[bin]] named like the package and entering src/main.lyr is that program.
+import std.io { println };
+
+fn main(): void {
+    println("app");
+}
