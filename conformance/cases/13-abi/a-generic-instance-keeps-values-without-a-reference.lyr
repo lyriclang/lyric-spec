@@ -1,0 +1,39 @@
+//! run
+//! stdout:
+//! | 7 8 2.5 none
+//! since: 5.0.0
+// 13 §3 rule 8: an instance over a type that holds no reference passes, though no '@Layout(C)'
+// field may be of it: a struct of the compiler's layout, an enum with a payload, an optional.
+import std.ffi { Ptr, alloc, free };
+import std.io { println };
+
+struct Point {
+    x: int,
+    y: int,
+}
+
+enum Shape {
+    Dot,
+    Circle(float),
+}
+
+fn through<T>(x: T): T {
+    unsafe {
+        let p = alloc<T>(1);
+        p.write(x);
+        let back = p.read();
+        free(p);
+        return back;
+    }
+}
+
+fn main(): void {
+    let p = through(Point { x = 7, y = 8 });
+    let r = match (through(Shape.Circle(2.5))) {
+        .Dot => 0.0,
+        .Circle(radius) => radius,
+    };
+    let none: ?Point = null;
+    let gone = if (through(none) == null) "none" else "some";
+    println(f"{p.x} {p.y} {r} {gone}");
+}
