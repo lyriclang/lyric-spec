@@ -134,7 +134,7 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0002 | E | [04-modules](04-modules.md) | a name that nothing in scope declares | An identifier in an expression names no local, parameter, function, global or imported item visible at that point. The message may carry a did-you-mean note. |
 | LYR-SEM0003 | E | [03-types](03-types.md) | an operator its operands do not provide | An operator is applied to a type it is not defined for: arithmetic on a `bool` or `char`, `<` on a type without `Ordered`, `+` on a type without the operator interface, `same` on values that are not references, or a compound assignment through an operator interface on a field or element. |
 | LYR-SEM0004 | E | [07-statements](07-statements.md) | a condition that is not a bool | The condition of an `if`, `while`, `do … while` or a guard has a type other than `bool`. |
-| LYR-SEM0005 | E | [03-types](03-types.md) | a null operator on a value that is never null | A force-unwrap `!`, a `??` or a `??=` is applied to a type that is not optional, so the null case it handles cannot happen. A bare type parameter counts as not optional. |
+| LYR-SEM0005 | E | [03-types](03-types.md) | a null operator on a value that is never null | A `??` or a `??=` is applied to a type that is not optional, so the null case it handles cannot happen, or a force-unwrap `!` to a bare type parameter. A bare type parameter counts as not optional. |
 | LYR-SEM0006 | E | [03-types](03-types.md) | a conversion that does not exist | An `as` between types it does not convert (it converts numbers only, and `char` to and from `uint32`), or an f-string hole whose value has no `Display` conformance or carries a format specifier `Display` does not take. |
 | LYR-SEM0007 | E | [03-types](03-types.md) | a value that cannot be indexed or iterated | An index whose type is not `int` (or an integer type that widens to it), an index or range on a type that provides none, or a `for` over a value that is not an `Iterable`. |
 | LYR-SEM0008 | E | [05-interfaces](05-interfaces.md) | this outside a method | The keyword `this` appears where there is no receiver: in a free function or in a module-level initializer. |
@@ -354,6 +354,7 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0237 | E | [05-interfaces](05-interfaces.md) | a default reached where the interface has none | `I.m(this)` stands in the type's own implementation of `m`, where it means the interface's default, and `I` declares `m` without one. |
 | LYR-SEM0238 | E | [10-concurrency](10-concurrency.md) | a task's type that names several thrown types *(retired)* | A task's type was written `Task<T> throws [A, B]`, a set of several thrown types. Retired: sets as type arguments: a body that throws several makes a task that throws their set, and a task's type writes the set as a clause does, 'Task<int> throws [A, B]' |
 | LYR-SEM0239 | W | [04-modules](04-modules.md) | an import forbidden by '@ForbidImport' | An `import` brings in a module or submodule forbidden by `@ForbidImport` on the module header. |
+| LYR-SEM0240 | W | [03-types](03-types.md) | a force-unwrap of a value that is never null | A `!` stands on a value that is never `null` — a name proven present, or a value whose type is not optional — so it does nothing: the expression is the value. |
 
 ## A.5 MAC — Macros
 
@@ -609,5 +610,6 @@ Every warning is a lint (16 §5): its name, its code, its group and its level un
 | `unused-variable` | LYR-SEM0071 | unused | warn | a local that is never used |
 | `useless-allow` | LYR-SEM0180 | unused | warn | an '@Allow' that takes back nothing |
 | `useless-try` | LYR-SEM0139 | style | warn | a 'try' mark over nothing that can throw |
+| `useless-unwrap` | LYR-SEM0240 | style | warn | a force-unwrap of a value that is never null |
 | `visibility-leak` | LYR-SEM0152 | correctness | warn | a member is written wider than its type |
 | `void-binding` | LYR-SEM0173 | correctness | warn | a binding or parameter holds a 'void' |
