@@ -4,7 +4,8 @@
 
 **Status.** The instance, loading and the values at the boundary written (S8a), waiting (S8d), the
 host's modules (S8f2), their handles (S8f3a), structs and errors (S8f3b), callbacks (S8f3c) and
-isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h) and reload (S9f2) — until then the design documents decide.
+isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h), reload (S9f2) and
+what a call used, giving one up, waiting for the host and held objects (S10j) — until then the design documents decide.
 
 ## Written (S8a, the instance)
 
@@ -146,6 +147,51 @@ isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h) a
     `lyrs_reload_result`, the number of a result, which the readers of results take. The mistakes above
     are `LYR_ERROR` with their message, the instance untouched; a number that is no instance, or no
     reload, is as any number of another kind. The exports are additions to the ABI: its version stays 1.
+
+13. **What a call used, and where it halted** (S10j). After any end or halt of a call, the host
+    reads the **fuel** and the **bytes allocated** by the last call, its resumes and steps included
+    — `Instance.spent()`; fuel is counted with a budget and without one, and the bytes are those the
+    instance's thread allocated while the call ran or waited. `Instance.haltedAt()` is the halted
+    call's trace in the form of a panic's, empty where no call is halted.
+14. **Giving up a call** (S10j). `Instance.cancel(budget)` gives up a call the budget halted, or a
+    started call that waits, and keeps the instance; any other phase is the host's mistake. The call
+    **unwinds from where it stands**: its `defer`s and `using`s run, the innermost first, and **no
+    `catch` takes it**, `try?` and `try!` included. A cleanup under way — a defer's body, a
+    coroutine's or a task scope's close — is finished first, and the call ends behind it; what such a
+    cleanup throws then is dropped. A wait in a defer that runs meanwhile throws `Cancelled`, as in
+    a cancelled task ([10 rule 3](10-concurrency.md)), and a task scope that closes cancels its
+    tasks. Other tasks and timers stay. The result is *value* with no value and the instance takes
+    calls; a panic or an `exit` in a defer is the result instead. Where the budget ends first the
+    call is **suspended** again: a further `cancel`, or a `resume`, goes on with the unwinding, and
+    `abort` ends the instance.
+15. **Waiting for the host** (S10j). A function of the host may ask its caller to **answer later**
+    (`Caller.park`), and then gives no value: the script's task waits, and others run. While the
+    instance is at rest the host answers with a value of the declared result, or with what a function
+    throwing it would have given (rule 7); the task goes on at the next step, `idle` or call. An
+    answer says whether anybody still waited: not a task that was cancelled or given up, nor one of
+    an instance that ended or was reloaded. Answering twice, or another instance's wait, is the
+    host's mistake. A started call whose tasks all wait is *waiting*; a call that waits, where
+    nothing but the host could go on, ends in the deadlock panic, which names the function. A
+    callback the host kept may be **started** as a function is (rule 4).
+16. **Objects the host makes and holds** (S10j). `Instance.create(type, fields, budget)` makes an
+    object of a `pub` class or struct at the top level of the entry module that is not generic. A
+    field not named takes its declared default, evaluated within the budget in the order of
+    declaration; where the budget ends first nothing was made (*aborted*), and a default that would
+    wait is a panic (`LYS-RT0901`). An unknown or `private` field, a value of another type and a
+    missing field without a default are the host's mistake, naming the field.
+    - A **class's** object is held by the host: a **reference**, the one exception to rule 3's copy.
+      It crosses where a function or callback takes that class, an interface it conforms to, or a
+      list of either, and comes back as a result, the same object under the same reference however
+      often. `getField` and `setField` read and write its `pub` fields of types that cross — the
+      object's own class decides, not the declared one — and `setField` writes a `var` alone. They
+      run no code of the script. `releaseObject` lets it go; the instance keeps it, and what it
+      reaches, until then. An instance that ends holds nothing. Another instance's object, or a
+      released one, is the host's mistake.
+    - A **struct** crosses as a copy, as a struct of the host does (rule 7): one whose fields are all
+      `pub`, of types that cross, and hold no object; any other does not cross.
+    - After a reload that keeps state a held object is the converted one ([§17](17-host.md)); where
+      it cannot be carried over, a call with it is *stale*, and `getField` and `setField` say so.
+    - The C ABI (rule 11) has no part of rules 13–16 yet.
 
 ## Scope
 
