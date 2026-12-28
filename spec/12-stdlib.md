@@ -1084,8 +1084,9 @@ streams, its end.
 6. *(Informative.)* On POSIX a child's end comes as SIGCHLD, which the runtime keeps for itself
    (10 Q9). A child starts with SIGPIPE at its default although the program ignores it: an ignored
    signal would outlive the exec. On Windows (M8b S12b) a child gets its arguments on one command
-   line, quoted as the C runtime reads them back, and inherits its three handles alone; its pipes'
-   calls block, and run on the I/O pool as a file's do (§Files rule 5).
+   line, quoted as the C runtime reads them back, and inherits its three handles alone; the
+   parent's ends of its pipes are overlapped, so a task that waits at one is parked until the
+   request completes, and no thread of the I/O pool is held.
 
 ## Characters
 
