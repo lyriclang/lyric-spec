@@ -736,6 +736,7 @@ next section's.
    does nothing. A `File` that nothing closes is warned about (06 §7.4).
 5. **The I/O pool.** A file's calls run on a few threads of the program's own, started at the
    first call: the running task is parked meanwhile and its thread runs the other tasks. A call
+   goes to a thread that is free: one that blocks holds up no other while a thread is free. A call
    on a file ends in a bounded time and is no wait in the sense of [10 §1](10-concurrency.md)
    rule 7: in a cancelled task it runs to its end, and the cancellation is thrown at the task's
    next wait. *(Informative.)* Ending early would hand the caller back a buffer the pool still
@@ -821,8 +822,11 @@ error.
    through a buffer of its own, with **`readLine()`** — the next line without its end, `\n` or
    `\r\n`, and `null` at the end of the input — and **`lines()`**, an iterator of them with
    `Error = IoError`. A `read` takes what a line's read left in the buffer first. The console's
-   read runs on the I/O pool as a file's call does (§Files rule 5), so `readLine`, `read` and
-   `lines()` — a `StdinLinesIter` of its own — throw `IoError` alone.
+   read runs on a thread of its own, the running task parked meanwhile as for a file's call
+   (§Files rule 5): it ends when input or its end comes, however long that takes, and holds up no
+   call of the I/O pool. It is no wait either, so `readLine`, `read` and `lines()` — a
+   `StdinLinesIter` of its own — throw `IoError` alone. Tasks that read at once take turns, one
+   read at a time: each line goes to one of them, whole.
 5. **`stdout()`** and **`stderr()`** are `Writer`s over the buffers `print` and `eprint` write into,
    so what the two write keeps its order. Their `flush()` throws what the system says — a pipe
    nobody reads is `BrokenPipe`; the console is not `Closeable`.
