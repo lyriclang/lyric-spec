@@ -1,0 +1,8 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | 3
+// §9 rule 3: the package that declares the enum names every variant; the program and its modules are one.
+import kinds { Kind }
+
+println(match (Kind.B(3)) { .A => 0, .B(n) => n })

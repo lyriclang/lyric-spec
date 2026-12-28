@@ -1,0 +1,9 @@
+//! check
+//! error: LYS-SEM0050
+//! since: 1.0.0
+// §9 rule 3: a dependency is another package.
+import geo { Shape }
+
+fn name(s: Shape): string = match (s) { .Round => "o", .Square => "[]" }
+
+println(name(.Round))

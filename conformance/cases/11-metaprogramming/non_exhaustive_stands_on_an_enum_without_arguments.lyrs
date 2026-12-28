@@ -1,0 +1,12 @@
+//! check
+//! error: LYS-SEM0065
+//! error: LYS-SEM0094
+//! since: 1.0.0
+// §11 rule 1: `@NonExhaustive` takes no argument and stands on an `enum` alone.
+@NonExhaustive
+struct S {
+    a: int,
+}
+
+@NonExhaustive(1)
+enum E { A }

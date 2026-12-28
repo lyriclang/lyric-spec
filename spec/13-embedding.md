@@ -136,7 +136,9 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     first. An instance's number let go closes the instance; one that runs a call takes no release.
     - **Options.** `lyrs_options_new` answers options with nothing set; `lyrs_options_allow` gives
       one right, as `--allow` spells it, `lyrs_options_allow_all` every right, `lyrs_options_seed`
-      the seed (rule 9) and `lyrs_options_terminal` the terminal (rule 2). `lyrs_vm_load` and
+      the seed (rule 9) and `lyrs_options_terminal` the terminal (rule 2). `lyrs_options_output(options,
+      write, userdata)` gives the script's output to a function of C's (rule 18): the stream, 1 the
+      output and 2 the errors, and the bytes as a pointer and their count, valid for the call only. `lyrs_vm_load` and
       `lyrs_vm_load_trusted` — bytecode the host compiled, from its bytes — take such a number, or
       0 for none. A load reads the options and does not keep them.
     - A **function of the host's in C** (S8h2; rule 5) is a function pointer with the host's
@@ -279,6 +281,21 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       parameter's name alone. Reading runs no code of the script and changes nothing; a `ref` lasts
       until the instance runs again. A value that holds itself is told: parts come one level at a
       time.
+18. **The script's output** (S14a). A load takes `output` — `Vm.load(…, output = f)`,
+    `loadTrusted` too — a function `fn(OutputStream, uint8[]) -> void throws HostFailure`,
+    `OutputStream { Out, Err }`, `null` by default. With it, what the script writes by `print`,
+    `println`, `eprint`, `eprintln` and the streams of `std.io` goes to it instead of the process's
+    streams: each write as written, a line with its end as one write, in the script's own order, with
+    no copy kept; a write of nothing is none, and a `flush` reaches it as nothing. It runs on the
+    thread that runs the call, during `init`, a call or a reload's top level, and must not call the
+    instance (`InstanceMisuse`, as a function of the host's within a call). What it throws is the
+    script's panic (`LYS-RT0900`), the instance taking calls after it as after any panic; it stays
+    over a reload. A program the script starts with its output inherited writes to the **process's**
+    streams all the same. An instance without it writes as before.
+19. **Enums of the API that may grow** (S14a; [§18](18-stability.md)). The API in Lyric 5 marks
+    `Halt`, `StopReason`, `Value`, `Boundary`, `TypeFate`, `FieldFate` and `BindingFate`
+    `@NonExhaustive`: a host's `match` over one writes a `_`. `CallResult` is closed: a host
+    answers each end of a call.
 
 ## Scope
 

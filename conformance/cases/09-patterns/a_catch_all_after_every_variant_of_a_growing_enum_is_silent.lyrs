@@ -1,0 +1,9 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true
+// §9 rule 3: the `_` of a match over a growing enum is never one no value reaches.
+import std.os { platform }
+
+let known = match (platform()) { .Linux => true, .MacOS => true, .Windows => true, .Other => true, _ => false }
+println(known)

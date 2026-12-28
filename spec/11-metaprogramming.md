@@ -21,7 +21,10 @@
    elsewhere is `LYS-SEM0065`. The second is `@Migrate` (S9e): the hook of a top-level `var` whose type a
    reload changes. It takes no argument and stands on a top-level function of one of the script's own modules,
    and anywhere else is `LYS-SEM0933`; its form, and what it does, are [§17 rule 11](17-host.md)'s
-   (`LYS-SEM0934`–`0937`).
+   (`LYS-SEM0934`–`0937`). The third is **`@NonExhaustive`** (Lyric 5 §11 rule 17; S14a): an enum
+   that a later release may add variants to ([§9 rule 3](09-patterns.md)). It takes no argument
+   (`LYS-SEM0094`) and stands on an `enum` alone, anywhere else `LYS-SEM0065`: Lyric 5 takes it on a
+   sealed interface too.
 
 ## Written (S10d, data attributes)
 

@@ -297,7 +297,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     `ConnectionReset`, `AddrInUse`, `BrokenPipe`, `Closed`, `Unsupported`, and `Other { code }`, a system's
     code no kind names. The two are **the prelude's**, since `readLine()` throws them, and `import std.io {
     IoError }` names what every module sees; `std.io` itself holds the rest, of no right. A later release may
-    name another kind: a `match` over it writes a `_`.
+    name another kind: `IoErrorKind` is `@NonExhaustive` (rule 55).
 
     **`Reader`** has `read(into: Bytes): int`: it fills `into` from the front and answers how many bytes it
     put there, **0 only at the end**, and at once for empty bytes; fewer than `into` holds is no end.
@@ -932,6 +932,11 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
     **Only a script that asks pays:** importing `std.json` or `std.toml` without naming `Codable` or calling `decode`,
     `encode`, `toJson` or `toToml` loads nothing of `std.codec`.
+55. **Enums that may grow** (S14a; [§9 rule 3](09-patterns.md), [§18](18-stability.md)).
+    `@NonExhaustive` are `IoErrorKind`, `HttpErrorKind`, `DecodeErrorKind`, `CliErrorKind`, `TimeErrorKind`,
+    `ParseErrorKind`, `KeyCode`, `MouseKind`, `TermEvent`, `TypeKind`, `Signal`, `Platform` and `Arch`. A
+    `match` over one of them in a script writes a `_`. The library's other enums have all their
+    variants for good.
 
 ## Deviations (skeleton, written with later milestones)
 

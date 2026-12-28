@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0050
+//! stderr-has: later release may add a variant
+//! since: 1.0.0
+// §9 rule 3: an enum marked `@NonExhaustive` needs a `_` outside its package, every variant named or not.
+import std.os { platform }
+
+println(match (platform()) { .Linux => 1, .MacOS => 2, .Windows => 3, .Other => 4 })

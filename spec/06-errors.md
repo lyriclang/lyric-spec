@@ -34,7 +34,9 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
    too; the script's code is `<script>`, a method `<Type>.<name>`, a caller stands at its call.
    A frame of an imported module's function names its file below the root instead,
    `    at <function> (<path>:<n>)` — `at fail (util/deep.lyrs:2)` ([04](04-modules.md) rule 1);
-   the entry's frames keep their line alone (S5a2).
+   the entry's frames keep their line alone (S5a2). The top level is one function of every
+   module's statements: its frame names the file of the module whose statement runs — an imported
+   initializer's `at <script> (util.lyrs:2)` —, and the entry's own keeps its line alone (S14a).
    A clause's binding tells of it: `e.backtrace()` is a `?Backtrace` of the prelude whose
    `show()` is that text. It is asked of the binding itself, in its clause; an error passed on,
    stored or captured by a lambda is a value like any other and has none (`LYS-SEM0012`), and

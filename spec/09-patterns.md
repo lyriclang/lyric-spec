@@ -25,6 +25,13 @@ interfaces (S3f).
    is refused with a value no arm takes, written as a pattern (`LYS-SEM0050`); a guarded arm
    covers nothing. An arm no value reaches is warned about (`LYS-SEM0112`) under Lyric 5 §4's
    rule.
+   - **An enum that may grow** (`@NonExhaustive`, [§11 rule 1](11-metaprogramming.md)) needs an arm
+     with `_` or a name **outside the package that declares it**, even where every variant is named:
+     a later release may add one. Inside its package it does not. The package is what an import
+     reaches: the standard library, a dependency, the program with its modules, a host's modules.
+     Refused with `LYS-SEM0050`, whose help says to write `_`; the `_` arm there is never warned
+     about, and an optional, a tuple or a payload that holds such an enum needs it too. `if let`
+     and `is` are as before.
 4. **Arms** stand apart by `,` or a line end. A line that begins with `.` goes on the line before
    (01 NL rule 3), so a value arm before a `.Variant` arm on the next line ends with `,`
    (`LYS-PAR0035`); after a block arm none is needed.

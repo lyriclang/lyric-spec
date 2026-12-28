@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! merge-streams
+//! exit: 101
+//! stdout:
+//! | out
+//! | panic [LYS-RT0008]: late
+//! |     at <script> (util.lyrs:2)
+// §6 rule 3: the frame of the top level names the file of the module whose statement runs.
+import util { x }
+
+println(x)

@@ -1,0 +1,2 @@
+fn late(): int { print("out\n"); panic("late") }
+let x = late()

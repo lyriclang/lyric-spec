@@ -1,0 +1,12 @@
+//! run
+//! since: 1.0.0
+//! merge-streams
+//! exit: 101
+//! stdout:
+//! | panic [LYS-RT0008]: late
+//! |     at <script> (line 12)
+// §6 rule 3: the entry's own frames keep their line alone, after an imported initializer too.
+import util { x }
+
+println(x)
+panic("late")
