@@ -174,7 +174,8 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
     nothing but the host could go on, ends in the deadlock panic, which names the function. A
     callback the host kept may be **started** as a function is (rule 4).
 16. **Objects the host makes and holds** (S10j). `Instance.create(type, fields, budget)` makes an
-    object of a `pub` class or struct at the top level of the entry module that is not generic. A
+    object of a class or struct at the top level of the entry module that is public — not
+    `private` or `internal` — and not generic. A
     field not named takes its declared default, evaluated within the budget in the order of
     declaration; where the budget ends first nothing was made (*aborted*), and a default that would
     wait is a panic (`LYS-RT0901`). An unknown or `private` field, a value of another type and a
