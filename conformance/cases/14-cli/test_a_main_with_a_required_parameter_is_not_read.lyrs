@@ -1,0 +1,17 @@
+//! test
+//! in-case-dir
+//! stdout:
+//! | ok    test_a_main_with_a_required_parameter_is_not_read.passes
+//! |
+//! | 1 test: 1 passed, 0 failed, 0 skipped
+//! since: 1.0.0
+
+// §14 rule 10.2: no command line is read for a test run
+import std.test { Test }
+
+fn main(name: string) {
+    println(name)
+}
+
+@Test
+fn passes() { }

@@ -182,12 +182,11 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     1. **The files.** Those named and the `.lyrs` files at every depth below the folders named; without one, those
        of the `src/` and `tests/` of the package here or above ([§15](15-project.md)), and outside a package the
        command line does not fit (`LYS-CLI0016`). A path that is not there is `LYS-CLI0003`. A file below a
-       package's `tests/` is a module of that package: it imports it by its name (or `self.`) and its
-       dependencies as `src/` does, and the files beside it by their paths.
+       package's `tests/` is a module of that package ([§15](15-project.md) rule 2), for `test` and `check`.
     2. **A program a file.** Each file with a test is a program of its own with one instance. All are compiled
        before any runs; one that does not compile ends the run with 2. The rights of all are decided on at once,
-       as `run` decides on a script's ([§17 rules 1, 2](17-host.md)). The top level runs first, as `run` runs it,
-       then each test in the order of the text as a call of the instance, under its own time. A panic, an error that
+       as `run` decides on a script's ([§17 rules 1, 2](17-host.md)). The statements of the top level run first,
+       and `fn main` is not called, whether it takes parameters or not; then each test in the order of the text as a call of the instance, under its own time. A panic, an error that
        leaves the test, a deadlock, an `exit` and the end of its time fail that test, and the run goes on; after an
        `exit` or the end of its time the instance is made anew for the tests left, its top level run again. A top
        level that fails fails each test of the file. A terminal the script takes is given back after each test.

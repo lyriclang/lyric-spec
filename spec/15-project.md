@@ -25,6 +25,10 @@ documents decide.
    package `app`, and `app` alone its `src/lib.lyrs`, the package's root module — there is no
    module `app.lib` (`LYS-RES0003`). The package's own modules write their paths the same way,
    or with `self.` for the package's name ([04](04-modules.md) rule 17).
+   **`tests/`** (S11): for `lyric-script test` and `check` a file below the package's `tests/` is a module of
+   the package too: it imports the package by its name or with `self.`, sees what the package's own modules see,
+   and imports the manifest's dependencies; any other path is a file beside it. `run` reads such a file as a
+   script of its own.
 3. **Path dependencies** (Lyric 5 §2 rules 1, 5, 6). `[dependencies]` names them, each
    `geo = { path = "../geo" }`, the folder relative to the manifest; it holds a manifest that
    names the package so (`LYS-PKG0004`). A version alone, `geo = "1.2"`, is a registry's form,
