@@ -538,10 +538,12 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     (`LYS-RT0008`) with Lyric 5's message: `got 2, expected 3`, the values as `Debug` writes them, then `: ` and
     the message; two values too long to compare by eye get their first difference below it, as Lyric 5 names it.
     Lyric 5 writes the expression of the call before the value (`xs.length() = 2`, through `@callerExpr`);
-    Script has no attributes before `lyric-script test`, and writes `got` and the value, as Lyric 5 does where no
+    Script has no such attribute, and writes `got` and the value, as Lyric 5 does where no
     call's text reaches it. `assertPanics(f)` (SC0e) runs `f` in a task of its own, whose panic ends the task
-    and not the run, and gives the `PanicInfo` it left; it fails where `f` returns or throws. `subtest` and the
-    runners come with `lyric-script test`.
+    and not the run, and gives the `PanicInfo` it left; it fails where `f` returns or throws. `Test` marks a
+    test ([§11](11-metaprogramming.md) rule 24). `subtest(name, body: fn())` (S11) runs a part of a test in a task
+    of its own, told as `test/name` ([§14](14-cli.md) rule 10): a panic or an error that leaves `body` fails the
+    part, the test goes on and fails at its end. Outside `lyric-script test` it calls `body`.
 34. **Comma-separated values** (RFC 4180; S7i2), in **`std.csv`**, a module of no right, in Script; Lyric 5 has
     none in its standard library. **`parse(text, options = CsvOptions { }): string[][]`** gives the records of
     `text`, each a list of its fields. A record ends at CRLF or LF, the last one's break is free, an empty line is

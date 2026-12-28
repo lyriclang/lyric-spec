@@ -1,0 +1,33 @@
+//! test
+//! in-case-dir
+//! exit: 1
+//! stdout:
+//! | top
+//! | FAIL  test_a_timeout_fails_the_test_and_the_instance_is_made_anew.loops
+//! |       timed out after 1 s
+//! | top
+//! | FAIL  test_a_timeout_fails_the_test_and_the_instance_is_made_anew.leaves
+//! |       called exit(3)
+//! | top
+//! | ok    test_a_timeout_fails_the_test_and_the_instance_is_made_anew.last
+//! |
+//! | 3 tests: 1 passed, 2 failed, 0 skipped
+//! since: 1.0.0
+
+// §14 rule 10.2
+import std.test { Test }
+
+println("top")
+
+@Test { timeout = 1 }
+fn loops() {
+    while (true) { }
+}
+
+@Test
+fn leaves() {
+    exit(3)
+}
+
+@Test
+fn last() { }

@@ -1,0 +1,14 @@
+//! run
+//! stdout:
+//! | top
+//! since: 1.0.0
+
+// §11 rule 24: a program `run` starts is not changed by its tests
+import std.test { Test }
+
+println("top")
+
+@Test
+fn notCalled() {
+    println("no")
+}

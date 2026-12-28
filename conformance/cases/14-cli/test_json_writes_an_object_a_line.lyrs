@@ -1,0 +1,23 @@
+//! test
+//! in-case-dir
+//! option: --json
+//! option: --filter=pass
+//! stdout:
+//! | {"type":"test","version":1,"name":"test_json_writes_an_object_a_line.passes","outcome":"passed"}
+//! | {"type":"test","version":1,"name":"test_json_writes_an_object_a_line.passedOver","outcome":"skipped","message":"no"}
+//! | {"type":"tests","version":1,"passed":1,"failed":0,"skipped":1}
+//! since: 1.0.0
+
+// §14 rules 10.3, 10.5
+import std.test { Test }
+
+@Test
+fn passes() { }
+
+@Test { skip = "no" }
+fn passedOver() { }
+
+@Test
+fn left() {
+    throw Exception { text = "not taken by the filter" }
+}

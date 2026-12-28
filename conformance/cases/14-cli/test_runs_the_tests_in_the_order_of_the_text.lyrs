@@ -1,0 +1,41 @@
+//! test
+//! in-case-dir
+//! frames-aside
+//! exit: 1
+//! stdout:
+//! | top
+//! | in first
+//! | ok    test_runs_the_tests_in_the_order_of_the_text.first
+//! | FAIL  test_runs_the_tests_in_the_order_of_the_text.second
+//! |       panic [LYS-RT0008]: got 1, expected 2: count
+//! | skip  test_runs_the_tests_in_the_order_of_the_text.third: later
+//! | FAIL  test_runs_the_tests_in_the_order_of_the_text.fourth
+//! |       error: boom
+//! |
+//! | 4 tests: 1 passed, 2 failed, 1 skipped
+//! since: 1.0.0
+
+// §14 rule 10: the top level first, then each test as a call; a failure does not end the run
+import std.test { Test, assertEq }
+
+println("top")
+var count = 0
+
+@Test
+fn first() {
+    println("in first")
+    count += 1
+}
+
+@Test
+fn second() {
+    assertEq(count, 2, "count")
+}
+
+@Test { skip = "later" }
+fn third() { }
+
+@Test
+fn fourth() {
+    throw Exception { text = "boom" }
+}

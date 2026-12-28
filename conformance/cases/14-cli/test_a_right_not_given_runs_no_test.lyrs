@@ -1,0 +1,16 @@
+//! test
+//! in-case-dir
+//! exit: 2
+//! stderr-has: LYS-CAP0001
+//! stderr-has: lyric-script test --allow file
+//! stdout:
+//! since: 1.0.0
+
+// §14 rule 10.2: the rights of all files are decided on before any test
+import std.test { Test }
+import std.fs { exists }
+
+@Test
+fn looks() {
+    println(f"{exists("nothing")}")
+}

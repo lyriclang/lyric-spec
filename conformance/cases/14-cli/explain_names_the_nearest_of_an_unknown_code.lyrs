@@ -1,0 +1,8 @@
+//! explain
+//! args: LYS-SEM9999
+//! exit: 2
+//! stderr-has: LYS-CLI0016
+//! stderr-has: did you mean LYS-SEM
+//! since: 1.0.0
+
+// §14 rule 11

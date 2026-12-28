@@ -46,6 +46,10 @@ def parse_header(path):
         body = line[3:].strip()
         if body == "run":
             spec["mode"] = "run"
+        elif body in ("test", "explain"):
+            spec["mode"] = body
+        elif body == "frames-aside":
+            spec["frames_aside"] = True
         elif body == "check":
             spec["mode"] = "check"
         elif body.startswith("exit:"):
@@ -100,7 +104,7 @@ def parse_header(path):
         else:
             raise ValueError(f"{path}: unknown directive '{body}'")
     if spec["mode"] is None:
-        raise ValueError(f"{path}: the header must lead with 'run' or 'check'")
+        raise ValueError(f"{path}: the header must lead with 'run', 'check', 'test' or 'explain'")
     if spec["since"] is None or spec["since"] < (1, 0, 0):
         raise ValueError(f"{path}: every case carries 'since:', at least 1.0.0")
     return spec
@@ -240,7 +244,9 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
     def command(verb):
         # `run-option:` belongs to `run` alone (S9f2)
         extra = spec["run_options"] if verb == "run" else []
-        args = [str(exe), verb, *spec["options"], *extra] + ([] if package is not None else [str(path)])
+        args = [str(exe), verb, *spec["options"], *extra]
+        if package is None and verb != "explain":
+            args.append(str(path))
         # `args:` what the run is given after its file, or a check case's; a package's program
         # names none, `--` says so
         if verb == spec["mode"] and spec.get("args"):
@@ -277,6 +283,25 @@ def run_case(path, spec, exe, package=None, env=None, cwd=None):
                                  encoding="utf-8", errors="replace", cwd=package, env=env)
         if updated.returncode != 0:
             return fail(f"update exited {updated.returncode}:\n{updated.stderr}")
+
+    if spec["mode"] in ("test", "explain"):
+        done = command(spec["mode"])
+        if done is None:
+            return fail(f"{spec['mode']} timed out after {CASE_TIMEOUT} s")
+        if done.returncode != spec["exit"]:
+            return fail(f"exit {done.returncode}, expected {spec['exit']}; stderr:\n{done.stderr}")
+        for text in spec.get("stderr_has", []):
+            if text not in done.stderr:
+                return fail(f"expected '{text}' on the error stream:\n{done.stderr}")
+        if spec["stdout"] is not None:
+            lines = done.stdout.split("\n")
+            if spec.get("frames_aside"):
+                lines = [line for line in lines if not line.startswith("        ")]
+            actual = "\n".join(lines).rstrip("\n")
+            wanted = "\n".join(spec["stdout"])
+            if actual != wanted:
+                return fail(f"stdout mismatch\n-- expected --\n{wanted}\n-- actual --\n{actual}")
+        return (True, "")
 
     checked = command("check")
     if checked is None:

@@ -1,0 +1,24 @@
+//! test
+//! in-case-dir
+//! frames-aside
+//! exit: 1
+//! stdout:
+//! | ok    test_a_subtest_is_told_and_the_test_goes_on.parts/one
+//! | FAIL  test_a_subtest_is_told_and_the_test_goes_on.parts/two
+//! |       panic [LYS-RT0008]: got 1, expected 2
+//! | after
+//! | FAIL  test_a_subtest_is_told_and_the_test_goes_on.parts
+//! |       1 subtest failed
+//! |
+//! | 1 test: 0 passed, 1 failed, 0 skipped
+//! since: 1.0.0
+
+// §12 rule 33: a failed part fails the test at its end
+import std.test { Test, assertEq, subtest }
+
+@Test
+fn parts() {
+    subtest("one") { assertEq(1, 1) }
+    subtest("two") { assertEq(1, 2) }
+    println("after")
+}

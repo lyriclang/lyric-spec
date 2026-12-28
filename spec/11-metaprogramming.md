@@ -124,6 +124,14 @@
     and `value<F>()` gives the running version's function of the same name, parameters and type, `null` where there
     is none.
 
+## Written (S11, tests)
+
+24. **A test** is a function of the top level without type parameters, parameters and result that carries `@Test`,
+    a data attribute of `std.test` (`import std.test { Test }`), with `skip: string = ""`, why it is not run, and
+    `timeout: int = 60`, its seconds, 0 for none. On a generic function, one with parameters or with a result it is
+    `LYS-SEM0941`; before a method it is `LYS-SEM0065` (rule 5). `lyric-script test` runs the tests of a file
+    ([§14](14-cli.md) rule 10); a program that `run` starts is not changed by them.
+
 ## Deviations
 
 - No `comptime`, no macros, no `inline fn` ([02 W](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).

@@ -175,8 +175,44 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       rights are refused ends with 2, as `run` does.
    Built (S9f1).
 
+## Written (S11, the tools)
+
+10. **`lyric-script test [FILE|FOLDER…] [--filter TEXT] [--json] [--allow R | -A]`** runs the tests
+    ([§11](11-metaprogramming.md) rule 24).
+    1. **The files.** Those named and the `.lyrs` files at every depth below the folders named; without one, those
+       of the `src/` and `tests/` of the package here or above ([§15](15-project.md)), and outside a package the
+       command line does not fit (`LYS-CLI0016`). A path that is not there is `LYS-CLI0003`. A file below a
+       package's `tests/` is a module of that package: it imports it by its name (or `self.`) and its
+       dependencies as `src/` does, and the files beside it by their paths.
+    2. **A program a file.** Each file with a test is a program of its own with one instance. All are compiled
+       before any runs; one that does not compile ends the run with 2. The rights of all are decided on at once,
+       as `run` decides on a script's ([§17 rules 1, 2](17-host.md)). The top level runs first, as `run` runs it,
+       then each test in the order of the text as a call of the instance, under its own time. A panic, an error that
+       leaves the test, a deadlock, an `exit` and the end of its time fail that test, and the run goes on; after an
+       `exit` or the end of its time the instance is made anew for the tests left, its top level run again. A top
+       level that fails fails each test of the file. A terminal the script takes is given back after each test.
+    3. **The name** of a test is the file's path below the package, else below the current folder, with dots and
+       without its ending, a dot, and the function's: `tests.math.adds`. `--filter TEXT` takes the tests whose
+       name holds `TEXT`.
+    4. **The lines.** What a test prints comes before its line: `ok    name`, `FAIL  name` with the cause below it,
+       indented by six, and its frames by eight, or `skip  name: why`; a subtest's line is `name/part`. The last is
+       `N tests: P passed, F failed, S skipped`, the subtests not counted, or `no test found`.
+    5. **`--json`**: an object a line, as Lyric 5's `lyric test` writes them: `{"type":"test","version":1,
+       "name":…,"outcome":"passed"|"failed"|"skipped","message":…,"panic":…}` and last
+       `{"type":"tests","version":1,"passed":n,"failed":n,"skipped":n}`; diagnostics as [§16](16-diagnostics.md)
+       rule 3.
+    6. **The exit code** is 1 where a test failed, 2 for a program that does not compile, rights not given or a
+       command line that does not fit, else 0.
+11. **`lyric-script explain [CODE] [--json]`** says what a code of the diagnostic catalog means: the code and its
+    title, its chapter, and its summary wrapped at 100 columns. `CODE` is written in full, without `LYS-`, or as its
+    number alone where one area has it, in either case of letters. A code that is none, and a number of several
+    areas, are `LYS-CLI0016`, which names the nearest, or those of the number; the exit code is 2. Without a code
+    the codes are listed with their titles, by code. `--json` writes an object
+    `{"type":"code","version":1,"code":…,"title":…,"area":…,"summary":…}`, and in the list one a line without the
+    summary.
+
 ## Deviations (skeleton, written with later milestones)
 
-- The verbs the later milestones build — `test`, `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `explain`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- The verbs the later milestones build — `fmt`, `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).

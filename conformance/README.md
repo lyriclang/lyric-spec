@@ -42,7 +42,11 @@ from Lyric 5 gets a failing and a passing case.
 One space after a `|` belongs to the format; more are the line's own, so `|   caused by: x`
 expects `  caused by: x`.
 
-Exactly one of `run` / `check` leads the header. `error:` implies rejection (exit 1), and a
+Exactly one of `run` / `check` / `test` / `explain` leads the header.
+`test` runs `lyric-script test` on the case's file, without a `check` before it, its `option:` lines before the
+file and `args:` after it; `explain` runs `lyric-script explain` with its `args:` alone. Both expect `exit:`,
+`stdout:` and `stderr-has:` as `run` does; `frames-aside` leaves the lines of `stdout:` that begin with eight
+spaces — a failure's frames, which are the implementation's — out of the comparison. `error:` implies rejection (exit 1), and a
 case's `warning:` lines are then expected beside its errors; `check` without `error:` or
 `warning:` expects silence.
 

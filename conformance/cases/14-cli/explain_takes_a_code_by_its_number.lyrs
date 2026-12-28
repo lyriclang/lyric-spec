@@ -1,0 +1,12 @@
+//! explain
+//! args: 0941
+//! stdout:
+//! | LYS-SEM0941: a test that takes or gives something
+//! | area: 11-metaprogramming
+//! |
+//! | `@Test` of `std.test` stands on a function of the top level without type parameters, without
+//! | parameters and without a result: `lyric-script test` calls it with nothing and takes nothing from
+//! | it. Lyric-Script's own.
+//! since: 1.0.0
+
+// §14 rule 11

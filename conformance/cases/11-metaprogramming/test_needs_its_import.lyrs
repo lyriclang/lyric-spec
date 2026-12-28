@@ -1,0 +1,8 @@
+//! check
+//! error: LYS-SEM0011
+//! stderr-has: import std.test { Test }
+//! since: 1.0.0
+
+// §11 rule 24: the attribute comes with its import
+@Test
+fn t() { }
