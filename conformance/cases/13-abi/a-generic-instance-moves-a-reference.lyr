@@ -1,0 +1,23 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.2.0
+// 13 §3 rule 8: an instance is refused where a value of its type holds a reference - here a
+// string inside a struct -, which the collector would not see in C's memory.
+import std.ffi { Ptr, alloc, free };
+
+struct Named {
+    id: int,
+    name: string,
+}
+
+fn roomFor<T>(x: T): void {
+    unsafe {
+        let p = alloc<T>(1);
+        p.write(x);
+        free(p);
+    }
+}
+
+fn main(): void {
+    roomFor(Named { id = 1, name = "one" });
+}
