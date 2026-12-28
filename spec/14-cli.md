@@ -2,7 +2,7 @@
 
 **Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/14-cli.md) applies, with the deviations below.
 
-**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC), `run --reload` and `run --watch` written (S9f2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
+**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC), `run --reload` and `run --watch` written (S9f2); `test`, `fmt` and `explain` written (S11), `dap` (S12); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
 
 ## Written (S2)
 
@@ -236,8 +236,39 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        and the commas that closed a list aside —, syntax tree and comments, and formatting it again changes
        nothing. Where that would not hold, the file is left as it is (`LYS-CLI0017`, exit 2).
 
+## Written (S12, the debug adapter)
+
+13. **`lyric-script dap`** speaks the Debug Adapter Protocol, version 1, on standard input and standard output, for
+    an editor that starts an adapter as a program; it takes no argument. Only fields of the protocol are read and written.
+    1. **Two processes.** The adapter starts the same binary again as the debuggee, its input empty, its output and errors
+       on two pipes, and listens on `127.0.0.1` at a port the system gives until the debuggee connects, at most 10 s,
+       taking the connection that shows a secret of 32 random bytes it put in the debuggee's environment. Port and secret
+       are emptied there before the script runs; the verb the adapter starts it with is internal. What the script and
+       the programs it starts write becomes `output` events, `stdout` and `stderr`; what was written before a stop or
+       the end arrives before its event.
+    2. **`launch`** takes `program` (needed), `args`, `cwd`, `env` (texts, set over the adapter's environment), `allow`
+       (a list, each entry as `--allow` takes it), `allowAll`, `stopOnEntry` and `noDebug`. The rights are those `run`
+       has — `allow`, the trust list, the clock —, but nobody is asked: a right that would be asked for is refused, the
+       message saying to write `allow`. A program that does not compile fails the launch with its first diagnostic; all
+       diagnostics are `output`. After it the event `initialized` asks for the breakpoints. `attach` and `source` are refused.
+    3. **The requests** are `initialize`, `launch`, `setBreakpoints`, `setExceptionBreakpoints` (none is offered),
+       `configurationDone`, `threads` (one, `main`), `stackTrace`, `scopes` (`Locals`, `Globals`), `variables` (`start` and
+       `count`; `indexedVariables` for a list of more than 100), `evaluate`, `continue`, `next`, `stepIn`, `stepOut`,
+       `pause`, `terminate` and `disconnect`; another is answered with `success: false`. Stopping, breakpoints and steps
+       are those of [§13](13-embedding.md) rule 17. `evaluate` reads a name in sight or a path from one (`a.b[2]`) and
+       runs no code of the script. A frame of the standard library has no source and `presentationHint: "subtle"`. Frame
+       ids and variables references live until the program goes on; an old one is refused.
+    4. **While the script runs** or waits, requests are answered at once; `pause` takes effect at the next statement.
+       `stopped` has the reason `entry`, `breakpoint`, `step` or `pause`. A panic is no stop — its frames are gone when
+       it is reported —, its report and that of an uncaught error are `output`.
+    5. **The ends.** `exited` carries the code `run` would have, `terminated` follows once. `terminate` and `disconnect`
+       give up what runs, its `defer`s run; the code is 0 unless they end in `exit` or a panic. Where the editor closes
+       the adapter's input, the debuggee is ended; where the debuggee dies, `exited` and `terminated` are sent and the
+       adapter ends with 0. A message that is no JSON object, has no length or one above 64 MiB ends the adapter with
+       `LYS-CLI0018` and exit code 2.
+
 ## Deviations (skeleton, written with later milestones)
 
-- The verbs the later milestones build — `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `dap`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- The verbs the later milestones build — `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).
