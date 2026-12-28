@@ -242,7 +242,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     an editor that starts an adapter as a program; it takes no argument. Only fields of the protocol are read and written.
     1. **Two processes.** The adapter starts the same binary again as the debuggee, its input empty, its output and errors
        on two pipes, and listens on `127.0.0.1` at a port the system gives until the debuggee connects, at most 10 s,
-       taking the connection that shows a secret of 32 random bytes it put in the debuggee's environment. Port and secret
+       taking the connection that shows a secret of 32 random bytes it put in the debuggee's environment. A debuggee that ends before that fails the launch at once, what it wrote as `output`. Port and secret
        are emptied there before the script runs; the verb the adapter starts it with is internal. What the script and
        the programs it starts write becomes `output` events, `stdout` and `stderr`; what was written before a stop or
        the end arrives before its event.
