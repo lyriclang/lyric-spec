@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0233
+//! since: 5.3.0
+// 13 §3 rule 14: 'p.x' is a memory operation.
+@Layout(C)
+struct S { x: int }
+
+fn open(p: *S): int {
+    return p.x;
+}
+
+fn main(): void {
+}

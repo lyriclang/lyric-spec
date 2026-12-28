@@ -402,6 +402,15 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       the pointee stays, or becomes `void`. It is written in an `unsafe` block (`LYR-SEM0233`):
       nothing checks that the memory may be written. `as` changes no pointer's pointee beyond that
       (`LYR-SEM0006`); `cast<U>()` does.
+    - `p[i]` is the `i`th value of the pointee from where `p` points, a negative `i` before it, and
+      `p.x` the field `x` of a `@Layout(C)` struct there. Both are places in that memory: read and
+      written without the whole value being copied, and written only through a `*mut T`, a field
+      only where it is `var` (`LYR-SEM0019`). Both are memory operations of rule 8
+      (`LYR-SEM0233`), on what C holds (`LYR-SEM0099`). A `*void` has no elements (`LYR-SEM0007`);
+      a `?*T` is narrowed first. A member of the pointer itself, one of the above or one a block
+      adds, comes before a field of the same name, which is then `p[0].x`; only fields are reached
+      through `p.`, a method of the pointee as `p[0].m()`. A block that gives `Ptr<T>` an
+      `Index<K>` keeps what its `p[k]` means.
 
 ## 4. Exports and libraries
 

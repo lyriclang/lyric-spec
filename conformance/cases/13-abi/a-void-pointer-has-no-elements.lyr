@@ -1,0 +1,10 @@
+//! check
+//! error: LYR-SEM0007
+//! since: 5.3.0
+// 13 §3 rule 14: a '*void' has no elements.
+fn open(p: *void): void {
+    unsafe { let v = p[0]; }
+}
+
+fn main(): void {
+}

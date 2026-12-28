@@ -1,0 +1,68 @@
+//! run
+//! stdout:
+//! | 120122124 10203040
+//! | 1 4 14 9 100 1 13 5
+//! | 999 3 42 8
+//! | 3 44
+//! | 12 3 3
+//! | 161129183 12226233
+//! since: 5.3.0
+// 13 §3 rule 14: 'p[i]' and 'p.x' are places in the memory itself; C sums what Lyric wrote, a copy
+// taken out stays one.
+import std.io { println };
+
+@Layout(C)
+struct Q { var x: int32, var y: int32 }
+
+@Layout(C)
+struct P { var x: int32, var y: int32, var q: Q, var a: int32[3], var offset: int32, var twice: extern "C" fn(int32) -> int32, var next: ?*mut P }
+
+extern "C" {
+    fn points(): *mut P;
+    fn mid(): *P;
+    fn numbers(): *mut int32;
+    fn sum(): int;
+    fn nsum(): int;
+}
+
+fn at<T>(p: *T, i: int): T {
+    unsafe { return p[i]; }
+}
+
+fn set<T>(p: *mut T, i: int, v: T): void {
+    unsafe { p[i] = v; }
+}
+
+fn bump(&n: int32): void { n += 1i32; }
+
+fn main(): void {
+    let p = points();
+    let m = mid();
+    let n = numbers();
+    println(f"{sum()} {nsum()}");
+    unsafe {
+        println(f"{p.x} {p[1].y} {p[2].q.x} {p.a[2]} {p[0].offset} {m[-1].x} {m.q.y} {m[1].x}");
+        p.x = 50i32;
+        p[1].q.y += 7i32;
+        p[2].a[1] = 60i32;
+        p[0].offset++;
+        p.q = Q { x = 1i32, y = 2i32 };
+        var copy = p[1];
+        copy.x = 999i32;
+        println(f"{copy.x} {p[1].x} {p.twice(21i32)} {p[0].twice(4i32)}");
+        if (let next = p.next) {
+            next.y = 44i32;
+            println(f"{next.x} {p[1].y}");
+        }
+        n[0] = 11i32;
+        n[1] += 2i32;
+        n[2]++;
+        n[3] = n[0] + n[1];
+        bump(&n[0]);
+        bump(&p[2].x);
+        set(n, 2, at(n, 2) * 2i32);
+        let back: *int32 = n;
+        println(f"{back[0]} {at(m, 0).x} {p.offset(1).x}");
+    }
+    println(f"{sum()} {nsum()}");
+}
