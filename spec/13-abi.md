@@ -411,6 +411,13 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       adds, comes before a field of the same name, which is then `p[0].x`; only fields are reached
       through `p.`, a method of the pointee as `p[0].m()`. A block that gives `Ptr<T>` an
       `Index<K>` keeps what its `p[k]` means.
+    - `&x` is the address of the place `x` where a pointer type is expected: a `*mut T` where one
+      that writes is, of a place that may be written, and a `*T` of any place — a `let`, a
+      parameter — where reading is asked (`LYR-SEM0156`); `x` is what C holds (`LYR-SEM0099`). As
+      the argument of a C function's pointer parameter it stands as it is, good for the call. It
+      stands elsewhere in an `unsafe` block only: handed to a Lyric function (`LYR-SEM0233`), and
+      as a value of its own, where outside one it is `LYR-PAR0054`, as it is where no pointer type
+      is expected. A variadic argument has no parameter, so `&x` is none there (`LYR-SEM0157`).
 
 ## 4. Exports and libraries
 

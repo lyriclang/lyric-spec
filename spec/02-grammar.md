@@ -285,7 +285,7 @@ Shift           = Additive { ( '<<' | '>>' ) Additive } .
 Additive        = Multiplicative { ( '+' | '-' | '+%' | '-%' ) Multiplicative } .
 Multiplicative  = Cast { ( '*' | '/' | '%' | '*%' ) Cast } .
 Cast            = Prefix { 'as' Type } .
-Prefix          = ( '!' | '-' | '~' | '++' | '--' | '^' | 'try' | 'throw' ) Prefix
+Prefix          = ( '!' | '-' | '~' | '++' | '--' | '^' | '&' | 'try' | 'throw' ) Prefix
                 | 'comptime' ( ValueBlock | Prefix )
                 | 'comptime' 'if' '(' Expr ')' Expr 'else' Expr
                 | Postfix .

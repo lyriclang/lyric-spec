@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-PAR0054
+//! since: 5.3.0
+// 13 §3 rule 14: '&x' is a value only where a pointer is expected.
+fn open(): void {
+    var x = 0;
+    unsafe {
+        let q = &x;
+    }
+}
+
+fn main(): void {
+}
