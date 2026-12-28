@@ -18,6 +18,10 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
    end leaves the instance suspended, and an `exit` of the script ends it: neither takes a call. A
    call before `init`, a second `init`, or a call on an instance that takes none is the host's
    mistake, not a result.
+   **A top level that did not run to its end** — `init` or a reload's ended in an error, a panic or a
+   `cancel` (rule 14) — leaves bindings unset: the instance takes no call, step of a callback,
+   `create` or `idle`, each the host's mistake, until a reload runs a top level to its end (rule 12).
+   `resume` that finishes a halted top level makes it whole; one that finishes a given-up one does not.
 2. **Loading** ([01 S1, S10](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host's VM loads a script from its **source**, under a name its
    diagnostics carry and its own imports are found by: compiled — or read from the host's cache
    directory, keyed by the source and the toolchain, a script with warnings not kept — and its
@@ -147,6 +151,9 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
     `lyrs_reload_result`, the number of a result, which the readers of results take. The mistakes above
     are `LYR_ERROR` with their message, the instance untouched; a number that is no instance, or no
     reload, is as any number of another kind. The exports are additions to the ABI: its version stays 1.
+    Where the version that runs had not run its top level to its end (rule 1), only the `var`s whose
+    initializer had ended are carried; any other is taken for a new binding, so its initializer
+    runs. A reload that is not applied changes nothing of this.
 
 13. **What a call used, and where it halted** (S10j). After any end or halt of a call, the host
     reads the **fuel** and the **bytes allocated** by the last call, its resumes and steps included
