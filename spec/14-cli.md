@@ -215,18 +215,23 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        path those of the package's `src/` and `tests/`, and without a package `LYS-CLI0016`. `-` is standard input,
        whose form is written to standard output. A file that does not parse is reported and left as it is, the
        others are formatted; the exit code is then 2.
-    2. **What is written.** Without `--check` and `--diff` each file that differs is replaced, the new text
-       renamed into its place, and its path written. `--check` writes the paths of the files that differ and no
-       file, and exits 1 where there are any; `--diff` writes the changes as a unified diff and no file.
-    3. **The form.** The line breaks are the author's: no lines are joined, and a line is broken only where it
-       holds more than 120 columns and a list in `( )` or `[ ]` with a comma — then one element a line, each with
-       a comma after it, at its first such list. A list inside `{ }`, one after an `if` and a type after
-       `extend<…>` are not broken. A line is set in four spaces for each line that opened a bracket
-       around it; a line that goes on a statement ([01](01-lexical.md)) keeps its place relative to the statement's
-       first line, four spaces where it has none. One space stands around a binary operator, `=`, `=>` and `->`,
-       after `,` and `:` and inside `{ }`; none before `,` and `:` or inside `( )` and `[ ]`. A `;` at the end of a
-       line goes. At most one blank line stands in a row, none at the start, and the file ends with one line end.
-       Comments stay on their lines and nothing inside a token changes; a CRLF file stays CRLF.
+    2. **What is written.** Without `--check` and `--diff` each file that differs is written in place, so that it
+       keeps its rights, and its path is printed. Its old text is written beside it first, to a file whose name
+       ends in `.orig`, and that file is removed once the new text is there; where writing fails it stays, and
+       the message names it. `--check` writes the paths of the files that differ and no file, and exits 1 where
+       there are any; `--diff` writes the changes as a unified diff and no file.
+    3. **The form** is one, whoever wrote the source. The line breaks are the author's but for two things: `else`
+       and `catch` behind a `}`, and a `{` alone on its line, go up to the line before where no comment stands
+       between; and a line of more than 120 columns that holds a list in `( )` or `[ ]` with a comma is broken at
+       its first such list, one element a line, each with a comma after it. A list inside `{ }`, one in a branch
+       of an `if` where a value stands and a type after `extend<…>` are not broken. A line is set in four spaces
+       for each line that opened a bracket around it; every line that goes on a statement
+       ([01](01-lexical.md)) stands four spaces beyond the statement's first line. An operator between two
+       operands stands between spaces, `..` and `..=` between none; a sign, the `<` and `>` of types and a `?`
+       hold to what they belong to — a sign written apart from a number stays apart. One space stands after `,` and `:` and inside `{ }`, none before `,` and `:`
+       or inside `( )` and `[ ]`. A `;` at the end of a line goes. At most one blank line stands in a row, none
+       at the start, behind an opening bracket or before a closing one, and the file ends with one line end.
+       Comments stay with their code and nothing inside a token changes; a CRLF file stays CRLF.
     4. **Nothing changes what the source says.** The formatted text has the source's tokens — line ends, the `;`
        and the commas that closed a list aside —, syntax tree and comments, and formatting it again changes
        nothing. Where that would not hold, the file is left as it is (`LYS-CLI0017`, exit 2).

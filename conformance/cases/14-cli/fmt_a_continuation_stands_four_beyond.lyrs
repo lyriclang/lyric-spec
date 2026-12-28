@@ -1,0 +1,19 @@
+//! fmt
+//! args: -
+//! stdin:
+//! | fn f(xs: int[]): int {
+//! |   let n = xs
+//! |   .iter()
+//! |                 .count()
+//! |   return n
+//! | }
+//! stdout:
+//! | fn f(xs: int[]): int {
+//! |     let n = xs
+//! |         .iter()
+//! |         .count()
+//! |     return n
+//! | }
+//! since: 1.0.0
+
+// §14 rule 12.3

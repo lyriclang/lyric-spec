@@ -1,0 +1,13 @@
+//! fmt
+//! args: -
+//! stdin:
+//! | let a = x>0
+//! | let b = f(1, 2)<3
+//! | let l: List <int> = List<int>.new()
+//! stdout:
+//! | let a = x > 0
+//! | let b = f(1, 2) < 3
+//! | let l: List<int> = List<int>.new()
+//! since: 1.0.0
+
+// §14 rule 12.3
