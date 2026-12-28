@@ -540,11 +540,14 @@ Elements in a row: behind a reference, through a view, or as a value
    in a frame is its own member, not a view's (M8c S16).
 7. A **length may name a constant** ([11 §2.1](11-metaprogramming.md#21-const)): `int[size]`,
    `int[Frame.size]`. The type is the one the number gives — `int[size]` with `size` of 4 is
-   `int[4]`. A length is settled before anything is checked, from the declarations alone: the
-   constant's value is written as a number, as `-`, `+`, `-`, `*`, `/`, `%`, `<<` or `>>` over
-   numbers and other constants, or as another constant's name. A name that is no constant, a
-   value that is not positive and one that takes a call are refused (`LYR-SEM0244`). The brackets
-   hold one number or one name, no computation.
+   `int[4]`. A constant of a module or a type may be computed by anything its evaluation allows
+   ([11 §2.1](11-metaprogramming.md#21-const) rule 1); one declared in a block names a length only
+   where its value is written as a number, as `-`, `+`, `-`, `*`, `/`, `%`, `<<` or `>>` over
+   numbers and other constants, or as another constant's name. A constant whose value depends on a
+   length that names it — directly, through the functions it calls, or through other constants —
+   is a circle (`LYR-SEM0242`), and the error names it. A name that is no constant and a value
+   that is no positive integer are refused (`LYR-SEM0244`). The brackets hold one number or one
+   name, no computation.
 
 ## 6. Tuples
 

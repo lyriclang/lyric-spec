@@ -179,8 +179,9 @@ the error paths — in the toolchain's own tests (`tests/Lyric5.Tests`, `Comptim
 4. A constant's value **reads no `let`, `var` or `static let`** (`LYR-SEM0241`), whatever they
    hold. Nothing assigns to a constant.
 5. A constant is **no variable**: every read of it is its value, and the program sets nothing at
-   its start for it. An array read from a constant is the reader's own, a fresh one each time
-   (§2 rule 1).
+   its start for it. An array taken from a constant as a value is the taker's own, a fresh one
+   each time (§2 rule 1). Nothing is written through the constant's name: an assignment to an
+   element or field of it and a `mut fn` called on one are errors (`LYR-SEM0019` for the call).
 6. A local constant of a **generic function** whose value names a type parameter — `sizeOf<T>()`,
    `T.size` — is evaluated once for each instance the program makes; an instance whose evaluation
    fails is an error at the constant. A constant of a module or of a type names no type
