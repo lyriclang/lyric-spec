@@ -2,13 +2,7 @@
 
 **Base.** Lyric 5.0 [§5](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/05-interfaces.md) applies, with the deviations below.
 
-**Status.** Written for what S3 builds: interfaces, their values, extends, delegation, `is`, sealed
-interfaces, equality and the Debug form, `Self` and static members, associated types; their
-bounds, fixations and value form, and generic members with the descriptors (S3i), the family written in a list and the operator interfaces
-with the prelude's interfaces (S7), members per interface in separate blocks (§3 rule 4) with
-S7, `Debug` and `Display` (S7e3).
-
-## Written (S3)
+## Interfaces
 
 1. **Interfaces and conformance.** Lyric 5 §1 rules 1–3 apply: `interface I :: [P] { … }` with
    abstract members and defaults, parents; a struct, a class or an enum conforms in its list —
@@ -22,13 +16,13 @@ S7, `Debug` and `Display` (S7e3).
 3. **Extend blocks** (§6 rule 1) add methods and conformances to a type of the program or a
    built-in one — `extend int :: [Named] { … }`, `extend string { … }`, `this` the value; an
    interface is not extended (`LYS-SEM0124`). A block on a function type, an optional or a tuple
-   at fixed types (Lyric 5 §13 rule 6; S7e2) — `extend fn(char) -> bool :: [Pattern]`,
+   at fixed types (Lyric 5 §13 rule 6) — `extend fn(char) -> bool :: [Pattern]`,
    `extend ?int { … }`, `extend (int, string) { … }` — adds members and conformances to that
    shape, `this` its value and `this(x)` a function's call; its conformance's defaults reach it
    through a box, as a scalar's do. A block over a shape of its own parameters — `extend<T> ?T`,
    `extend<A, B> (A, B)`, `extend<A, R> fn(A) -> R`, each parameter once in their order, as a
    generic type's block names them (rule 12) — reaches every value of that shape, the value
-   binding the parameters (S7e2c): its conformances are conditional on the block's constraints,
+   binding the parameters: its conformances are conditional on the block's constraints,
    and a value whose parts do not meet them has not its members (`LYS-SEM0134`).
 4. **Delegation** (§5): `I by field` forwards every abstract member of the chain the type does
    not write to the field, read at each call, and the forwarded member is the type's too; the
@@ -46,28 +40,28 @@ S7, `Debug` and `Display` (S7e3).
    declaration order, an enum's variant first and then its payload, a tuple's elements in order
    — when every part compares; an optional compares its value, a list its elements in order.
    Such a value **is** an `Equatable`: the prelude declares `interface Equatable { fn equals(o:
-   Self): bool }` (Lyric 5 §12 rule 5; S7c5a), a constraint only (rule 10). A class compares as
+   Self): bool }` (Lyric 5 §12 rule 5), a constraint only (rule 10). A class compares as
    an `Identity` (`class C :: [Identity]`), by its reference, or as the `Equatable` it declares —
    through its own `equals`, else field by field; any other class, a function value and an
    interface value do not compare, and neither does a type holding one (`LYS-SEM0059`, the part
    named). A type's own `equals(o: Self): bool` is what `==` calls — a generic type's at its
    instance's arguments, one a conditional block gives only where the arguments meet the block's
-   constraints, `Box<C>` of a `C` that does not compare not comparing (S7d2); `x.equals(y)` is
+   constraints, `Box<C>` of a `C` that does not compare not comparing; `x.equals(y)` is
    `x == y` where the type has none. Over a type parameter `==` asks `T :: [Equatable]` (`LYS-SEM0059`
    otherwise) and compares as the argument's type does — a parameter so constrained gets a copy
    per argument type, not a shared one (11 Gen). The comparing methods of a list are the
    prelude's `extend<T :: [Equatable]> T[] :: Contains<T>` ([03](03-types.md) rule 16). `x in xs`
    is `xs.contains(x)` through the right operand's `Contains<T>` (`interface Contains<T> { fn
-   contains(x: T): bool }`, Lyric 5 §12 rule 10; S7c5c3), `x` evaluated first and adapting to `T`,
+   contains(x: T): bool }`, Lyric 5 §12 rule 10), `x` evaluated first and adapting to `T`,
    `x !in xs` its negation; without it `in` is refused (`LYS-SEM0059`) — over a string it asks
    for a character, its `contains` ([12](12-stdlib.md) rule 8); over a map it asks the keys ([12](12-stdlib.md) rule 5). A conditional conformance to an instance of a generic interface holds
-   where the condition does, at compile time and at run time (S7c5c3). `Identity` is a name of the
+   where the condition does, at compile time and at run time. `Identity` is a name of the
    prelude, as `Any` is.
 9. **The Debug form, given unasked** (Lyric 5 §14 rules 2–3 and 7): every value prints. A
    scalar and a string print as themselves; `{x}` and `println(x)` print any other value in its
    Debug form — `P { x = 1, name = "a" }`, `E.B(3)`, `E.R { w = 4 }`, `E.A`, `(1, "a")`, an
    optional as its value or `null`, a string inside it quoted and a `char` in single quotes, each
-   escaped as it would be written (Lyric 5 12 §Strings; S7e3): `\\`, the quote, `\n`, `\r`, `\t`,
+   escaped as it would be written (Lyric 5 12 §Strings): `\\`, the quote, `\n`, `\r`, `\t`,
    `\0`, and `\u{…}`, the scalar value in hex, for a character that does not print as itself —
    a control or format character, a separator but the space, one unassigned or private —, a
    class's fields as a struct's, a generic type's under its declared name, `Pair { a = 1 }`; the
@@ -75,8 +69,7 @@ S7, `Debug` and `Display` (S7e3).
    the empty tuple).
    An interface value and a value of a type parameter print what they hold: alone its text —
    a string itself, a `Display`'s `show()` (rule 21) —, inside another value its Debug form, each
-   through a slot every type's table fills (S3i; the text's S7e3b, before which an interface value
-   printed a string quoted); a function value prints as `<fn>`.
+   through a slot every type's table fills; a function value prints as `<fn>`.
 10. **`Self` and static members** (§7 rules 1–3): `Self` is the conforming type — in an
    interface the conformer, written as its own type by an implementation (`LYS-SEM0042`); in a
    struct, a class, an enum or an extend block the type itself. An interface may declare
@@ -91,8 +84,8 @@ S7, `Debug` and `Display` (S7e3).
    §1 rule 2) and read as `P.zero`; its value reads the names of the module that declares it, not of the
    program that imports it; an interface asks one of its conformers without a value
    (`LYS-SEM0127`), `static let zero: Self`, read through a type parameter, `T.zero`. A member of
-   an interface that names `Self` may have type parameters of its own (S7c4c1), bound by its
-   call's arguments; a constant of a generic type comes later.
+   an interface that names `Self` may have type parameters of its own, bound by its
+   call's arguments.
    A generic member is called through a type parameter, and by a default on `this`, as on the
    conforming type: the parameter such an interface constrains gets a copy per argument, as in
    rule 11, and the copy calls the conformer's member — its own, a blanket block's or the
@@ -126,9 +119,9 @@ S7, `Debug` and `Display` (S7e3).
    conformance to those alone (**conditional conformance**; `Box<int>` is no `Show` where `int`
    is none, `LYS-SEM0028`). A type conforms to an interface once, from whichever site
    (`LYS-SEM0133` at the second). The target is the type at the block's parameters, in its order;
-   `extend<T> T[] { … }` (or `List<T>`) adds members to every list, `this` the list (S7b2a), and
-   `extend<T> T[] :: [I] { … }` makes every list an `I` (S7c3), for a value of `I` and a
-   constraint alike. A **blanket block** (§13 rule 7; S7c4c2), `extend<T :: [Named]> T { … }`,
+   `extend<T> T[] { … }` (or `List<T>`) adds members to every list, `this` the list, and
+   `extend<T> T[] :: [I] { … }` makes every list an `I`, for a value of `I` and a
+   constraint alike. A **blanket block** (§13 rule 7), `extend<T :: [Named]> T { … }`,
    adds its members to every type its constraints admit — a struct, class, enum, built-in type
    or list, an interface value, and in a generic body a type parameter whose constraints admit
    it: the receiver binds the parameter the target names, a fixation in a constraint the others
@@ -138,8 +131,8 @@ S7, `Debug` and `Display` (S7e3).
    (`LYS-SEM0168`); generic code that reaches the name through the block's constraints calls
    the block's, for that type too. Two blanket blocks that give a type one name are refused at
    its call (`LYS-SEM0121`); it holds no constant (`LYS-SEM0124`). Its static members are reached through a type it reaches,
-   `Cat.kind()`, or a type parameter, `T.kind()` (S7c4c3a). A blanket block may **conform**
-   (rule 8; S7c4c3a), `extend<T :: [Named]> T :: [Greets] { … }`: it gives the interface and its
+   `Cat.kind()`, or a type parameter, `T.kind()`. A blanket block may **conform**
+   (rule 8), `extend<T :: [Named]> T :: [Greets] { … }`: it gives the interface and its
    chain to every type its constraints admit, its signatures checked at `T` (`LYS-SEM0042`,
    `LYS-SEM0020`), the associated types answered in its body or by a fixation in its list —
    `extend<I :: [Iterator]> I :: [Iterable<Iter = I>]`, §8 rule 3 (`LYS-SEM0128`,
@@ -147,12 +140,12 @@ S7, `Debug` and `Display` (S7e3).
    made from it has the block's members in its table. A type that conforms to one of the chain
    itself where the block reaches it is refused at its conformance, a second blanket block that
    gives one of a chain at the block (`LYS-SEM0133`) — a list, a generic type the VM holds, and
-   one a conformance on a condition reaches, on that condition (S7c4c3b), among them. A **block
-   on one instance** (rules 1–3; S7c4c3b), `extend Box<int> { … }`, `extend int[] { … }`, adds
+   one a conformance on a condition reaches, on that condition, among them. A **block
+   on one instance** (rules 1–3), `extend Box<int> { … }`, `extend int[] { … }`, adds
    its members and conformances to that instance alone, checked at it — another instance has
    none of them (`LYS-SEM0012`), and one whose template conforms already, unconditionally or
    on a condition the instance meets, conforms at a second site (`LYS-SEM0133`). A parameter
-   only the conformance names is rule 23's; the other shapes of rule 6 with the collections (S7).
+   only the conformance names is rule 23's; the other shapes of rule 6 with the collections.
 13. **One method set and the qualified call** (§3 rules 1–3, §4): a type's own member answers
    every conformance's member of its name; two defaults of one name from two interfaces, which the
    type does not write itself, are refused at its declaration (`LYS-SEM0043`) — it writes the
@@ -161,7 +154,7 @@ S7, `Debug` and `Display` (S7e3).
    through an interface value; the receiver conforms (`LYS-SEM0125`) and comes first
    (`LYS-SEM0014`); a static member is not called through its interface (`LYS-SEM0231`). In the
    type's own implementation of `m`, `I.m(this, …)` is the interface's default (Lyric 5.0 §4 rule
-   1; SC0e), refused where `I` has none (`LYS-SEM0237`). A
+   1), refused where `I` has none (`LYS-SEM0237`). A
    name implemented apart per conformance block, and the members of several instances of one
    generic interface side by side, are rule 18's.
 14. *Informative.* An interface value is the conformer's own reference; a scalar's, a string's or
@@ -169,9 +162,9 @@ S7, `Debug` and `Display` (S7e3).
    slots — every interface method of the program has one — and the interfaces it conforms to;
    `call.i` runs the receiver's function of a slot, `is.t` and `is.i` answer `is`.
 
-## Written (S7, the core collections)
+## The core collections
 
-15. **Generic interfaces** (§5; S7c1a): `interface I<T, …> { … }` declares type parameters, with
+15. **Generic interfaces** (§5): `interface I<T, …> { … }` declares type parameters, with
    constraints as a generic function's; its members may name them. `I<int>` — written in a
    conformance (`:: [I<int>]`, in an extend block's too), a constraint (`T :: [I<int>]`), a
    parent (`interface J<T> :: I<T>`), or as a value's type — is an interface of its own: a type
@@ -184,12 +177,12 @@ S7, `Debug` and `Display` (S7e3).
    it with the interface's parameters, `static fn make(items: T[]): Self` through
    `B :: [Maker<int>]` —, and a default member may read the parameters: each conformer runs its
    copy at its instance's arguments, through its table too, and so does each instance of a
-   generic conformer (S7c1b). A member may have type parameters of its own, `static fn
-   fromIter<I :: [Iterator<Item = T>]>(it: I): Self` (S7c4c2): a conformer's has as many,
+   generic conformer. A member may have type parameters of its own, `static fn
+   fromIter<I :: [Iterator<Item = T>]>(it: I): Self`: a conformer's has as many,
    constrained by the same interfaces and fixations (`LYS-SEM0042` otherwise); called through a
    type parameter, the copy for its argument binds them from the call's arguments. An interface
    with such a member is a constraint only (rule 11, `LYS-SEM0126`).
-16. **Ordering** (Lyric 5 §12 rule 6, §14 rules 2–3; S7c5b): the prelude declares
+16. **Ordering** (Lyric 5 §12 rule 6, §14 rules 2–3): the prelude declares
    `enum Ordering { Less, Equal, Greater }`, `interface Ordered :: Equatable { fn compare(o:
    Self): ?Ordering }` and `interface TotalOrder :: Ordered { fn totalCompare(o: Self): Ordering
    }`, constraints only, and gives both to `int`, `char` and `string` — and to `float`, unlike
@@ -205,7 +198,7 @@ S7, `Debug` and `Display` (S7e3).
    `totalCompare` replaces the synthesis; `x.compare(y)` and `x.totalCompare(y)` stand on every
    conformer. Over a type parameter `T :: [Ordered]` the comparison is its argument's, in the
    copy (rule 8). A list, an optional and a tuple are no `Ordered`, as in Lyric 5.
-17. **Operators** (Lyric 5 §12 rules 1–4 and 7; S7c5c2): the prelude declares `interface Add<Rhs
+17. **Operators** (Lyric 5 §12 rules 1–4 and 7): the prelude declares `interface Add<Rhs
    = Self> { type Out = Self; fn add(rhs: Rhs): Self.Out }` and likewise `Sub` `sub`, `Mul`
    `mul`, `Div` `div`, `Rem` `rem`, `BitAnd` `bitAnd`, `BitOr` `bitOr`, `BitXor` `bitXor`,
    `Shl<Rhs = int>` `shl`, `Shr<Rhs = int>` `shr`, and `Neg` with `neg()`, `BitNot` with
@@ -219,7 +212,7 @@ S7, `Debug` and `Display` (S7e3).
    T>]` takes them; under `T :: [Add]` alone `a + b` is a `T.Out`. A type may conform to several
    instances of an operator's interface, each answering its own `Out` (rule 18): `v * 3.0` takes
    `Mul<float>` and its answer.
-18. **Several members of one name** (Lyric 5 §3 rules 1, 4–5, §8 rule 3, 08 §1.2; S7c5d). A
+18. **Several members of one name** (Lyric 5 §3 rules 1, 4–5, §8 rule 3, 08 §1.2). A
    type's members, its blocks' among them, share a name at different counts — a default widens a
    count to a range, a function's too (`LYS-SEM0085`) —, a call taking the one that takes as many
    arguments (`LYS-SEM0087` where none does). One name implemented apart in separate conformance
@@ -231,7 +224,7 @@ S7, `Debug` and `Display` (S7e3).
    refused (`LYS-SEM0085`). A call chooses among them by the arguments' types: the member whose
    parameters take them, of several the one whose parameters are those types, a literal its
    default type (`LYS-SEM0086` where none or several are left); through two bounds that are instances of
-   one interface, `T :: From<int> & From<string>`, the arguments choose alike (SC0h), and a member two
+   one interface, `T :: From<int> & From<string>`, the arguments choose alike, and a member two
    bounds of different interfaces have is the type's one function; a constraint chooses by the
    instance it names, an interface value by its table — each instance has slots of its own. A
    method read without a call is one of several where the position's function type says which
@@ -241,10 +234,9 @@ S7, `Debug` and `Display` (S7e3).
    conformance's — `Mul<float>` answers `Out = float` beside the type's `Mul`, and `T :: [Mul<float>]`
    reads that answer. The prelude gives `int` `Add<float>`, `Sub<float>`, `Mul<float>`,
    `Div<float>` and `Rem<float>`, `Out = float`, and `float` the same over `int` ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)):
-   `T :: Add<float, Out = float>` takes either. A block on one instance (`extend Box<int>`;
-   S7f3) holds several as well, beside its template's at another count: the set is the instance's,
+   `T :: Add<float, Out = float>` takes either. A block on one instance (`extend Box<int>`) holds several as well, beside its template's at another count: the set is the instance's,
    and a conformance of the template still reaches the template's member.
-19. **`Clone` and `Default`** (Lyric 5 §14 rules 1–4; Script [05 D13](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md); S7c6c1). The prelude declares
+19. **`Clone` and `Default`** (Lyric 5 §14 rules 1–4; Script [05 D13](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)). The prelude declares
    `interface Clone { fn clone(): Self }` and `interface Default { static fn default(): Self }`,
    constraints only; the scalars and `string` conform to both, a list to `Default` and, of a
    `Clone` element, to `Clone` — a new list of the elements' clones. A struct, a class or an enum
@@ -263,7 +255,7 @@ S7, `Debug` and `Display` (S7e3).
    called through a table, which holds none. `Codable`, `Encode` and `Decode` of `std.codec`
    are on the compiler's list too ([12 rule 53](12-stdlib.md)); their members are methods like
    any other, a table's too.
-20. **`Hashable` and `Hasher`** (Lyric 5 §14, 12 §Hashing; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [05 Fl](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S7d1).
+20. **`Hashable` and `Hasher`** (Lyric 5 §14, 12 §Hashing; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md), [05 Fl](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
    The prelude declares `interface Hashable :: Equatable { fn hash(h: Hasher) }` and `class
    Hasher` with `writeByte(b)`, `writeInt(v)` and `finish()`: one hasher, SipHash-1-3 under a key
    the process draws, its mixing the VM's — where Lyric 5 passes `&h` to an interface of hashers,
@@ -275,7 +267,7 @@ S7, `Debug` and `Display` (S7e3).
    given the first time it is hashed, no address read (01 S8). Equal values write the same;
    `x.hash(h)` and `T :: [Hashable]` reach the synthesis, a tuple's too (`LYS-SEM0028` where a
    part does not hash).
-21. **`Debug` and `Display`** (Lyric 5 §14 rules 2–3, 12 §Strings; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md); S7e3).
+21. **`Debug` and `Display`** (Lyric 5 §14 rules 2–3, 12 §Strings; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
    The prelude declares `interface Debug { fn debug(): string; fn debugTo(out: StringBuilder) }`
    and `interface Display { fn show(): string; fn showTo(out: StringBuilder) }`, `showTo`
    appending `show()` unless a type writes its own. Every value is a `Debug`: `x.debug()` gives
@@ -290,9 +282,9 @@ S7, `Debug` and `Display` (S7e3).
    `show` is refused (`LYS-SEM0020`). A tuple whose elements are `Display`s is one, its text
    theirs between parentheses, `(1, a)` — the prelude's blocks of arity 2 to 8, Lyric 5's; one
    with an element that is none prints its Debug form. A list, a map, a set and a deque are
-   `Display`s, their text their Debug form (Lyric 5 12 §Collections; S7e3b), so `T :: [Display]`
+   `Display`s, their text their Debug form (Lyric 5 12 §Collections), so `T :: [Display]`
    takes them.
-22. **A parent list is a constraint on `Self`** (Lyric 5 §8 rule 7; S7f1a). A parent that names
+22. **A parent list is a constraint on `Self`** (Lyric 5 §8 rule 7). A parent that names
    `Self`, fixes an associated type to it, or leaves out a type argument whose default is it —
    `interface Ring :: [Add<Out = Self>]`, and `Add` for `Add<Self>` — is read where `Self` is known:
    through a constraint `T :: [Ring]` it is `Add<T>` with `Out` fixed to `T`, so `a + b` is a `T`;
@@ -301,7 +293,7 @@ S7, `Debug` and `Display` (S7e3).
    same list (`LYS-SEM0020` where one is missing), and answers as the parent is fixed
    (`LYS-SEM0042` otherwise).
 
-23. **A parameter only the conformance names** (Lyric 5 §13 rule 9; S7f3). In `extend<T, U ::
+23. **A parameter only the conformance names** (Lyric 5 §13 rule 9). In `extend<T, U ::
    [From<T>]> T :: [Into<U>] { … }` neither the target nor a fixation names `U`; the block's
    conformance does. The instance a constraint or a value asks for binds it: `Meters` is an
    `Into<Cm>` where `Cm :: [From<Meters>]` holds, a value of `Into<Cm>` is made from it with the

@@ -6,8 +6,7 @@ forms of expressions and statements are Lyric 5's
 [§8](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/08-expressions.md)) — the precedence table, comparisons
 and ranges that do not chain, a `-` that belongs to the number right after it.
 
-**Status.** The core written (S2): D1–D6. D7 lists what later milestones write. Source of the
-decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md),
+Source of the decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md),
 [02 L](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md),
 [07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md).
 
@@ -57,7 +56,7 @@ decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/lyric-script/b
 
 1. The parser refuses what reaches past its bounds (`LYS-PAR0045`), and no text a script or a
    host writes ends the run that compiles it: every program compiles or is told why not. Two
-   bounds, each with a floor every implementation takes (S10i):
+   bounds, each with a floor every implementation takes:
    - **nesting** — expressions, blocks, prefix operators, types, patterns, import lists and the
      holes of an f-string within one another: at least **128** levels, Lyric 5's floor;
    - **a chain** — what reads as a list and makes a tree as deep as it is long: `a + b + …`,

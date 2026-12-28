@@ -2,9 +2,7 @@
 
 **Base.** Lyric 5.0 [§16](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/16-diagnostics.md) applies, with the deviations below.
 
-**Status.** The forms written (S2); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
-
-## Written (S2)
+## Forms
 
 1. **Codes** carry the prefix `LYS-`; the catalogue is `diagnostics.toml` in lyric-script
    ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). In each area that Lyric 5 has as well — `LEX`, `PAR`, `SEM`, `RT` — a code means

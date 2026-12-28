@@ -2,11 +2,7 @@
 
 **Base.** Lyric 5.0 [§15](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/15-project.md) applies, with the deviations below.
 
-**Status.** The manifest, path and git dependencies, the lock, version lines, `[override]` and a
-script's frontmatter written (S5b–S5d); `[lints]` comes with S11 — until then the design
-documents decide.
-
-## Written (S5b, the manifest and path dependencies)
+## The manifest and path dependencies
 
 1. **The manifest** ([07 Man](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); Lyric 5 §1 rules 1–4). A package's manifest is
    `lyric-script.toml` at its root, read and never run: TOML, the part a manifest needs — a
@@ -15,8 +11,8 @@ documents decide.
    letters, digits and `_`, not `std` —, a semantic `version` and the `edition`, `"1"` and the
    default; `description`, `license` and `repository` are strings, `authors` an array of strings
    (`LYS-PKG0002`). A key or section the manifest does not take is refused (`LYS-PKG0003`).
-   `[override]`, `include`, `exclude` and a git dependency come with S5c, `[lints]` with S11
-   (`LYS-NYI0001` until then).
+   `[lints]` is not in 1.0
+   (`LYS-NYI0001`).
 2. **The package of a program** ([07 Path](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); Lyric 5 04 §2 rules 1, 1a, 3). A program is a
    package's where the nearest `lyric-script.toml` above its entry has the entry under its
    `src/`; `lyric-script run` and `check` without a file, in a package's folder, take its
@@ -25,7 +21,7 @@ documents decide.
    package `app`, and `app` alone its `src/lib.lyrs`, the package's root module — there is no
    module `app.lib` (`LYS-RES0003`). The package's own modules write their paths the same way,
    or with `self.` for the package's name ([04](04-modules.md) rule 17).
-   **`tests/`** (S11): for `lyric-script test` and `check` a file below the package's `tests/` is a module of
+   **`tests/`**: for `lyric-script test` and `check` a file below the package's `tests/` is a module of
    the package too: it imports the package by its name or with `self.`, sees what the package's own modules see,
    and imports the manifest's dependencies; any other path is a file beside it. `run` reads such a file as a
    script of its own.
@@ -42,7 +38,7 @@ documents decide.
    refuses the program with exit code 2, a fault of the environment (`LYS-PKG0009`); a
    development build counts as its version.
 
-## Written (S5c1, git dependencies)
+## Git dependencies
 
 6. **A git dependency** (Lyric 5 §2 rules 2, 4) reads one revision of its repository:
    `geo = { git = "https://…", tag = "v1.0.0" }`, a `branch`, a commit — `rev`, its id or the
@@ -61,7 +57,7 @@ documents decide.
    fetched. **`--offline`** (`run`, `check`) fetches nothing: what the cache does not hold is
    refused (`LYS-PKG0007`, exit 2).
 
-## Written (S5c2, the lock)
+## The lock
 
 8. **`lyric-script.lock`** (Lyric 5 §3 rules 1–2), beside the root manifest, holds every revision
    of a git repository the program read, each with its package's name and version, its
@@ -84,7 +80,7 @@ documents decide.
    fetched, and so is a lock that holds what the program no longer reads, or none where the
    program reads from git (`LYS-PKG0011`).
 
-## Written (S5c3, versions, overrides, content)
+## Versions, overrides, content
 
 10. **One package of each name** (Lyric 5 §2 rule 6). Versions of one repository are one
     package: a tag that is a semantic version, `v1.2.0` or `1.2.0`, asks for that version or a
@@ -111,7 +107,7 @@ documents decide.
     its line of `lyric-script.toml`, the rest of the file as it was; a branch, a commit, or a tag
     that is no version stays.
 
-## Written (S5d, a script's frontmatter)
+## A script's frontmatter
 
 13. **A single script's dependencies** ([07 Dep](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [09 Hd](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) stand in its
     **frontmatter**, the TOML between two `---` lines at its start ([01](01-lexical.md)): the
@@ -124,9 +120,9 @@ documents decide.
     lock tool.lyrs`** writes it beside the script, `tool.lyrs.lock`, and a lock there is read
     first. The frontmatter holds no rights ([01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
 
-## Deviations
+## Not in 1.0
 
-- `pack` ([07 Dep, Man](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [12 Pk](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+- `[lints]`, and `pack` ([07 Dep, Man](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [12 Pk](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/15-project/` (`since: 1.0.0`), package cases: a folder with
 its manifest, its program in `src/main.lyrs` and its dependencies in `deps/`

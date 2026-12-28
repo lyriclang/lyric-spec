@@ -2,9 +2,7 @@
 
 **Base.** Lyric 5.0 [§7](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/07-statements.md) applies, with the deviations below.
 
-**Status.** The core (S2), definite assignment (S3) and the loops and jumps (S4) written; the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
-
-## Written (S2, the core)
+## The core
 
 1. **The script's code.** The statements of a module are its code, run in their order
    ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). Its outermost `let` and `var` are
@@ -13,7 +11,7 @@
 2. As in Lyric 5, an expression stands alone as a statement only where it does something — a
    call, an assignment, a loop (`LYS-SEM0022`).
 
-## Written (S3, definite assignment)
+## Definite assignment
 
 3. **Definite assignment** is Lyric 5's (§1 rule 5): a `var x: T` without a value is read only
    where it is assigned on every way to the read (`LYS-SEM0018`). A branch that does not come
@@ -30,7 +28,7 @@
 4. **A global of the script takes its value where it is declared** (`LYS-SEM0903`): a function
    may run, and read it, before any statement of the script's code assigns it.
 
-## Written (S4, loops and jumps)
+## Loops and jumps
 
 5. **Loops and their labels** (Lyric 5 §1 rules 1–4). `loop { … }` is worth what its breaks give,
    `never` where nothing leaves it; a value leaves only a `loop` (`LYS-SEM0148`), all its breaks
@@ -43,14 +41,14 @@
    function of its own —, a label repeating one around it too (`LYS-SEM0102`); a label nothing
    jumps to is warned about (`LYS-SEM0103`).
 
-## Written (S7, the core collections)
+## The core collections
 
 6. **`for` over a list** visits its elements in order from the first. The binding is fresh for
    each element — a closure keeps the element it saw —, and `break` and `continue` work as in
    every loop. A change of the list's length while the loop walks it — a push, a pop, an
    insert, a removal — makes the next step panic, `LYS-RT0016` (Lyric 5's `List` iterator);
    writing an element is no change.
-7. **`for` over an Iterator or an Iterable** (Lyric 5 §2 rule 1; S7c4a). The prelude declares
+7. **`for` over an Iterator or an Iterable** (Lyric 5 §2 rule 1). The prelude declares
    `interface Iterator { type Item; fn next(): ?Self.Item }` — without Lyric 5's error type
    ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md): every call may throw) — and `interface Iterable { type Iter :: [Iterator];
    fn iter(): Self.Iter }`. `for (x in e)` over an `Iterator` pulls `e.next()` until it gives
@@ -58,15 +56,15 @@
    the iterator is a `Closeable` it is closed at every way out of the loop — its end, a `break`,
    a `return`, an error (05 E7). Over a value that is neither: `LYS-SEM0007`. A list, a range
    and a coroutine are walked as rules 6 and §10 say. Every iterator **collects** (Lyric 5
-   §12; S7c4c2): the prelude declares `interface FromIterator<T> { static fn fromIter<I ::
+   §12): the prelude declares `interface FromIterator<T> { static fn fromIter<I ::
    [Iterator<Item = T>]>(it: I): Self }`, which every list is of its element, and the blanket
    block `extend<I :: [Iterator]> I { fn collect<C :: [FromIterator<I.Item>]>(): C }`;
    `it.collect()` pulls the values into the type the position expects, `let xs: string[] =
    words.iter().collect()`, or the one written, `it.collect<int[]>()` ([03](03-types.md) rule
    12) — a type of the program that is a `FromIterator` too. Every iterator is an `Iterable`
    whose `iter()` is itself, through the prelude's blanket block `extend<I :: [Iterator]> I ::
-   [Iterable<Iter = I>]` ([05](05-interfaces.md) rule 12; S7c4c3a), as in Lyric 5.
-8. **Ranges as values** (Lyric 5 12 §Iteration; S7c6a). `a..b` and `a..=b` outside a `for` head
+   [Iterable<Iter = I>]` ([05](05-interfaces.md) rule 12), as in Lyric 5.
+8. **Ranges as values** (Lyric 5 12 §Iteration). `a..b` and `a..=b` outside a `for` head
    are values of the prelude's `struct Range<T> { start: T, end: T }` and `struct
    RangeInclusive<T>`, `T` the bounds' type — the one the position names, `let r: Range<float> =
    0..3`, else the first bound's. A range of `int` or `char` is an `Iterable`: `r.iter()` gives a
@@ -81,13 +79,13 @@
    05 §12 rule 10): `2.5 in 1.0..3.0`. The protocol gains Lyric 5's `fn sizeHint(): (int, ?int)`
    on `Iterator`, by default `(0, null)`, and `interface DoubleEnded :: Iterator { fn nextBack():
    ?Self.Item }`; a list's iterator walks from both ends and says its size exactly.
-9. **`for` takes its items apart** (Lyric 5 §2 rule 2; S7d2). `for (P in e)` with a pattern `P`
+9. **`for` takes its items apart** (Lyric 5 §2 rule 2). `for (P in e)` with a pattern `P`
    that cannot fail — a tuple, a field pattern over a struct, of names and `_` — binds its names
    from each item, fresh each time, `for ((k, v) in m)`, `for ((i, (a, b)) in
    xs.iter().enumerate())`, under a label too; a pattern that can fail is refused
    (`LYS-SEM0098`), as after `let` ([09](09-patterns.md) rule 2).
 
-10. **A value block that does not come out** (Lyric 5 §3; S7g4): where the statements of a value block always
+10. **A value block that does not come out** (Lyric 5 §3): where the statements of a value block always
     return, break or continue, it gives no value and is worth `never`, so it stands beside one that gives a value,
     `let x = if (c) { return 1 } else { 2 }`, and may end a lambda, with a `using` or a `defer` in it too.
 

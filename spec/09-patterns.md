@@ -2,10 +2,7 @@
 
 **Base.** Lyric 5.0 [§9](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/09-patterns.md) applies, with the deviations below.
 
-**Status.** Written for the forms S3 builds, and list patterns (S7b3); type patterns with the
-interfaces (S3f).
-
-## Written (S3)
+## Patterns
 
 1. **The forms.** Lyric 5 §1–§4 apply to the forms there are: a bare name, `_`, literals, ranges
    over int and char literals, variants unqualified (`.Num(v)`, `.Rect { w = 0, h }`) and
@@ -16,7 +13,7 @@ interfaces (S3f).
    `LYS-SEM0097` for a name bound twice, `LYS-SEM0111` for a bare name that spells a variant.
 2. **Where a pattern stands.** In an arm of `match`, after `let`/`var` — `let P = e else { … }`,
    its `else` leaving on every path, and without `else` only what matches every value of its
-   type — a field pattern over a struct of such too, `let P { x, y } = p` (S7d2) —
+   type — a field pattern over a struct of such too, `let P { x, y } = p` —
    (`LYS-SEM0098`) —
    and in `if (let P = e)` and `while (let P = e)`, where a bare name keeps taking the value of
    an optional (Lyric 5 03 §3.2 rule 5); an `if let` whose pattern cannot fail is warned about
@@ -36,7 +33,7 @@ interfaces (S3f).
    (01 NL rule 3), so a value arm before a `.Variant` arm on the next line ends with `,`
    (`LYS-PAR0035`); after a block arm none is needed.
 
-## Written (S7, the core collections)
+## The core collections
 
 5. **List patterns** (Lyric 5 §9's array patterns): `[p, q]` matches a list of exactly those
    elements, `[p, q, ..]` one of at least them, `..` at any place among the elements — `[first,

@@ -2,15 +2,11 @@
 
 **Base.** Lyric 5.0 [§11](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/11-metaprogramming.md) applies, with the deviations below.
 
-**Status.** The attributes' syntax and the compiler's closed list written (S8f1), `@Migrate` (S9f2), data attributes
-(S10d), reflection over a program's own types and the functions of its modules, and the names of an enum's variants
-(S10d). The list's other members come with S11 — until then the design documents decide.
-
-## Written (S8f1, attributes)
+## Attributes
 
 1. **Attributes** ([09 At](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)). `@Name` or `@Name(args)` stands before a function, a
-   type, an enum or an interface, in a body before a method (S8f3a) or a field, before a variant of
-   an enum and before a named field of a variant (S10d), on its own line or before the declaration
+   type, an enum or an interface, in a body before a method or a field, before a variant of
+   an enum and before a named field of a variant, on its own line or before the declaration
    on the same, as many as it has; before anything else — a statement, an `import`, an `extend`, an
    alias, a constant of a type, the answer to an associated type — or at the end of a file it is
    `LYS-PAR0042`. An attribute is data (rule 2) or one of the compiler's closed list; a name that is
@@ -18,15 +14,15 @@
    variant without a payload, or `LYS-SEM0066`; the same attribute twice on one declaration is
    `LYS-SEM0068`. The
    list's first member is `@Requires`, which belongs to a module of the host (chapter 13) and
-   elsewhere is `LYS-SEM0065`. The second is `@Migrate` (S9e): the hook of a top-level `var` whose type a
+   elsewhere is `LYS-SEM0065`. The second is `@Migrate`: the hook of a top-level `var` whose type a
    reload changes. It takes no argument and stands on a top-level function of one of the script's own modules,
    and anywhere else is `LYS-SEM0933`; its form, and what it does, are [§17 rule 11](17-host.md)'s
-   (`LYS-SEM0934`–`0937`). The third is **`@NonExhaustive`** (Lyric 5 §11 rule 17; S14a): an enum
+   (`LYS-SEM0934`–`0937`). The third is **`@NonExhaustive`** (Lyric 5 §11 rule 17): an enum
    that a later release may add variants to ([§9 rule 3](09-patterns.md)). It takes no argument
    (`LYS-SEM0094`) and stands on an `enum` alone, anywhere else `LYS-SEM0065`: Lyric 5 takes it on a
    sealed interface too.
 
-## Written (S10d, data attributes)
+## Data attributes
 
 2. **A data attribute** ([09 At](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) is a struct that conforms to a
    target marker of `std.reflect`, an interface without members: `OnFunction` (a function at the
@@ -64,7 +60,7 @@
 7. An attribute runs nothing and reaches nothing: a program with data attributes does what it does
    without them. Reflection reads them (rule 14).
 
-## Written (S10d, reflection)
+## Reflection
 
 8. **A type at run time** ([09 Rf](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)) is a `TypeInfo` of `std.reflect`, which needs no right.
    `typeOf(x)` is the type the value has when it is asked: behind an interface or `Any` the value's own, and in a
@@ -100,7 +96,7 @@
     where nothing in the new version asks for that type or module any more.
     A `TypeInfo` is `Equatable` and `Hashable`: equal ones hash alike.
 
-## Written (S10d, names of enums and functions of a module)
+## Names of enums and functions of a module
 
 16. **`e.name()`** of a value of any enum, the prelude's too, is the name of its variant, a `string`; no import is
     needed. It is a call on a value whose type is known to be an enum where it stands: a value of a type parameter
@@ -127,7 +123,7 @@
     and `value<F>()` gives the running version's function of the same name, parameters and type, `null` where there
     is none.
 
-## Written (S11, tests)
+## Tests
 
 24. **A test** is a function of the top level without type parameters, parameters and result that carries `@Test`,
     a data attribute of `std.test` (`import std.test { Test }`), with `skip: string = ""`, why it is not run, and

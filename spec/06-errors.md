@@ -2,15 +2,9 @@
 
 **Base.** Lyric 5.0 [§6](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/06-errors.md) applies, with the deviations below.
 
-**Status.** Written for what S4 builds: what is thrown, `throw`, the `try` block and its clauses
-with the rules among them, the record of where an error was first thrown, the error path through
-the frames and the report of an error that leaves the script, the thrown sets inferred and a
-written `throws` held against them, the mark `try`, the expression forms `try?`, `try!` and
-`try … catch`, `defer` and `using` with the suppressed errors, panics and `never`.
-`e.suppressed()` is written with the lists (S7b2b, rule 10); the lint `unmarked-throw` and the `let` half of
-`LYS-SEM0144` with the lints (S11); function values that throw are Script's own (02 K2).
+**Status.** 1.0 leaves out the lint `unmarked-throw` and the `let` half of `LYS-SEM0144`.
 
-## Written (S4)
+## Errors
 
 1. **What is thrown** (§1 rules 1–4). `Error` and `Exception` are names of the prelude in
    Lyric-Script (Lyric 5 declares them in `std.core`): `interface Error { fn message(): string
@@ -34,9 +28,9 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
    too; the script's code is `<script>`, a method `<Type>.<name>`, a caller stands at its call.
    A frame of an imported module's function names its file below the root instead,
    `    at <function> (<path>:<n>)` — `at fail (util/deep.lyrs:2)` ([04](04-modules.md) rule 1);
-   the entry's frames keep their line alone (S5a2). The top level is one function of every
+   the entry's frames keep their line alone. The top level is one function of every
    module's statements: its frame names the file of the module whose statement runs — an imported
-   initializer's `at <script> (util.lyrs:2)` —, and the entry's own keeps its line alone (S14a).
+   initializer's `at <script> (util.lyrs:2)` —, and the entry's own keeps its line alone.
    A clause's binding tells of it: `e.backtrace()` is a `?Backtrace` of the prelude whose
    `show()` is that text. It is asked of the binding itself, in its clause; an error passed on,
    stored or captured by a lambda is a value like any other and has none (`LYS-SEM0012`), and
@@ -137,7 +131,7 @@ written `throws` held against them, the mark `try`, the expression forms `try?`,
 
 - Iterators have no error type ([05](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md)).
 - An error that escapes the top level ends the script with exit 1; embedded it is `.Error` at the host ([05 E6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md), [01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)).
-- The binding of a set clause or of the clause without a type is an `Error` even where one type reaches the clause (Lyric 5 binds that type, review M5-6): the sets are inferred after the bodies are checked. A `match` over it with type patterns reaches the type.
+- The binding of a set clause or of the clause without a type is an `Error` even where one type reaches the clause (Lyric 5 binds that type): the sets are inferred after the bodies are checked. A `match` over it with type patterns reaches the type.
 - A script keeps an error's frames: the report always ends with them, as a panic's does, and `e.backtrace()` is never `null` (Lyric 5 keeps them in the debug profile only, §4 rule 4, §5 rule 3). The trace form names a file only for a frame of an imported module (rule 3); Lyric 5 names it always.
 
 **Conformance.** `conformance/cases/06-errors/` (`since: 1.0.0`).

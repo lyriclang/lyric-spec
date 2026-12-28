@@ -2,13 +2,7 @@
 
 **Base.** Lyric 5.0 [§4](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/04-modules.md) applies, with the deviations below.
 
-**Status.** The modules of one root written (S5a, S5a2): a program of files below the entry's
-folder, the three forms of import and `pub import`, `private` on declarations and members, the
-bindings of an imported module, the names a module sees, a type through its module, the
-prelude's names hidden, the entry's `fn main`. The manifest, its dependencies and the rights
-from imports come with S5b–S5e — until then the design documents decide.
-
-## Written (S5a, the modules of one root)
+## The modules of one root
 
 1. **The root** ([07 Path](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); Lyric 5 §2 rule 1). A program is
    its entry script and the modules its imports reach. Without a manifest the entry's folder is
@@ -35,10 +29,10 @@ from imports come with S5b–S5e — until then the design documents decide.
    its own module alone: an import of it and a call through its module are refused
    (`LYS-RES0009`). A module's binding, its outermost `let` or `var` (rule 3), takes the words as
    a declaration does (Lyric 5 §3 rule 1, `pub let`): a `private` one is read and written by its
-   own module alone, a pattern's names each (S7i3a). Another module reads a binding through the
+   own module alone, a pattern's names each. Another module reads a binding through the
    module's name, `util.count`, and writes a `var` only through a selective import, `import util
    { count }`: a write through the module's name is refused (`LYS-SEM0019`), as Lyric 5 refuses it
-   (lyriclang/lyric#705; S7k3). A word before any other statement is refused (`LYS-PAR0053`).
+   (lyriclang/lyric#705). A word before any other statement is refused (`LYS-PAR0053`).
 6. **Imports** (Lyric 5 §4 rules 1–2). An import takes one of three forms: **selective**,
    `import a.b { f, T }`, binds the names it lists, an item **renamed** with `as` under its new
    name alone; **qualified**, `import a.b`, binds the module under its last segment, `b.f()`;
@@ -56,7 +50,7 @@ from imports come with S5b–S5e — until then the design documents decide.
 9. **A diagnostic names its file**: what is wrong in an imported module is reported at that
    module's file, line and column.
 
-## Written (S5a2, types through modules, the prelude, the entry)
+## Types through modules, the prelude, the entry
 
 10. **A type through its module** (Lyric 5 §3 rule 3). A module's type is named through the
     module's name wherever a type stands — `let p: util.Point`, generic with its arguments
@@ -85,18 +79,15 @@ from imports come with S5b–S5e — until then the design documents decide.
     parameters and returns `void` or `int` (`LYS-SEM0021`). A `main` of an imported module is an
     ordinary function.
 
-## Decided (SC, statements and `main`)
-
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+## Statements and `main`
 
 16. **Statements, then `main`** ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), changed 2026-12-10; [15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This
     replaces rule 15's second and third sentence: an entry that holds statements and `fn main`
     runs its bindings and statements first and `main` after them; `LYS-SEM0906` is retired. The
     entry's `main` returns `void` or `int`, and it may take parameters — those of
     [§14](14-cli.md) rule 5, another type refused (`LYS-SEM0021`). Embedded, a `main` is an
-    ordinary function. Built (SCh).
-17. **Grouped imports, imports in a block, `self.`** (Lyric 5.0 §4 rules 1 and 1b, §2 rule 1;
-    SC0d). A list may hold paths, and paths lists of their own, `import std { io { println }, fs
+    ordinary function.
+17. **Grouped imports, imports in a block, `self.`** (Lyric 5.0 §4 rules 1 and 1b, §2 rule 1). A list may hold paths, and paths lists of their own, `import std { io { println }, fs
     as f, math.abs, self }`: a leaf is the module its whole path names, else a name of the module
     before its last segment, `self` the module before the list; each is bound, warned and refused
     as an import of its own, at the leaf (`LYS-RES0003`, `LYS-RES0004`). An `import` may stand in
@@ -106,7 +97,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     initialized and asked a right for as one imported at the top ([§17](17-host.md) rule 1).
     `self.` stands for the name of the file's own package; a file of no package has none
     (`LYS-RES0003`).
-18. **The reach of a block** (Lyric 5.0 §3 rule 9a, §4 rules 1b, 3 and 5; SC0g). The functions of
+18. **The reach of a block** (Lyric 5.0 §3 rule 9a, §4 rules 1b, 3 and 5). The functions of
     an `extend` block without a conformance are there in the modules that import the block's
     module — in any form, directly or through a chain of `pub import`s, for a block alone where
     the import stands in one —, in its own, and everywhere where the prelude names the module,

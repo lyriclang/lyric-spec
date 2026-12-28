@@ -2,11 +2,7 @@
 
 **Base.** None — this chapter is Lyric-Script's own.
 
-**Status.** Rights from imports written (S5e); the class `clock` and the trust list written (SC); fuel and
-deadline, suspension and abort written (S8b), memory (S8c), scopes (S8e); ownership is chapter 13's, reload
-written (S9f2) — until then the design documents decide.
-
-## Written (S5e, rights from imports)
+## Rights from imports
 
 1. **Rights** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [12 Rechte](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). A module of the standard
    library that reaches outside the script belongs to a **class of rights** — `file`, `net`,
@@ -21,13 +17,11 @@ written (S9f2) — until then the design documents decide.
    its frontmatter, not in a manifest. The standard library's table: `std.fs` asks for `file`;
    `std.net` and `std.http` for `net`; `std.process` for `process`; `std.os` for `os`; `std.time` and
    `std.random.system` and `std.crypto.system` for `clock` (rule 2; [§12 rule 48](12-stdlib.md)); every other module of it for none, `std.random` among them; a module of it
-   that imports another asks for nothing by that import (S7h3: `std.process` imports `std.os`)
+   that imports another asks for nothing by that import (`std.process` imports `std.os`)
    ([§12 rule 18](12-stdlib.md)) — a module below a row counts as the row (`std.fs.glob` asks for
    `file`).
 
-## Decided (SC, rights at a terminal)
-
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+## Rights at a terminal
 
 2. **The class `clock` and the trust list** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), changed 2026-12-10;
    [15 C8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This changes rule 1 where the two differ.
@@ -56,9 +50,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       an entry there is; classes the run was given by `--allow` are not written. The list is
       read only where a run lacks a right; a list that cannot be read ends that run
       (`LYS-CLI0010`, exit 2). `clock` is never written. An empty answer is `N`; `y` is `j`.
-      Built (SCg; item 4 with SCi, item 5 with SCf).
 
-## Written (S8b, the budget)
+## The budget
 
 3. **Fuel and deadline** ([01 S5a, S5b](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [07 N8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A host gives each call of an
    instance ([§13 rule 1](13-embedding.md)) a budget: **fuel**, units a backward jump or a call
@@ -74,7 +67,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    parked ones too, and no `defer` runs; the files and directories its script left open are closed,
    the child processes it started are killed, its subscriptions to signals end. The instance takes
    nothing after it.
-5. **Memory** ([01 S6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S8c). A call's budget may hold the **bytes it may allocate**, as the
+5. **Memory** ([01 S6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A call's budget may hold the **bytes it may allocate**, as the
    runtime counts them on the thread the instance runs on. Its end halts the call as fuel and the
    deadline do (rule 3), checked as often as the deadline is — at most a slice of fuel or one native
    beyond it; while the call waits for input or output, what the runtime allocates for that wait may
@@ -83,7 +76,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    whole process**, the bytes the collector may hold for every instance together; beyond it an
    allocation fails the process.
 
-## Written (S8e, scopes)
+## Scopes
 
 6. **Scopes** ([01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A grant of `file` or `net` may name a **scope** after `=`:
    `--allow file=./data`, `net=example.com:443`, several of them between commas, each kept; a scope
@@ -99,7 +92,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    directory lies outside every scope. Scopes are checked when a call is made; the class is checked
    when the program is loaded (rule 1). Scopes bind the script's own calls, not a program it starts
    (`process`). A scope of `net`
-   (S10f) is `HOST` or `HOST:PORT`, the host a name or an IP address, an IPv6 address in brackets where a port
+   is `HOST` or `HOST:PORT`, the host a name or an IP address, an IPv6 address in brackets where a port
    follows (`[::1]:80`), the port 1 to 65535; another is `LYS-CLI0007`, and a host that gives it is refused when it
    loads. `TcpStream.connect`, `UdpSocket.sendTo` and both `bind`s are checked at the address they name, `resolve` at
    the name. An address lies in a scope whose host is that address, or whose host is a name that has resolved to it in
@@ -110,7 +103,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    sender's address must lie in a scope. What lies outside is an `IoError` of kind `PermissionDenied`, worded as that
    of a file.
 
-## Written (S9, reload)
+## Reload
 
 7. **Reload — when** ([01 S7a–d, Reload](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [14 S9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/14-migration-und-umsetzungsplan.md)). A host replaces the script of an
    instance ([§13 rule 1](13-embedding.md)) with a new **source** of it, the instance keeping its
@@ -266,13 +259,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     `recomputed`, `reset`, `dropped`, `rebuilt`, `gone`: the list's name, `: `, the names
     between `, `; the lines joined by a line end, none at the end; the empty report is the empty
     text. A reload that touched nothing — refused, or one that failed in step 2, 4 or 5 of rule 8
-    — has the empty report. Built (S9c–S9e, S9f1).
+    — has the empty report.
 
 ## Scope
 
 - Rights and scopes, the prompt, fuel and deadline, suspension and abort, the allocation budget, determinism from the rights, ownership per instance, hot reload by name and type (rules 7–14), the outcomes of a host call ([01](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), [07 Wait](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), [11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)).
 
-## Deviations (not built)
+## Not in 1.0
 
 - A type-directed walk over the slots of a value, which would carry a reordered enum without payloads
   (rule 10 item 5); the exchange of running code in place, with old code running on until it is done

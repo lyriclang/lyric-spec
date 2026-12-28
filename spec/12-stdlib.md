@@ -2,30 +2,24 @@
 
 **Base.** Lyric 5.0 [§12](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/12-stdlib.md) applies, with the deviations below.
 
-**Status.** The core written (S2), the standard library's modules (S7a), its iterators (S7c6),
-collections (S7d), the strings' members, reading values from text, builders of text, the
-format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2), `std.encoding`,
-`std.hash` and `std.uri` (S10a), `std.toml` (S10c), `std.codec` with the typed reading and writing of `std.json` and `std.toml`
-(S10e), `std.net` (S10f), `std.net.http` (S10g); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
-
-## Written (S2, the core)
+## The core
 
 1. **The prelude's output** ([07 I8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)): `print(x)` and
    `println(x)` write one value of a core type — `int`, `float`, `bool`, `char`, `string` — as
    text, `println` with a line end; `println()` writes the line end alone. They need no import.
    Other values follow with `Display`.
 
-## Written (S7, the standard library's core)
+## The standard library's core
 
 2. **Modules of the standard library** ([12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). `import std.<m>` names a
    module of the standard library, which comes with the toolchain: a path that begins with `std`
    is never a file of the program nor a package (Lyric 5 §4), and one the library does not have is
    `LYS-RES0003`. Its modules are compiled with the program; what one of them keeps `internal`
    stays its own, and only they reach the VM's natives. Its modules and the rights they ask for
-   ([17](17-host.md) rule 1) so far: `std.fs` — `exists(path): bool`; `std.os` —
+   ([17](17-host.md) rule 1) are, among them: `std.fs` — `exists(path): bool`; `std.os` —
    `env(name): ?string`; `std.fmt` — `format(template, args: Display...)` (rule 12), no right;
-   `std.math` (rule 14), no right. The rest come with the milestones that build them.
-3. **The adapters of every iterator** (Lyric 5 12 §Iteration; S7c6b1). `std.iter` holds them,
+   `std.math` (rule 14), no right. The others are those of the rules below.
+3. **The adapters of every iterator** (Lyric 5 12 §Iteration). `std.iter` holds them,
    members of blanket blocks over `I :: [Iterator]` that reach every module without an import —
    the loader adds the module to a program that names one of them: `it.map(f)`, `filter(p)`,
    `take(n)`, `skip(n)`, `takeWhile(p)` — ended for good once `p` failed —, `skipWhile(p)`,
@@ -42,7 +36,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    otherwise). An adapter over a `Closeable` iterator is `Closeable` and passes `close()` on —
    `rev` excepted —, so a loop that leaves `gen().map(f)` early closes the coroutine; `zip` and
    `chain` close both of theirs where both are; `cycle` passes no `close()` on, as Lyric 5's.
-4. **The terminators of every iterator** (Lyric 5 12 §Iteration; S7c6b2), `std.iter`'s too: each
+4. **The terminators of every iterator** (Lyric 5 12 §Iteration), `std.iter`'s too: each
    walks the iterator — a class one where it stands, so what a terminator leaves stays left — to
    an answer. `count()`; `fold(init, f)` and `reduce(f)`, the latter `null` without a value;
    `first()`, `last()` and `nth(n)`, `null` where there is no such value, a negative `n`
@@ -61,13 +55,13 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `max()` of an `Ordered` value, the first of equal ones, `null` without a value. Where the
    items are of no such kind the terminator is not there (`LYS-SEM0012`). `sorted()` of a
    `TotalOrder` item and `sortedBy(cmp)` put the values in a list, stably sorted ([03](03-types.md)
-   rule 16; S7c6c2); `groupBy`, `toMap` and `toSet` are std.collections' (rule 6).
-5. **Maps** (Lyric 5 12 §Collections; Script [12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); S7d2). `std.collections`
+   rule 16); `groupBy`, `toMap` and `toSet` are std.collections' (rule 6).
+5. **Maps** (Lyric 5 12 §Collections; Script [12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). `std.collections`
    holds `class Map<K :: [Hashable], V>`, whose names are the prelude's: the loader adds the
    module to a program that names `Map` or writes a map literal ([03](03-types.md) rule 14).
    `import std.collections { Map }`, as Lyric 5's own modules write it, names the prelude's own,
    `{ Map as Dict }` under a name of its own — its types and `List`; a name it does not declare
-   is `LYS-RES0004`, the module named as a whole `LYS-RES0003` (S7d4). A
+   is `LYS-RES0004`, the module named as a whole `LYS-RES0003`. A
    map holds each key once, in the order the keys came — a key taken out and put back comes last.
    `m[k]` is the value under `k` or `null`, `m[k] = v` puts `v` there, `m[k] = null` takes `k`
    out (`IndexSet<K>` of `?V`), `k in m` asks the keys. Its members are Lyric 5's:
@@ -83,7 +77,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    values, in any order, where `V` is an `Equatable`; a map is a `Clone` where `K` and `V` are, a
    map of the clones in the same order. Its Debug form is `{"a": 1, "b": 2}`, `{}` empty. A key
    that is no `Hashable` — a `float`, a list — is refused (`LYS-SEM0028`).
-6. **Sets** (Lyric 5 12 §Collections; S7d3). `std.collections` holds `class Set<T :: [Hashable]>`,
+6. **Sets** (Lyric 5 12 §Collections). `std.collections` holds `class Set<T :: [Hashable]>`,
    a map's keys, in the order the values came; a program that names `Set`, `Deque` or `Heap`
    gets the module as one that names `Map` does. `Set.new()`, `Set.of(xs)`, `Set.withCapacity(n)` — a negative `n` a
    panic —; `insert(v)`, whether `v` was not there, `remove(v)`, whether it was, `contains(v)` and
@@ -100,7 +94,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    a map from each key, in the order the keys came, to its values in their order; `toMap()` of an
    iterator of pairs, a later value of a key replacing the earlier one; `toSet()` of hashable
    values. Where the items are of no such kind the member is not there (`LYS-SEM0012`).
-7. **Deques and heaps** (Lyric 5 12 §Collections; S7d4). `class Deque<T>` takes and gives values
+7. **Deques and heaps** (Lyric 5 12 §Collections). `class Deque<T>` takes and gives values
    at either end — `pushBack`, `pushFront`, `popFront`, `popBack`, `peekFront`, `peekBack`, the
    last four `null` where it is empty —, `Deque.new()`, `Deque.withCapacity(n)`, `length()`,
    `isEmpty()`; `d[i]` is the value `i` places from the front (`Index<int>`, never written,
@@ -113,7 +107,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `isEmpty()`; its Debug form is its values as it holds them, a list's; a `Clone` where `T` is.
    A list literal builds either where it is taken, `let d: Deque<int> = [1, 2]`, so does
    `collect()`.
-8. **Strings and characters** (Lyric 5 12 §Strings, §Characters; Script [03 Str](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md); S7e1).
+8. **Strings and characters** (Lyric 5 12 §Strings, §Characters; Script [03 Str](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
    A string is UTF-8: `length()` counts its bytes, `charCount()` its characters, `isEmpty()`.
    `s[i]` is the character that begins at byte `i` — outside the bytes, or at a byte that
    continues a character, a panic (`LYS-RT0003`); `^n` is no index of a string, a bound of a range
@@ -122,7 +116,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    (03 Str), a bound outside them or inside a character a panic (`LYS-RT0003`). `chars()` gives
    the characters from either end, `charIndices()` each with the byte it begins at;
    `string.fromChars(it)` joins an iterator's characters. A **pattern** is a string, a
-   character or a test of characters, `fn(char) -> bool` (S7e2), `interface Pattern` of the
+   character or a test of characters, `fn(char) -> bool`, `interface Pattern` of the
    prelude with Lyric 5's members `matchAt`,
    `matchBefore` and `nextIn` over a string's bytes: `contains(p)`, `startsWith(p)`,
    `endsWith(p)`; `find(p)` and `rfind(p)`, the byte of the first and the last match or `null`,
@@ -135,11 +129,11 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    parts in order, empty ones kept, `splitN(sep, n)` at most `n`, the last the rest,
    `splitOnce(sep)` the parts before and after the first or `null`, `rsplitOnce(sep)` the last, `findAll(p)` the matches,
    `lines()` the lines — split at `\n`, a `\r` before it taken off, no empty line after a last
-   `\n` —, each a new string; a separator that matches the empty text panics (S7e2). `trim()`,
+   `\n` —, each a new string; a separator that matches the empty text panics. `trim()`,
    `trimStart()`, `trimEnd()` take off the white space — the property White_Space —, `isBlank()`
    holds for nothing but it, `isAscii()` where every character is below U+0080; `repeat(n)` is
    `s * n`; `equalsIgnoreCase(o)` and `compareIgnoreCase(o)` compare character by character, each by
-   its simple lowercase mapping (Lyric 5.0; SC0e); `toUpper()` and `toLower()` map each character simply, one for one,
+   its simple lowercase mapping (Lyric 5.0); `toUpper()` and `toLower()` map each character simply, one for one,
    no locale; `padStart(width, fill = ' ')` and `padEnd(…)` count characters; `s * n` is the text
    `n` times, `n * s` refused, a negative `n` a panic (`LYS-RT0007`). A character has its
    `category()` (`UnicodeCategory`), `isAlpha()`, `isDigit()`, `isAlphanumeric()`,
@@ -147,7 +141,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `toLower()`, the ASCII tests, `toDigit(radix)` and `char.fromDigit(n, radix)` — `null` where
    there is no such digit, a radix outside 2–36 a panic. A scalar's or the string's static is
    called through its name, `char.fromDigit(…)`, `string.fromChars(…)`.
-9. **Values from text** (Lyric 5 12 §Parsing; S7e2). `interface Parse { static fn parse(s:
+9. **Values from text** (Lyric 5 12 §Parsing). `interface Parse { static fn parse(s:
    string): Self }`: `bool.parse(s)` takes `true` and `false` exactly, `int.parse(s)` and
    `int.parse(s, radix)` an optional sign, ASCII digits of the base and `_` between two of them,
    `float.parse(s)` a float's form — an optional sign, then `inf`, `nan`, or digits with an
@@ -156,13 +150,13 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    **`ParseError`** — its `kind` `Empty`, `Invalid` for a character outside the form however many
    digits run before it, `Overflow` for a well-formed number beyond the type's range; `detail` and
    `offset` where the parser says more; `message()` Lyric 5's words. A radix outside 2–36 panics.
-10. **Builders of text** (Lyric 5 12 §Strings; S7e3). `class StringBuilder` builds a text a part
+10. **Builders of text** (Lyric 5 12 §Strings). `class StringBuilder` builds a text a part
    at a time in one buffer that grows, no chain of concatenations: `StringBuilder.new()`,
    `appendStr(s)`, `appendChar(c)`, `append(v)` of any `Display` through its `showTo`, `length()`
    in bytes, `clear()`, `toString()`. `Display` and `Debug` write into one
    ([05](05-interfaces.md) rule 21). The VM holds its text, so its Debug
    form is its type, `<StringBuilder>`, as a task's is ([10](10-concurrency.md) rule 19).
-11. **The format language** (Lyric 5 12 §2 rules 1–3; S7e4b). A hole names a format after a
+11. **The format language** (Lyric 5 12 §2 rules 1–3). A hole names a format after a
    colon, `{x:>8}`, `{n:#x}`, `{f:.2f}`, `{v:?}`, in Lyric 5's language,
    `[[fill]align][sign][#][0][width][grouping][.precision][type]`, checked where it is written: an
    `int` takes all but a precision and a float's type, a `float` all but `#` and an integer's type,
@@ -174,7 +168,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `interface Format { fn format(spec: string, out: StringBuilder) }` and reads the spec as written,
    unchecked, `?` staying its Debug form; the scalars and the string conform, and a spec they read
    at run time is checked as the compiler checks one, its fault a panic (`LYS-RT0008`).
-12. **Templates read at run time** (Lyric 5 12 §2 rule 5; S7e4c). `std.fmt.format(template: string,
+12. **Templates read at run time** (Lyric 5 12 §2 rule 5). `std.fmt.format(template: string,
    args: Display...): string` reads its template when it runs, in the language of rule 11: `{}`
    takes the next value and `{i}` the i-th from 0 — the two mix, `{}` counting only itself —, either
    with `:spec`, `?` for the value's Debug text; `{{` and `}}` write a brace, and a value no hole
@@ -183,7 +177,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    an f-string panics here (`LYS-RT0008`), in Lyric 5's words: a brace left open or closed without
    being opened, a value named that is not given, a spec that is no format or holds a part the
    value's type does not take. Every value has a Debug text, so `?` never panics for want of one.
-13. **The number tower** (Lyric 5 12 §Numbers; S7f1b). The prelude declares `Num` — `Equatable`,
+13. **The number tower** (Lyric 5 12 §Numbers). The prelude declares `Num` — `Equatable`,
    `Ordered`, `Add` … `Rem` each `<Out = Self>` ([05](05-interfaces.md) rule 22), `Display`,
    `Debug`, `Parse`, `Default`; `static let zero, one: Self`, `isZero()` —, `Signed` (`Num`,
    `Neg<Out = Self>`), `Integer` (`Num`, `TotalOrder`, `Hashable`, the bit operators; `min`,
@@ -201,7 +195,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `LYS-SEM0012` with the name it has now as its help. So is a function of `std.math` called as a
    number's method, `5.abs()`, `2.0.sqrt()`, `5.min(3)`: the help names it, `it is 'abs(x)' of
    std.math`, where the number may be given to it.
-14. **What one computes with numbers** (Lyric 5 12 §`std.math`; S7f2). `std.math` holds free
+14. **What one computes with numbers** (Lyric 5 12 §`std.math`). `std.math` holds free
    functions, generic over the tower, and the constants `pi`, `e` and `tau`, typed `float`. Over
    `Float`: `floor(x)`, `ceil(x)`, `round(x, digits: int = 0)` — a half away from zero, with
    `digits` the number `f"{x:.2f}"` shows, a negative one rounding to tens and hundreds —, `trunc(x)`; `sqrt(x)`,
@@ -216,22 +210,22 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    are equal or unordered, and `clamp(x, lo, hi)`: `lo` below it, `hi` above it, the value itself between,
    a value unordered with the bounds as it is; `lo` above `hi` panics (`LYS-RT0008`). Over `Integer`: `gcd(a, b)` and `lcm(a, b)`, never negative, `gcd(0, 0)`
    is `0`; a result beyond the type overflows and panics (`LYS-RT0002`), as `abs(int.min)` does.
-   Of a `float[]`, which stays as it is (SCk2a; Lyric 5 has none):
+   Of a `float[]`, which stays as it is (Lyric 5 has none):
    `median(xs)`, `geomean(xs)` and `percentile(xs, p)`, `p` from 0 to 100 and the value interpolated
    between the two nearest ranks, another `p` a panic (`LYS-RT0008`); each `null` for no values, the order
    `totalCompare`'s. A program's own `Float` reaches what is written over the tower — `lerp`, `abs`, `signum`,
    `min`, `max` —; an elementary function computes in `float`, and such a value at one is
    `LYS-SEM0028`.
-15. **Conversions** (Lyric 5 12 §Conversions; S7f3). The prelude declares `interface From<T> { static
+15. **Conversions** (Lyric 5 12 §Conversions). The prelude declares `interface From<T> { static
    fn from(v: T): Self }`, a conversion into a type, which the type writes, `Cm.from(m)`, and
    `interface Into<T> { fn into(): T }`, which follows from it through `extend<T, U :: [From<T>]> T ::
    [Into<U>]` ([05 rule 23](05-interfaces.md)): `let c: Cm = m.into()`, the type the position expects
    choosing the target. A constraint `T :: [Into<X>]` holds for every type `X` is a `From` of, and a
    value of `Into<X>` is made from such a type. No type is a `From` of itself unless it writes that,
    and `?Cm` is another target than `Cm`. `as` converts numbers only.
-16. **`BigInt`** (S7f4; Lyric 5 has none, [02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)). `std.math` holds `struct BigInt`, a
+16. **`BigInt`** (Lyric 5 has none, [02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)). `std.math` holds `struct BigInt`, a
    whole number of any size up to 2^31 bits. It is a `Signed`, `TotalOrder`, `Hashable`, `Clone`,
-   `Default`, `From<int>`, `FromIntLiteral`, `Shl`, `Shr` and, with an `int` exponent, `Pow` (SC0e), not an `Integer`, which is a fixed width.
+   `Default`, `From<int>`, `FromIntLiteral`, `Shl`, `Shr` and, with an `int` exponent, `Pow`, not an `Integer`, which is a fixed width.
    `BigInt.zero` and `BigInt.one`; `+`, `-`, `*`, `/`, `%`, unary `-`, of two `BigInt`s: `/` truncates
    and `%` takes the dividend's sign, as an `int`'s do, and a zero divisor panics (`LYS-RT0001`).
    `x << n` and `x >> n` take an `int`, `>>` rounding toward negative infinity; a negative count, and a
@@ -251,7 +245,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    m) / 8`; `<<` by `c`: `1 + (c / 32 + n + 1) / 8`; `*`: `1 + n * m / 8`; `/`, `%`: `1 + (n - m + 1) *
    m / 8`, `1 + m / 8` where `n` is below `m`; `toString`: `1 + n * n / 4`; `parse` of `b` bytes, with
    `w = b / 8 + 1`: `1 + w * w / 4`. `toInt`, `toFloat`, `bitLength` cost nothing of their own.
-17. **`Bytes`** (S7f5; [02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [09 Y7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)). `class Bytes` is binary data, what `uint8[]` is in Lyric 5: a list
+17. **`Bytes`** ([02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md), [09 Y7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md)). `class Bytes` is binary data, what `uint8[]` is in Lyric 5: a list
    of bytes that grows and changes in place, named without an import. An element is an **`int` from 0
    to 255**: `b[i]` reads one, `b[i] = v` sets one, and a value outside that range, set, pushed, filled
    or given in a list, panics (`LYS-RT0002`). An index outside panics (`LYS-RT0003`). `^n` counts from
@@ -277,7 +271,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
    `fromUtf8` is two such natives, the check and the text; `fromUtf8Lossy` one. `length`, an index, a
    set and a push cost nothing of their own. The rest is written in Script and costs what its loops
    and calls cost.
-18. **Random numbers** (Lyric 5 12 §Random numbers; S7f6). `std.random` holds `class Random`, Lyric 5's
+18. **Random numbers** (Lyric 5 12 §Random numbers). `std.random` holds `class Random`, Lyric 5's
     ChaCha8 under it: `Random.seeded(seed)` gives **the stream Lyric 5's generator gives** that seed,
     an `int` being read as its 64 bits, and it asks for no right, a seeded stream being determinism's
     own ([01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). `nextInt()`, the draw, `nextUint64` having no type here; `nextInRange(r)`,
@@ -289,7 +283,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     ([17 rule 1](17-host.md)): `fresh()`, Lyric 5's `Random.fresh()`, and the free forms `nextInRange`,
     `nextFloat`, `shuffle` over the program's one generator, keyed when the module is loaded. A program
     without that import, and without the other rights, repeats itself. A draw costs what a call costs.
-19. **Input and output over bytes** (Lyric 5 12 §Input and output; S7g1). **`IoError`** is the one error
+19. **Input and output over bytes** (Lyric 5 12 §Input and output). **`IoError`** is the one error
     input and output throw: `kind: IoErrorKind`, `path: ?string`, `detail: string`, `inner: ?Error`, its
     `message()` the kind in words, then the path and the detail where there are any: `not found: data.txt
     (opened to read)`. `IoErrorKind` names `NotFound`, `PermissionDenied`, `AlreadyExists`, `IsDirectory`,
@@ -332,7 +326,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     are no UTF-8 throw `InvalidData`, a `Utf8Error` as the cause whose offset counts from the reader's start;
     a line that throws is consumed. A byte order mark is text unless `skipBom` drops it from the front.
     **`TextWriter.new(w)`**: `write(s)`, `writeLine(s)` that and a `\n` on every system; it holds nothing back.
-20. **The console** (Lyric 5 12 §The console; S7g2): the program's standard input, output and error, of no
+20. **The console** (Lyric 5 12 §The console): the program's standard input, output and error, of no
     right. `print`, `println`, `eprintln` and `readLine` are the prelude's, and `import std.io { … }` names what
     every module sees; **`eprint`**, **`flush`**, **`stdin`**, **`stdout`** and **`stderr`** are `std.io`'s.
     `eprint(v)` and `eprintln(v)` write `v`'s text on the standard error as `print` and `println` on the output.
@@ -357,7 +351,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     console does not wait: a full pipe holds up the instance, for `print` and for these alike. A standard output
     nobody reads ends a printing program as Lyric 5's does, the error's lines written first; a `Writer` of
     `stdout()` throws instead.
-21. **Paths** (Lyric 5 12 §Paths; S7g3): `std.path`, of no right: a path is a string, there is no `Path` type, and
+21. **Paths** (Lyric 5 12 §Paths): `std.path`, of no right: a path is a string, there is no `Path` type, and
     these take one apart and put one together lexically, as Go's `path/filepath` does; none asks the file system.
     **`separator`** is `\` on Windows and `/` elsewhere. On Windows both separate, a path may start with a volume, a
     drive `C:` or a share `\\server\share`, two names compare without regard to the case of ASCII letters, and what
@@ -375,7 +369,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     target): ?string`** is the path that names `target` from `base`, `.` for the same place, `null` where none exists:
     one rooted and the other not, two volumes, a base that climbs above where the target is. **`components(p)`** lists
     the root with its volume, then the elements, without the empty ones and `.`, keeping `..`; nothing is normalized.
-22. **Files** (Lyric 5 12 §Files; S7g4): `std.fs`, of the right `file`. **`File.open(path)`** opens to read,
+22. **Files** (Lyric 5 12 §Files): `std.fs`, of the right `file`. **`File.open(path)`** opens to read,
     **`File.create(path)`** to write, made where it is not there, cut to nothing where it is,
     **`File.openWith(path, options)`** as an **`OpenOptions`** says: `read`, `write`, `append` (writes at the end),
     `create`, `truncate`. Options that read and write nothing, cut without writing from the start, or create without
@@ -401,7 +395,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     **`FileLinesIter`** that is `Closeable`: it closes the file at its end and at its first error, a loop that leaves it
     early closes it, and so does `close()`. After its end or an error it gives no more; after `close()` a call throws
     `Closed`, and what it had read ahead is not given.
-23. **Directories** (Lyric 5 12 §Directories; S7g5): `std.fs` further, of the same right; each call of the
+23. **Directories** (Lyric 5 12 §Directories): `std.fs` further, of the same right; each call of the
     system's as a file's (rule 22): the other tasks go on, a cancel does not end it, and it declares
     `IoError` alone. **`fs.metadata(path)`** says what a path names, through links: `size`, `isFile` and
     `isDir` — neither for what is neither —, `readonly`, and `isSymlink`, whether the path itself is a link; a
@@ -425,7 +419,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     by itself. These calls take from the budget as a file's do, by the bytes of their paths, before they
     start; what is put together here takes for each call it makes. A `ReadDirIter` a script built itself
     panics with `LYS-RT0007`.
-24. **`fs.glob(pattern)`** ([12 Um](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); S7g6)
+24. **`fs.glob(pattern)`** ([12 Um](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md))
     answers the paths a pattern names as a `string[]`, each once, in the byte order of their text; Lyric 5 has
     no such function. Each part between separators is matched against the names of a directory: `*` any run of
     characters, `?` one, `[abc]`, `[a-z]`, `[!abc]` one of those or none of them, anything else itself, case
@@ -437,12 +431,12 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     by the text. What is not there, and a file where a directory
     would be, is no match; any other failure is its `IoError`. A `[` that is not closed and a `**` beside
     anything else in its part are `InvalidInput`.
-25. **`args` and `exit`** (02 K1a; S7h1), in the prelude, of no right. `args` is a `string[]`: what follows the
+25. **`args` and `exit`** (02 K1a), in the prelude, of no right. `args` is a `string[]`: what follows the
     script's file on the command line ([14](14-cli.md) rule 4), without the script's name; a host gives an
     instance its own. **`exit(code): never`** ends the run from any task or coroutine with that code: what
     the console holds is written, and no `defer`, no `using` and no other task runs; a native that some
     task waits for is not waited for. An instance's host sees it as an outcome.
-26. **`std.os`** (Lyric 5 12 §The system; S7h2), of the right `os`: **`os.args()`** is the script's name as the
+26. **`std.os`** (Lyric 5 12 §The system), of the right `os`: **`os.args()`** is the script's name as the
     command line gave it, then `args`, a new list each call. **`os.env(name)`**, `null` where it is not set;
     **`os.envs()`**, a snapshot as a list of `(name, value)` pairs in the byte order of the names — Lyric 5 answers a
     `Map` in an order it leaves open; a map here would cost every program that imports `std.os` the collections
@@ -457,7 +451,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     `hostname` are calls of the system as a file's (rule 22); `envs` and `setEnv` take from the budget by their
     bytes. **`os.Signal`** names a signal abstractly as Lyric 5's does (`Interrupt`, `Terminate`, `Hangup`, `Quit`,
     `User1`, `User2`, `WindowChange`, `Other(n)`).
-27. **`std.process`** (Lyric 5 12 §Processes; S7h3), of the right `process`: **`Command { program, args, cwd, env,
+27. **`std.process`** (Lyric 5 12 §Processes), of the right `process`: **`Command { program, args, cwd, env,
     stdin, stdout, stderr }`**, the streams `Stdio.Inherit` by default, `Piped` or `Null`. **`spawn()`** starts the
     child as a **`Child`**: a program not there is `NotFound`, one that may not run `PermissionDenied`, the program
     as the path; a variable's name that is empty or holds `=`, or a NUL in the program, an argument, a variable or
@@ -474,7 +468,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     streams and waits. Each call runs on a task of the host as a file's (rule 22), but a wait and a pipe's read or
     write end at a cancel, as Lyric 5's do: a read a cancel ended may still take what comes next, which is then
     lost; a reader goes on reading from such a pipe at that risk.
-28. **`os.signals(s…)`** (Lyric 5 10 §12; S7h4), of the right `os`, gives a **`Channel<Signal>`** the given
+28. **`os.signals(s…)`** (Lyric 5 10 §12), of the right `os`, gives a **`Channel<Signal>`** the given
     signals come in on instead of doing what the system does with them. Each comes to every channel that asked
     for it; two that come before the first was received may arrive as one, and one that finds the channel's
     sixteen places taken is lost for that channel. **Closing** the channel ends its subscription at once: a
@@ -482,18 +476,17 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     open; while one is open, a run whose tasks all wait waits for a signal. A signal comes in while the
     script's tasks wait or switch: a task that computes on without either holds it back. `KILL`, `STOP` and the
     faults never come, and on Windows only `Interrupt` and `Terminate` do.
-29. **`std.time`** (Lyric 5 12 §Time rules 1–4; S7h5), of the right `os`. **`Duration`** is the prelude's
-    (P17), so that a script waits without an import; `std.time` gives it the rest of Lyric 5's: `+` and `-`
+29. **`std.time`** (Lyric 5 12 §Time rules 1–4), of the right `os`. **`Duration`** is the prelude's, so that a script waits without an import; `std.time` gives it the rest of Lyric 5's: `+` and `-`
     with a `Duration`, `*` and `/` with an `int`, an overflow panicking (`LYS-RT0002`) and a division by zero
     too, `asSecsFloat()`, the order, the hash, zero as its default, **Go's text** and **`Duration.parse`** of
     Go's form, all as Lyric 5 says. They are there where a module of the program imports `std.time`.
     **`Instant`**, a moment on the wall clock in nanoseconds since 1970 — `now()`, `epochSecs()`,
     `epochMillis()` rounded down, `ofEpochMillis(n)` its inverse, a moment it cannot hold an overflow
-    (`LYS-RT0002`; SC0e), `+` a `Duration`, `since`, the order —, lives in `std.time.instant`, which
+    (`LYS-RT0002`), `+` a `Duration`, `since`, the order —, lives in `std.time.instant`, which
     `std.time` hands on: `std.fs` names it alone for **`Metadata.modified`**, the moment a path was last
     written, so that a program reading a file's metadata does not pay for the calendar. **`Monotonic`**
     reads the run's own clock, the one its timers keep: `now()`, `elapsed()`.
-30. **The calendar** (Lyric 5 12 §Time rules 5–8; S7h5b), in `std.time`. **`Date`**, **`Time`**,
+30. **The calendar** (Lyric 5 12 §Time rules 5–8), in `std.time`. **`Date`**, **`Time`**,
     **`Weekday`**, **`TimeError`** with its **`TimeErrorKind`**, **`Zone`** and **`DateTime`** are Lyric 5's:
     the proleptic Gregorian calendar over every year an `int` holds, `Date.of` and `Time.of` throwing
     `TimeError` for what is no date or no time of day (no second 60), `isLeapYear()`, `dayOfWeek()`,
@@ -506,7 +499,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     `Instant.parse` and `instant.toDateTime(zone)` by `extend`: they are there where a module of the program
     imports `std.time`. A date-time outside the years an `Instant` reaches panics with an overflow
     (`LYS-RT0002`) on the way to one; its patterns are rule 32.
-31. **The zones of rules** (Lyric 5 12 §Time, the zones, rules 1–2; S7h6a), in `std.time`. A zone is UTC, a
+31. **The zones of rules** (Lyric 5 12 §Time, the zones, rules 1–2), in `std.time`. A zone is UTC, a
     fixed offset, or a zone of rules: **`Zone.load(name)`** from the system's database (`TZDIR` or
     `/usr/share/zoneinfo`), **`Zone.fromTzif(name, bytes)`** of a `Bytes`, **`Zone.fromPosix(name, tz)`**,
     **`Zone.local()`**, each reading what Lyric 5 reads and throwing the `TimeError` it throws — `NoZoneData`
@@ -520,7 +513,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     in force. A zone of rules answers for the moments an `Instant` reaches: a local time in one beyond them,
     or within a day of their ends, panics with an overflow (`LYS-RT0002`), where Lyric 5, whose rules count
     seconds, reads on. Loading a zone takes `std.time`'s right, `os`.
-32. **The patterns** (Lyric 5 12 §Time, the zones, rule 3; S7h6b), in `std.time`, in Script. **`dateTime.
+32. **The patterns** (Lyric 5 12 §Time, the zones, rule 3), in `std.time`, in Script. **`dateTime.
     format(pattern)`** writes the fields of UTS #35 as Lyric 5 writes them, English names, `'…'` as it is, `''`
     a quote; a letter the pattern does not know or a quote not closed is the `TimeError` Lyric 5 throws, its
     message Lyric 5's. **`DateTime.parseWith(pattern, text, zone = Zone.utc)`** reads them back as Lyric 5
@@ -530,7 +523,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     kind = .Invalid }`, a date or time that does not exist with `Date.of`'s or `Time.of`'s message as its
     detail. Where Lyric 5 does not read back what it writes (lyric#690), Script does: `ZZZZ` reads `GMT` and
     an offset after it or none, `ZZZZZ` reads `Z`, and a year other than `yy` its sign, `-` or `+`.
-33. **The assertions** (Lyric 5's `std.test`; S7i1), in **`std.test`**, a module of no right, in Script.
+33. **The assertions** (Lyric 5's `std.test`), in **`std.test`**, a module of no right, in Script.
     `assertEq`, `assertNotEq`, `assertTrue`, `assertFalse`, `assertNull`, `assertNotNull` (giving the value),
     `assertClose` (NaN close to nothing), `assertLess`, `assertGreater`, `assertContains` (over `Contains<T>`),
     `assertEmpty` (over `Iterable`), `assertThrows<E>(f)` (giving the error of type `E`; another goes on out of
@@ -539,12 +532,12 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     the message; two values too long to compare by eye get their first difference below it, as Lyric 5 names it.
     Lyric 5 writes the expression of the call before the value (`xs.length() = 2`, through `@callerExpr`);
     Script has no such attribute, and writes `got` and the value, as Lyric 5 does where no
-    call's text reaches it. `assertPanics(f)` (SC0e) runs `f` in a task of its own, whose panic ends the task
+    call's text reaches it. `assertPanics(f)` runs `f` in a task of its own, whose panic ends the task
     and not the run, and gives the `PanicInfo` it left; it fails where `f` returns or throws. `Test` marks a
-    test ([§11](11-metaprogramming.md) rule 24). `subtest(name, body: fn())` (S11) runs a part of a test in a task
+    test ([§11](11-metaprogramming.md) rule 24). `subtest(name, body: fn())` runs a part of a test in a task
     of its own, told as `test/name` ([§14](14-cli.md) rule 10): a panic or an error that leaves `body` fails the
     part, the test goes on and fails at its end. Outside `lyric-script test` it calls `body`.
-34. **Comma-separated values** (RFC 4180; S7i2), in **`std.csv`**, a module of no right, in Script; Lyric 5 has
+34. **Comma-separated values** (RFC 4180), in **`std.csv`**, a module of no right, in Script; Lyric 5 has
     none in its standard library. **`parse(text, options = CsvOptions { }): string[][]`** gives the records of
     `text`, each a list of its fields. A record ends at CRLF or LF, the last one's break is free, an empty line is
     no record, and a byte order mark at the start is skipped. A field in `"` holds the separator, line breaks and
@@ -557,13 +550,13 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     record of one empty field is `""`, one of none an empty line. Records of one number of fields, at least one,
     `parse` reads back as `format` got them. **`CsvOptions { separator: char = ',', crlf: bool = true }`**;
     `crlf = false` writes LF. A quote, CR or LF as the separator panics (`LYS-RT0008`).
-35. **Log lines** (S7i3), in **`std.log`**, a module of no right, in Script; Lyric 5 has none in its standard
+35. **Log lines**, in **`std.log`**, a module of no right, in Script; Lyric 5 has none in its standard
     library. **`Level { Debug, Info, Warn, Error }`**, the least first, shown `DEBUG`, `INFO`, `WARN`, `ERROR`.
     **`debug(message)`**, **`info`**, **`warn`** and **`error`** write the line `LEVEL message` (`INFO server
     started`) where its level is at least the threshold: `Info` at the start, set with **`setLevel(level)`**,
     asked with **`enabled(level): bool`**. A line goes to stderr, or, after **`setSink(to: fn(string) -> void)`**,
     to `to`, without its line break. A line has no time stamp and no fields: a message carries them.
-36. **The command line** (S7i4), in **`std.cli`**, a module of no right, in Script; Lyric 5 has none in its
+36. **The command line**, in **`std.cli`**, a module of no right, in Script; Lyric 5 has none in its
     standard library. **`Cli.new(name, about = "")`** declares, a part at a time, each giving the `Cli` back:
     **`flag(name, short = null, help = "")`**, **`option(name, short = null, help = "", default = null, kind, choices,
     repeated = false)`**, **`positional(name, help = "", optional = false)`**, **`rest(name, help = "")`** and **`version(text)`**;
@@ -573,7 +566,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     an argument after `--`, and `-` alone one; where commands are declared the first argument names one and its
     `Cli` reads what follows. **`Args`** gives **`flag(name): bool`**, **`option(name): ?string`** (its default
     where it is not given), **`all(name): string[]`**, every value of a `repeated` option in
-    the order given, its default or none without one (SCk2a), **`positional(name): ?string`**, **`rest(): string[]`** and **`command(): ?(string,
+    the order given, its default or none without one, **`positional(name): ?string`**, **`rest(): string[]`** and **`command(): ?(string,
     Args)`**. `--help` or `-h` writes the help, made from the declarations — the about line, the usage, then the
     arguments, the options with their defaults and the commands, each beside its help in one column — to stdout,
     and `--version`, where a version is set, the version; either ends the run with 0. What does not fit — an
@@ -585,9 +578,7 @@ format language and `std.fmt` (S7e), the number tower (S7f1), `std.math` (S7f2),
     after an optional one, arguments beside commands — panics (`LYS-RT0008`), as `Args` asked for a name not
     declared, or for a flag that is an option, does.
 
-## Decided (SC, the script character)
-
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there. Rules 37, 38 and 41 are built (SCa, SCb, SCe).
+## The script character
 
 37. **Adapters at the collections** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). A list `T[]`, a `Range<T>`, a
     `RangeInclusive<T>`, a `Set<T>` and a `Deque<T>` have the adapters of an iterator (rule 9)
@@ -602,7 +593,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     place and answers nothing, where a range's, a set's and a deque's answers a list. On an iterator the adapters stay lazy, and a type of
     the program that is an `Iterable` reaches them through `iter()`. A map's `entries()`,
     `keys()` and `values()` are iterators. Lyric 5 has the adapters on iterators alone, and its
-    range is its own iterator; in Script `(0..n).map(f)` is a list (STATUS P24).
+    range is its own iterator; in Script `(0..n).map(f)` is a list.
 38. **`sortedByKey` and `words`** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `sortedByKey<K :: [TotalOrder]>(key)`, on
     an iterator and on the collections of rule 37, gives a new list in the order of the keys,
     stable; `sortedBy` stays Lyric 5's, with a comparison. `s.words()` iterates the pieces of a
@@ -620,7 +611,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     The syntax is RE2's: no backreference and no lookaround, each a `RegexError`, whose
     `offset` counts the pattern's bytes. `matchBefore` is the earliest start of a match that
     ends at the byte, and `^`, `$` and `\b` see the end of the text there. `replace` takes its
-    replacement as written, no `$1`. A `Regex` prints as its literal, `re"…"`, its text unescaped. Built (SCd1, SCd2).
+    replacement as written, no `$1`. A `Regex` prints as its literal, `re"…"`, its text unescaped.
 40. **`ProcessError`**, in `std.process`: `struct ProcessError :: Error { program: string, code:
     ?int, signal: ?Signal }`, what a command literal throws ([§8](08-expressions.md) rule 7);
     its message names the program and the code or the signal.
@@ -632,21 +623,21 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     indent: int = 0)` writes it, an object's members in their order. `j[key]` and `j[index]`
     give a `Json`, `Null` where there is none or the value is of another kind; the methods
     `j.string()`, `j.int()`, `j.float()`, `j.bool()`, `j.array()`, `j.object()` give `?T`,
-    `j.float()` an `Int`'s value too — methods, Script having no computed member (STATUS P52).
+    `j.float()` an `Int`'s value too — methods, Script having no computed member.
     `json.of(v)` builds a `Json` from a value that is `Into<Json>`: an `int`, a `float`, a `string`, a
     `bool`, a `Json`, a `T[]`, a `?T` and a `Map<string, T>` of such, the map's order kept, and a type of the
-    program that says so (SCk2a, SCk2b); a map of another key is `LYS-SEM0028`.
+    program that says so; a map of another key is `LYS-SEM0028`.
     A whole number that does not fit an `int` is a `Float`. Two values are equal where they
     are of one kind and hold the same: an `Int` is no `Float`, an object's order does not
     count. A member named twice keeps its last value at its first place. Nesting deeper than
     256 is a `JsonError`, as are a lone surrogate and a control character in a string. A
     position is the line and the character in it, from 1. `format` writes a `Float` with a
     `.` or an exponent, NaN and the infinities as `null`. The module is written in Script: it
-    pays as a script does. `decode` and `encode` come with `Codable` (S10).
+    pays as a script does. `decode` and `encode` come with `Codable`.
 
-## Written (S8, the budget)
+## The budget
 
-42. **What a native over text or a list costs** ([01 S5c](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S8b4). Under a budget (chapter 13), a native whose work grows
+42. **What a native over text or a list costs** ([01 S5c](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). Under a budget (chapter 13), a native whose work grows
     with its operands pays for it before it starts, as `Bytes` does (rule 17): printing, joining,
     comparing, searching, cutting, trimming, changing the case of, repeating or formatting text, a
     builder's text and what is appended to it, a text made of characters — a unit for every 32 bytes
@@ -656,9 +647,9 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     call halts before it; what the budget had left stays for the call's `resume`. What the standard
     library does in Script pays its fuel as any script does.
 
-## Written (S10, the rest of the standard library)
+## The rest of the standard library
 
-43. **Bytes as text** (Lyric 5 12 §`std.encoding`; S10a), in **`std.encoding`**, a module of no right: the text is
+43. **Bytes as text** (Lyric 5 12 §`std.encoding`), in **`std.encoding`**, a module of no right: the text is
     a `string`, the data `Bytes`. **`Base64`** (RFC 4648 §4, `+` and `/`) and **`Base64Url`** (§5, `-` and `_`)
     each have the static **`encode(data): string`**, padded with `=` to a multiple of four,
     **`decode(s): Bytes`**, **`encodeUnpadded(data)`** and **`decodeUnpadded(s)`**; **`Hex`** has `encode`, two
@@ -670,7 +661,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     for a Base64 text that ends inside a group, its length. A number outside 0 to 65535 is no code unit. Each
     call charges the budget by its input's length (rule 42), a code unit two bytes. Lyric 5 has the unpadded
     forms at `Base64Url` alone, and its fixed-width integers read from bytes are not here.
-44. **Hashes and checksums** (Lyric 5 12 §`std.hash`; S10a), in **`std.hash`**, a module of no right; none of them
+44. **Hashes and checksums** (Lyric 5 12 §`std.hash`), in **`std.hash`**, a module of no right; none of them
     is cryptography. Each reads `Bytes` or a `string`, its UTF-8, and gives the same value in every run.
     **`crc32(data, running = 0)`** (ISO-HDLC), **`crc32c(data, running = 0)`** (Castagnoli) and
     **`adler32(data, running = 1)`** (RFC 1950) give an `int` from 0 to 4294967295 and continue from `running`,
@@ -682,7 +673,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     hexadecimal digits of the unsigned value. Each call charges the budget by its input's length (rule 42).
     Lyric 5's `DefaultHasher`, keyed anew in each process, is not here: its values would be chance without the
     right `clock` (rule 18).
-45. **URI references** (RFC 3986; Lyric 5 12 §`std.uri`; S10a), in **`std.uri`**, a module of no right.
+45. **URI references** (RFC 3986; Lyric 5 12 §`std.uri`), in **`std.uri`**, a module of no right.
     **`Uri { scheme: ?string, userinfo: ?string, host: ?string, port: ?int, path: string, query: ?string,
     fragment: ?string }`**, the host without its brackets; `Uri.parse(s)` reads a reference and checks every
     part against its grammar, the empty text being the empty reference, and throws a `ParseError` of kind
@@ -702,7 +693,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     writes itself with `Pair`'s encoding, a space as `%20`. The calls that read a text charge the budget by its
     length (rule 42).
 
-46. **Compression** (RFC 1950, 1951, 1952; Lyric 5 12 §`std.compress`; S10b), in **`std.compress`**, a module of no
+46. **Compression** (RFC 1950, 1951, 1952; Lyric 5 12 §`std.compress`), in **`std.compress`**, a module of no
     right. **`Gzip`**, **`Zlib`** and raw **`Deflate`** each have the static **`compress(data: Bytes, level = 6):
     Bytes`** and **`decompress(data: Bytes): Bytes`**. A level is 0 (stored) to 9, -1 being 6; another throws
     **`CompressError { detail }`**, whose `message()` is the detail. Data that is not the format, ends early or
@@ -734,7 +725,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     at most 64 KiB of output, each charged before it starts and what it did not give given back, so that a small
     input that expands a thousandfold halts a run at its budget; a `resume` goes on where it halted, no byte lost
     or repeated.
-47. **Digests and HMAC** (FIPS 180-4, RFC 1321, RFC 2104; Lyric 5 12 §`std.crypto`; S10b), in **`std.crypto`**, a
+47. **Digests and HMAC** (FIPS 180-4, RFC 1321, RFC 2104; Lyric 5 12 §`std.crypto`), in **`std.crypto`**, a
     module of no right. **`Digest`** has the static `size` and `blockSize`, the static `new()`, `update(data)` and
     `finish(): Bytes`; **`Sha256`** (32 bytes over blocks of 64), **`Sha512`** (64 over 128), **`Sha1`** (20 over 64)
     and **`Md5`** (16 over 64) are digests, and a script's class may be one. Data is `Bytes` or a `string`, its
@@ -744,12 +735,12 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     depends on the length alone; different lengths are `false`. SHA-1 and MD5 are not collision-resistant: they
     are for formats that require them. A call charges the budget by its input's length: 2 units for 32 bytes a
     digest reads.
-48. **Random bytes of the system** (Lyric 5 12 §`std.crypto`; [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S10b), in **`std.crypto.system`**, a module of the
+48. **Random bytes of the system** (Lyric 5 12 §`std.crypto`; [01 S8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)), in **`std.crypto.system`**, a module of the
     right `clock` ([17 rule 2](17-host.md)): **`randomBytes(n): Bytes`**, `n` bytes of the system's generator, a
     negative `n` panicking (`LYS-RT0003`) and the budget charged by `n` before anything is allocated, and
     **`randomInt(): int`**, 64 random bits, Lyric 5's `randomUint64`.
 
-49. **TOML** ([TOML 1.0.0](https://toml.io/en/v1.0.0); S10c), in **`std.toml`**, a module of no right. `enum Toml {
+49. **TOML** ([TOML 1.0.0](https://toml.io/en/v1.0.0)), in **`std.toml`**, a module of no right. `enum Toml {
     Null, String(string), Int(int), Float(float), Bool(bool), Datetime(TomlDatetime), Array(Toml[]),
     Table(Map<string, Toml>) }` conforms to the literal protocols and is built by `From`, `Into` and `toml.of(v)`, as
     `Json` is (rule 41); a `TomlDatetime` is `Into<Toml>` too. `t[key]` and `t[index]` give a `Toml`, **`Null`**
@@ -774,7 +765,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     holds itself therefore ends with. `parse(format(t))` equals `t` for every `t` that `format` writes, a NaN
     apart. The module is written in Script: it pays as a script does, and its work grows linearly with the text.
 
-50. **The network** (Lyric 5 12 §`std.net`; [01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); S10f), in **`std.net`**, a module of the right `net`
+50. **The network** (Lyric 5 12 §`std.net`; [01 S1, S3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)), in **`std.net`**, a module of the right `net`
     ([17 rule 1](17-host.md)). **Addresses:** `enum IpAddr { V4(int, int, int, int), V6(int, int, int, int, int,
     int, int, int) }` and `struct SocketAddr { ip: IpAddr, port: int }`, both equal by their parts, hashable, `Display`,
     `Debug` and `Parse`, their text forms Lyric 5's, an IPv6 address as RFC 5952 writes it and in brackets before a
@@ -801,7 +792,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     waits on them; a call the budget halted keeps them for `resume`. Waiting costs no fuel; the bytes moved are
     charged as `std.fs`'s are. Under scopes of `net` a call reaches only what [17 rule 6](17-host.md) says.
 
-51. **HTTP** (Lyric 5 12 §`std.http`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10g), in **`std.net.http`**, HTTP/1.1
+51. **HTTP** (Lyric 5 12 §`std.http`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), in **`std.net.http`**, HTTP/1.1
     (RFC 9110, 9112) client and server over rule 50, of the right `net`, whose scopes ([17 rule 6](17-host.md)) hold
     for every connection, a redirect's too. **Values:** `Method` (`Get`, `Head`, `Post`, `Put`, `Delete`, `Patch`,
     `Options`, `Other(string)`), `Status` (`code`, `reason`), `Headers` (names compared without case; `get`, `all`,
@@ -841,7 +832,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     A handler that throws answers 500 without the error's text, which goes to `ServerOptions.onError`, by default
     standard error. A panic in a handler ends the run ([10](10-concurrency.md), a detached task's).
 
-52. **The terminal** (Lyric 5 12 §`std.term`; S10h), in **`std.term`**, a module of no right, as `std.io`.
+52. **The terminal** (Lyric 5 12 §`std.term`), in **`std.term`**, a module of no right, as `std.io`.
     **Questions:** `isTerminal(StdStream)`, `size() : ?(int, int)` (columns and rows of the standard output),
     `colorsEnabled()` — `NO_COLOR` set and not empty says no, else `FORCE_COLOR` set and not empty says yes, else
     `TERM=dumb` says no, else a terminal on the standard output says yes; a script learns the answer, not the
@@ -880,7 +871,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     sent to it — is lost.
 
 53. **Values written and read, `std.codec`** (Lyric 5 §14 rules 6–9, 12 §`std.codec`; Script [05 Syn](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/05-abstraktion-und-fehler.md),
-    [02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e), a module of no right. `interface Encode { fn encode(e: Encoder) }` throwing
+    [02 K4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)), a module of no right. `interface Encode { fn encode(e: Encoder) }` throwing
     `EncodeError`, `interface Decode { static fn decode(d: Decoder): Self }` throwing `DecodeError`, and
     `interface Codable :: Encode & Decode`. A format implements `Encoder` and `Decoder`; over them lies the layer a
     conformance writes with (`e.field`, `e.element`, `e.entry`, `d.field<T>`, `d.optional<T>`, `d.next<T>`, …). `Encoder.encodeDateTime(text)`,
@@ -913,7 +904,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
     **Errors.** `DecodeError` (`kind`: `Missing`, `TypeMismatch`, `Invalid`, `UnknownField`, `UnknownVariant`;
     `path`, such as `users[0].mail`; `detail`), `EncodeError` (`path`, `detail`, `inner`). A tuple refuses an array
     of another length. Reading and writing are linear work, counted as the script's own.
-54. **Values of the script's types in `std.json`** (Lyric 5 12 §`std.json`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md); S10e).
+54. **Values of the script's types in `std.json`** (Lyric 5 12 §`std.json`; [02 Daten](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md)).
     `json.decode<T>(from)` reads a `T` out of a text or a `Json`; `T` may come from the position
     (`let r: Repo = json.decode(text)`). `json.encode(v, indent)` gives the text, indented as `json.format`'s, and
     `json.toJson(v)` the tree; `Json` is itself `Codable`. A text that is no JSON throws `JsonError`, a value of another
@@ -932,13 +923,13 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 
     **Only a script that asks pays:** importing `std.json` or `std.toml` without naming `Codable` or calling `decode`,
     `encode`, `toJson` or `toToml` loads nothing of `std.codec`.
-55. **Enums that may grow** (S14a; [§9 rule 3](09-patterns.md), [§18](18-stability.md)).
+55. **Enums that may grow** ([§9 rule 3](09-patterns.md), [§18](18-stability.md)).
     `@NonExhaustive` are `IoErrorKind`, `HttpErrorKind`, `DecodeErrorKind`, `CliErrorKind`, `TimeErrorKind`,
     `ParseErrorKind`, `KeyCode`, `MouseKind`, `TermEvent`, `TypeKind`, `Signal`, `Platform` and `Arch`. A
     `match` over one of them in a script writes a `_`. The library's other enums have all their
     variants for good.
 
-## Deviations (skeleton, written with later milestones)
+## Deviations
 
 - The functions an adapter or a terminator takes throw what they throw, without a `throws` clause
   ([12 Src](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [07](07-statements.md) rule 7: an iterator has no error type).
@@ -953,12 +944,11 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
 - A builder has none of Lyric 5's `sized`, `putInt` and the other members f-strings write
   through: Script's f-strings concatenate. `Format.format` takes the spec as a `string`, Script
   having no `StringView`; a width or a precision of more than nine digits is no spec.
-- A string's `contains` takes every pattern, but a string is no `Contains<char>` to a constraint
-  (STATUS P29).
+- A string's `contains` takes every pattern, but a string is no `Contains<char>` to a constraint.
 - A map has no hasher parameter `H`: one hasher,
   the prelude's ([05](05-interfaces.md) rule 20); `Map.from` takes a list. The VM keeps where
   each hash lies; the program hashes the keys and compares them — keys of `int`, `char`, `bool`
-  and `string` too, whose way through the VM alone (STATUS P27) is measured with P21 (S7k). A
+  and `string` too. A
   set has no hasher parameter either; `Set.of` takes a list.
 - `std.hash` has no `DefaultHasher` (rule 44), and a hasher's `writeUint` is `writeInt`, as the prelude's
   `Hasher` has it. An error of `std.uri`'s IPv6 address and of a `Query` counts its offset in the whole text, where

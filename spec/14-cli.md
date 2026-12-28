@@ -2,9 +2,7 @@
 
 **Base.** Lyric 5.0 [§14](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/14-cli.md) applies, with the deviations below.
 
-**Status.** `run`, `check`, `clean` written (S2); `main`'s signature, one-liners and `trust` decided (SC), `run --reload` and `run --watch` written (S9f2); `test`, `fmt` and `explain` written (S11), `dap` (S12); the rest a skeleton, written with the milestone that builds it — until then the design documents decide.
-
-## Written (S2)
+## Running a script
 
 1. **`lyric-script run FILE`** compiles and runs a script; `lyric-script FILE.lyrs` is the same
    ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). **`lyric-script check FILE`** compiles it and runs nothing. Both take
@@ -23,15 +21,13 @@
    A file of another toolchain, another source, or one that does not read back is no cache, and
    the script is compiled anew; a script whose compilation warns is not kept, so its warnings
    are said at every run. **`lyric-script clean`** empties it.
-4. **A script's arguments** (S7h1): `run`'s options come before the file, and all that follows the file is
+4. **A script's arguments**: `run`'s options come before the file, and all that follows the file is
    the script's, what looks like an option too: `lyric-script run -A tool.lyrs --json a` gives the script
    `--json` and `a`. `lyric-script FILE.lyrs …` is the same, so no option stands after it. `--` before the
    file ends the options where no file follows, for a package's program: `lyric-script run -- a b`.
-   `-h` or `--help` among a command's own options writes the toolchain's help and ends with 0 (SC0h).
+   `-h` or `--help` among a command's own options writes the toolchain's help and ends with 0.
 
-## Decided (SC, the script character)
-
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+## The script character
 
 5. **`main`'s signature is the command line** ([15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). Where the entry's `fn main`
    takes parameters, the run reads the script's arguments (rule 4) by them:
@@ -41,7 +37,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       type `?T` is an option that is `null` unless given; a last parameter of type `string[]`
       without a default takes the **rest**; any other list, one that is not last or has a
       default, is an option that may be **given several times**, `--tag a --tag b` being
-      `["a", "b"]` in order, and where it is not given its default, else the empty list (SCk2b). `--` ends the options.
+      `["a", "b"]` in order, and where it is not given its default, else the empty list. `--` ends the options.
    2. A name is written in kebab case: `dryRun` is `--dry-run`. The types are `string`, `int`,
       `float`, `bool`, `char` and an enum without payloads — its variants in kebab case —,
       `?T` of these, a list of these but `bool` for an option given several times, and
@@ -60,7 +56,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       parameter `help` or `version`, or the short form `-h`, `LYS-SEM0914`; a short form twice
       `LYS-SEM0910`; a line for no parameter, and a short form of an argument, are warned
       (`LYS-SEM0911`). The usage line names the script by its file's name without the
-      ending. Built (SCh).
+      ending.
    5. **Order.** The script is compiled; the command line is read — for the help and for a
       misfit nothing runs and no right is asked for; the rights ([§17](17-host.md)); the
       entry's bindings and statements; `main` with the values.
@@ -91,15 +87,15 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       arguments. A finding names the option whose text holds it (`<-e>`, `<--begin>`,
       `<--end>`) with line and column in that text; one at a line the toolchain wrote is
       shown against the whole (`<-n>`, `<-p>`). The cache takes the texts as it takes a
-      source. Built (SCi).
+      source.
 7. **`lyric-script trust`** ([01 S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)): `trust PATH [--allow CLASSES]` writes an entry
    for a script or a folder, with the classes named or those the script asks for; `trust
    --list` prints the entries, a line `classes  path` each, `-` for none; `trust --revoke
    PATH` removes one, and a path that is no entry is refused (`LYS-CLI0009`), a script below
    a trusted folder among them ([§17](17-host.md) rule 2). `trust PATH` replaces the classes
-   of an entry there is. A folder needs `--allow` (`LYS-CLI0008`). Built (SCg).
+   of an entry there is. A folder needs `--allow` (`LYS-CLI0008`).
 
-## Written (S9, reload)
+## Reload
 
 8. **`run --reload`** ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [§17 rules 7–14](17-host.md)). The form of a program
    of several versions, and the case a conformance suite gives it.
@@ -143,7 +139,6 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       result, 101 for a panic —; else 1 where some file was not applied; else 0. A file that was not
       loaded is no failure. A script that does not compile or whose rights are refused ends as `run`
       ends, with 1 or 2, and no file is read.
-   Built (S9f1).
 9. **`run --watch`** ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md); [01 S7a](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). The run stays open, and loads a
    file of the program when it changes.
    1. **The form** is rule 8 item 1's: before the script's file, to `run` alone, `LYS-CLI0014` otherwise.
@@ -173,9 +168,8 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
       - a program that ended, or an instance the VM failed in: a fresh instance starts, the same line.
    5. **At the start.** A script that does not compile is said, and the watch waits for a change; one whose
       rights are refused ends with 2, as `run` does.
-   Built (S9f1).
 
-## Written (S11, the tools)
+## The tools
 
 10. **`lyric-script test [FILE|FOLDER…] [--filter TEXT] [--json] [--allow R | -A]`** runs the tests
     ([§11](11-metaprogramming.md) rule 24).
@@ -236,7 +230,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        and the commas that closed a list aside —, syntax tree and comments, and formatting it again changes
        nothing. Where that would not hold, the file is left as it is (`LYS-CLI0017`, exit 2).
 
-## Written (S12, the debug adapter)
+## The debug adapter
 
 13. **`lyric-script dap`** speaks the Debug Adapter Protocol, version 1, on standard input and standard output, for
     an editor that starts an adapter as a program; it takes no argument. Only fields of the protocol are read and written.
@@ -267,8 +261,14 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
        adapter ends with 0. A message that is no JSON object, has no length or one above 64 MiB ends the adapter with
        `LYS-CLI0018` and exit code 2.
 
-## Deviations (skeleton, written with later milestones)
+## Version and help
 
-- The verbs the later milestones build — `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `new`, `init`, `toolchain`, `completions` — and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
+14. **`lyric-script version`**, also `--version`, writes the toolchain's version and its bytecode format,
+    `lyric-script 1.0.0 (bytecode format N)`; **`lyric-script help`**, also `--help`, writes the usage. Both end
+    with 0.
+
+## Not in 1.0
+
+- The verbs `fix`, `doc`, `api`, `pack`, `repl`, `lsp`, `new`, `init`, `toolchain`, `completions`, and `--deny-warnings` ([12 CLI](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)).
 
 **Conformance.** `conformance/cases/14-cli/` (`since: 1.0.0`).

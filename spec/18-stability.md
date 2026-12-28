@@ -2,8 +2,6 @@
 
 **Base.** Lyric-Script's own; Lyric 5 has no counterpart.
 
-**Status.** Written (S14a); it holds from 1.0.0.
-
 ## The promise
 
 1. **A program keeps running.** A program that compiles without an error and runs under 1.0 does so under every 1.x,

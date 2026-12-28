@@ -2,13 +2,7 @@
 
 **Base.** None — this chapter replaces Lyric 5's chapter 13.
 
-**Status.** The instance, loading and the values at the boundary written (S8a), waiting (S8d), the
-host's modules (S8f2), their handles (S8f3a), structs and errors (S8f3b), callbacks (S8f3c) and
-isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h), reload (S9f2) and
-what a call used, giving one up, waiting for the host and held objects (S10j), and the same in the C ABI (S10l)
-— until then the design documents decide.
-
-## Written (S8a, the instance)
+## The instance
 
 1. **The instance** ([01 S9, S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A host loads a script into an **instance**: its
    top-level bindings, tasks and timers live from its `init` to its `close`. `init` runs the top
@@ -35,13 +29,13 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    compiled and not checked, its rights checked as a source's; bytecode of another format or
    toolchain does not load. **The terminal** is the host's: a load has an option **`terminal`**,
    off unless the host sets it, without which `TermSession.enter()` of `std.term` is `IoError`
-   `Unsupported` ([12 rule 52](12-stdlib.md); S10h). The command line gives it. A host that does
+   `Unsupported` ([12 rule 52](12-stdlib.md)). The command line gives it. A host that does
    closes its instance, which restores the terminal. In C it is one of a load's options (rule 11),
    and letting go of the instance's number closes it.
 3. **Values at the boundary** ([01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host calls the **public functions of the
    script's top level** that are not generic, by name — not a `private` or `internal` one, not a
    method, not the top level itself. What crosses is `int`, `float`, `bool`, `char`, `string`,
-   lists of them, and maps by `int`, `char`, `bool` or `string` whose values cross (S8g2), as
+   lists of them, and maps by `int`, `char`, `bool` or `string` whose values cross, as
    the host's values: a copy, never a reference into the instance. A map crosses with its entries in its
    order; a map the host gives the script holds a key once. A function
    whose parameter or result is of another type, an argument of another type, or another count
@@ -50,7 +44,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    code, message and frames; **suspended** by the budget; **aborted**; **stale**; or the script's
    **exit** with its code. Which functions a host may call, with their types, travels with the
    bytecode.
-4. **Waiting** ([07 Wait, N6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); S8d). A call waits for what its tasks wait for —
+4. **Waiting** ([07 Wait, N6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A call waits for what its tasks wait for —
    a timer, a native's end, a channel — until it ends: the host's thread is the instance's
    meanwhile. A host that must not stall **starts** a call instead: what is ready runs, then the
    host gets the call's end or *waiting* back, and **steps** it again later, each step running what
@@ -59,7 +53,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    ([§17 rule 3](17-host.md)). Tasks a finished call left, detached ones, go on with the next call,
    or where the host has the instance **idle**: what is ready runs within a budget, and nothing is
    waited for.
-5. **Modules of the host** ([01 S2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md); S8f2). A host registers a **module of its own**
+5. **Modules of the host** ([01 S2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host registers a **module of its own**
    under a name: Lyric-Script source that declares functions **without a body** — no type
    parameters, no `throws`, their parameters and result values of the boundary (rule 3) — and
    nothing else (`LYS-SEM0930`); it is checked when it is registered, its errors the host's. A
@@ -73,10 +67,10 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    load. What an implementation cannot do, or a value of another type than its function declares,
    is a panic of the script (`LYS-RT0900`); the instance takes calls after it as after any panic.
    A host of Lyric 5's may write such a module as the static methods of a struct marked
-   `@ScriptApi("<name>")` (S8i): their declarations — with `@Requires` where a method carries it —
+   `@ScriptApi("<name>")`: their declarations — with `@Requires` where a method carries it —
    are the module, and each method is its function's implementation; an error it throws is the
    function's failure. Its types are those of rule 3 but structs and handles.
-6. **Handles** (S8f3a; [11 Hst, V3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A module of the host may declare a **class without
+6. **Handles** ([11 Hst, V3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A module of the host may declare a **class without
    fields**, type parameters, conformances or constants, whose methods — `static` ones too — have no
    body (`LYS-SEM0930` otherwise): a **handle**. Its value is a number the host gave, under the
    class's name; what it stands for the host holds, and the host's implementation of a method takes
@@ -85,7 +79,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    class that is neither `Identity` nor `Equatable` (`LYS-SEM0059`): what makes two the same is the
    host's to say. `@Requires` may stand on a method; an import that names the class asks for the
    rights of its methods.
-7. **Structs and errors of the host** (S8f3b; [11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A module of the host may declare a
+7. **Structs and errors of the host** ([11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A module of the host may declare a
    **struct** whose fields are values of the boundary, without defaults, type parameters or
    constants (`LYS-SEM0930` otherwise); a script builds and reads it as its own, and it crosses the
    boundary as a copy, its fields in the order it declares them. Its one conformance may be
@@ -95,7 +89,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    all it throws. An error the host gives that its function declares is thrown in the script at the
    call, and is caught and reported as any other; one it does not declare, and any other failure,
    is a panic (`LYS-RT0900`).
-8. **Callbacks** (S8f3c; [11 Hst, Co](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A parameter of a function of the host
+8. **Callbacks** ([11 Hst, Co](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A parameter of a function of the host
    may be of a function type whose parameters and result are values of the boundary; nowhere else
    does a function type cross (`LYS-SEM0930`). The host's function gets the script's function value
    as a **callback**, lent for as long as it runs. While it runs, the host calls the callback to its
@@ -105,7 +99,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    budget after the host's function, which does not run again. A callback the host keeps it calls
    later through the instance as a call of its own, which may wait and which its own budget halts,
    until the host lets it go. While a call of an instance runs, the instance takes no other call.
-9. **Isolation and determinism** (S8g1; [01 S8, S9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). Every object belongs to the one
+9. **Isolation and determinism** ([01 S8, S9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). Every object belongs to the one
    instance that made it. What goes between instances, and between an instance and its host, is a
    value of the boundary — a copy —, a handle — the host's number —, or a callback, which only its
    own instance calls; a change in one instance is never seen in another. A host may give an
@@ -114,7 +108,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    in its values and, with a seed, its hashes; how its tasks interleave around a `sleep`, and a
    deadline, follow the wall clock. The instances of one VM share the code it compiled or
    decoded, never their state.
-10. **Threads** (S8g3; [11 Thr](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). Instances of one VM run on threads of their own at
+10. **Threads** ([11 Thr](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). Instances of one VM run on threads of their own at
     the same time. An instance takes **one entry of the host's at a time** — `init`, a call, a
     started call's step, `resume`, a callback's call, its release, `abort` —, from whatever
     thread: a second while one runs, from another thread or from a function of the host the
@@ -122,7 +116,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     **rests**: no entry runs, and no native and no subscription to signals of its script waits.
     A VM's first load or compile seals it: it takes no module and no implementation after, and
     threads load from it at the same time.
-11. **The C ABI** (S8h1, S10l; [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). `liblyric_script` and its header `lyric_script.h` give a
+11. **The C ABI** ([11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). `liblyric_script` and its header `lyric_script.h` give a
     host of C's what rules 1–4 and 13–16 give one of Lyric 5's: a VM, loading with its options, an
     instance's `init`, calls, started calls and their steps, `resume`, `abort`, whether it rests,
     and values to call with and read. What C holds is a **number**, never an address: a VM, an
@@ -141,7 +135,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       output and 2 the errors, and the bytes as a pointer and their count, valid for the call only. `lyrs_vm_load` and
       `lyrs_vm_load_trusted` — bytecode the host compiled, from its bytes — take such a number, or
       0 for none. A load reads the options and does not keep them.
-    - A **function of the host's in C** (S8h2; rule 5) is a function pointer with the host's
+    - A **function of the host's in C** (rule 5) is a function pointer with the host's
       `userdata`: it is given the number of its call and the numbers of its arguments, which go
       with the call, and answers the number of its value, which the VM takes, or 0 where it failed
       — a panic of the script's with the reason the host gave, or, where it threw an error its
@@ -166,7 +160,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       and `lyrs_value_object` answers its number within its instance, by which two values are the
       same object. `lyrs_release` of such a value lets go of C's number, not of the object. A
       script's struct is made with `lyrs_struct` and read as a struct of the host's is.
-12. **Reload** (S9c, S9f1; [01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host replaces the script of an instance with a new source of
+12. **Reload** ([01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host replaces the script of an instance with a new source of
     it — `Vm.reload(inst, name, source, budget)` — as [§17 rules 7–14](17-host.md) say: the instance
     at rest, its tasks cancelled, the bindings and objects carried over by name and type. The source is
     compiled as a load compiles it (rule 2) and checked against the rights and the host's functions the
@@ -187,13 +181,13 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     initializer had ended are carried; any other is taken for a new binding, so its initializer
     runs. A reload that is not applied changes nothing of this.
 
-13. **What a call used, and where it halted** (S10j). After any end or halt of a call, the host
+13. **What a call used, and where it halted**. After any end or halt of a call, the host
     reads the **fuel** and the **bytes allocated** by the last call, its resumes and steps included
     — `Instance.spent()`; fuel is counted with a budget and without one, and the bytes are those the
     instance's thread allocated while the call ran or waited. `Instance.haltedBy()` says what
     halted it: the fuel, the deadline, the memory, or a debugger's stop (rule 17). `Instance.haltedAt()` is the halted
     call's trace in the form of a panic's, empty where no call is halted.
-14. **Giving up a call** (S10j). `Instance.cancel(budget)` gives up a call the budget halted, or a
+14. **Giving up a call**. `Instance.cancel(budget)` gives up a call the budget halted, or a
     started call that waits, and keeps the instance; any other phase is the host's mistake. The call
     **unwinds from where it stands**: its `defer`s and `using`s run, the innermost first, and **no
     `catch` takes it**, `try?` and `try!` included. A cleanup under way — a defer's body, a
@@ -204,7 +198,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     calls; a panic or an `exit` in a defer is the result instead. Where the budget ends first the
     call is **suspended** again: a further `cancel`, or a `resume`, goes on with the unwinding, and
     `abort` ends the instance.
-15. **Waiting for the host** (S10j). A function of the host may ask its caller to **answer later**
+15. **Waiting for the host**. A function of the host may ask its caller to **answer later**
     (`Caller.park`), and then gives no value: the script's task waits, and others run. While the
     instance is at rest the host answers with a value of the declared result, or with what a function
     throwing it would have given (rule 7); the task goes on at the next step, `idle` or call. An
@@ -213,7 +207,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     host's mistake. A started call whose tasks all wait is *waiting*; a call that waits, where
     nothing but the host could go on, ends in the deadlock panic, which names the function. A
     callback the host kept may be **started** as a function is (rule 4).
-16. **Objects the host makes and holds** (S10j). `Instance.create(type, fields, budget)` makes an
+16. **Objects the host makes and holds**. `Instance.create(type, fields, budget)` makes an
     object of a class or struct at the top level of the entry module that is public — not
     `private` or `internal` — and not generic. A
     field not named takes its declared default, evaluated within the budget in the order of
@@ -237,7 +231,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     - After a reload that keeps state a held object is the converted one ([§17](17-host.md)); where
       it cannot be carried over, a call with it is *stale*, and `getField` and `setField` say so.
 
-17. **Debugging** (S12a; [11 Debugger](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host loads a script **for debugging** — `Vm.load(…,
+17. **Debugging** ([11 Debugger](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host loads a script **for debugging** — `Vm.load(…,
     debug = true)`, `Vm.compile` likewise — and then has its `Instance.debugger()`; a script not
     loaded so has none, the host's mistake. The option changes nothing a script does; without it the
     compiled code is as if there were no debugger. A reload of such an instance compiles the new
@@ -281,7 +275,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       parameter's name alone. Reading runs no code of the script and changes nothing; a `ref` lasts
       until the instance runs again. A value that holds itself is told: parts come one level at a
       time.
-18. **The script's output** (S14a). A load takes `output` — `Vm.load(…, output = f)`,
+18. **The script's output**. A load takes `output` — `Vm.load(…, output = f)`,
     `loadTrusted` too — a function `fn(OutputStream, uint8[]) -> void throws HostFailure`,
     `OutputStream { Out, Err }`, `null` by default. With it, what the script writes by `print`,
     `println`, `eprint`, `eprintln` and the streams of `std.io` goes to it instead of the process's
@@ -295,7 +289,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
     terminal to the script: `isTerminal` is false for both, `size()` is `null` and
     `colorsEnabled()` is false, the standard input answering as before; with `terminal` all answer
     as the process's streams do. An instance without it writes as before.
-19. **Enums of the API that may grow** (S14a; [§18](18-stability.md)). The API in Lyric 5 marks
+19. **Enums of the API that may grow** ([§18](18-stability.md)). The API in Lyric 5 marks
     `Halt`, `StopReason`, `Value`, `Boundary`, `TypeFate`, `FieldFate` and `BindingFate`
     `@NonExhaustive`: a host's `match` over one writes a `_`. `CallResult` is closed: a host
     answers each end of a call.

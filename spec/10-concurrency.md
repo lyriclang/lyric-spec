@@ -2,12 +2,7 @@
 
 **Base.** Lyric 5.0 [§10](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/10-concurrency.md) applies, with the deviations below.
 
-**Status.** Tasks and the top level's scope written (S6a), coroutines (S6b1), generator lambdas,
-`sequence` and `for` over a coroutine (S6b2), `close()` and a `yield` in a called function (S6b3),
-cancellation (S6c1), task scopes (S6c2), a task's status with its values (S6c3), channels and
-semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
-
-## Written (S6a, tasks)
+## Tasks
 
 1. **Tasks** (Lyric 5 §2; [07 N4, N8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). `spawn { … }` starts a task of the
    block — a closure without parameters — and gives a `Task<T>`, `T` the block's value. Tasks run
@@ -28,16 +23,16 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
    (rule 12).
 3. Where every task waits and none can go on, the run panics (`LYS-RT0018`): `deadlock: every task
    waits, and nothing can wake one`, with the frames of the call that waits — of the oldest task that
-   waits for something other than a task's end, else of the oldest (SC0h). It is the end Lyric 5 §2
+   waits for something other than a task's end, else of the oldest. It is the end Lyric 5 §2
    rule 12 comes to as well, where that task panics and what awaits it panics again. A task whose wait the system ends — a native that waits (rule 18), a child
    process, a channel of signals ([12](12-stdlib.md) rules 27, 28) — is waiting for no task:
    nothing is said while one does. A task that panicked, or ended with an error, and that nobody
    awaited is often why: the deadlock's report then also shows each such task, its panic or
    error with code, message and frames — at most three of them, then how many more. A task whose
    end was taken (`await`, `status`, its scope) is not told again, and where there is no deadlock
-   nothing changes (S10i).
+   nothing changes.
 
-## Written (S6b1, coroutines)
+## Coroutines
 
 4. **Coroutines** (Lyric 5 §1 rules 1–5; [07 N2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A function whose declared result is
    `Coroutine<Y, R>` — `Coroutine<Y>` is `Coroutine<Y, void>` — and whose body has a `yield` of its
@@ -60,7 +55,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
    §2 rule 6; [07 N3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). Pulling a coroutine that runs — from its own body, or from one it
    pulled — panics (`LYS-RT0014`).
 
-## Written (S6b2, generators and loops)
+## Generators and loops
 
 7. **Generator lambdas** (Lyric 5 §1 rules 11–12). A lambda whose block has a `yield` of its own is
    a generator lambda: its type is `fn(…) -> Coroutine<Y, R>`, and each call gives a coroutine over
@@ -74,11 +69,11 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
 8. **`for` over a coroutine.** `for (x in c)` pulls `c` — evaluated once — until a pull gives
    `null`, binding each value to `x`; `break`, `continue` and a label act as in any loop, and an
    error out of a pull leaves the loop. A `Coroutine<void>` gives nothing to bind
-   (`LYS-SEM0007`). A `Coroutine<Y, R>` is an `Iterator` of `Item = Y` (S7c4b): a value of
+   (`LYS-SEM0007`). A `Coroutine<Y, R>` is an `Iterator` of `Item = Y`: a value of
    `Iterator<Item = Y>`, an argument for `I :: [Iterator<Item = Y>]`, walked by `for` through
    either; `for` over any iterable is chapter 7's rule 7.
 
-## Written (S6b3, closing and called yields)
+## Closing and called yields
 
 9. **`close()`** (Lyric 5 §1 rules 9–10, 14). A coroutine never pulled, or ended, ends without
    running anything. One parked at a yield runs on from it with that yield throwing `Cancelled`, an
@@ -96,7 +91,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     (`LYS-RT0014`). Every yield throws `Cancelled` where its coroutine is closed, so a function with
     a written `throws` covers it (`LYS-SEM0034`).
 
-## Written (S6c1, cancellation)
+## Cancellation
 
 11. **Cancellation** (Lyric 5 §3 rules 1–3; [07 N9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). `t.cancel()` marks the task
     cancelled: from then on every wait in it — `await()`, `yieldNow()` — throws `Cancelled`, the
@@ -112,7 +107,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     neither — whose block may throw `Cancelled` alone: any other error it handles itself
     (`LYS-SEM0034`). A panic in it ends the run (§5 rule 4).
 
-## Written (S6c2, task scopes)
+## Task scopes
 
 13. **Task scopes** (Lyric 5 §4, §5 rule 3). `TaskScope.new()` makes a scope; `scope.spawn { … }`
     starts a task of it and gives its `Task<T>`. `close()` waits until every task of the scope has
@@ -124,7 +119,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     then `close()` returns or throws as before. A closed scope takes no task: `scope.spawn` after
     `close()` panics (`LYS-RT0008`). A scope is a `Closeable` value too (rule 19).
 
-## Written (S6d1, channels and semaphores)
+## Channels and semaphores
 
 14. **Channels** (Lyric 5 §6; [07 N5](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). `Channel<T>.new(capacity)` — `0`, the default, for an
     unbuffered one — carries values from `send` to `recv` in the order they were sent. `send(v)`
@@ -144,7 +139,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     A value or a permit handed over already belongs to the task a cancel finds waking: the cancel
     acts at its next wait.
 
-## Written (S6d2, select)
+## Select
 
 16. **Select** (Lyric 5 §7 rules 1–2, 4; [07 N5](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A select waits on several channels at
     once. It is library — the prelude's source, as Lyric 5's `std.task` writes it: `Select.on(c) { v
@@ -156,7 +151,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     or to close runs its case. One body runs, once. `run()` is a wait (rule 11) and throws what the
     body that runs throws. *(Informative: a select is biased to its first case.)*
 
-## Written (S6d3, time)
+## Time
 
 17. **Time** (Lyric 5 §2 rule 5, §3 rule 4, §7 rules 3, 5; [07 N5, N9](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A `Duration` of the
     prelude is a span of whole nanoseconds, made by `Duration.ofNanos`, `ofMicros`, `ofMillis`,
@@ -172,7 +167,7 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     cancelled, and once it has ended `TimedOut` is thrown; whenever it returns, the block has ended,
     and its failure comes out of `withTimeout` alone, no failure of the top level's scope.
 
-## Written (S6e, natives that wait)
+## Natives that wait
 
 18. **A native that waits** ([07 N6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); Lyric-Script 11 Co) runs on a task of the host while the
     script's task waits, and the other tasks run meanwhile — a task that only gives way does not
@@ -182,18 +177,13 @@ semaphores (S6d1), `select` (S6d2), time (S6d3), a native that waits (S6e).
     `IoError` ([12](12-stdlib.md) rule 20). A read is a wait (rule 11): a cancel ends it, and what its
     reader brings after the cancel is dropped.
 
-## Written (S7, the core collections)
+## The core collections
 
-19. **Interface values of what the VM holds** (S7c4b). A task, a coroutine, a task scope, a
+19. **Interface values of what the VM holds**. A task, a coroutine, a task scope, a
     channel and a semaphore are interface values — an `Any`; a coroutine a `Closeable` and an
     `Iterator`, a scope a `Closeable` — in a box that carries their type, so `x is Task<int>`
     tells it; through the interface their methods act as on the value itself (a coroutine's
     `close()` closes it). Their Debug form is their type, `<Task>`.
-
-## Not yet written
-
-- A host's waits — `call`, `start`, `step` — and the instance's halt on its budget with its tasks:
-  with the embedding (S8). (Signals as a channel are [12](12-stdlib.md) rule 28.)
 
 ## Deviations
 

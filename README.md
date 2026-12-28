@@ -1,10 +1,9 @@
 # The Lyric-Script Specification
 
-**Status: skeleton (S0 of the plan to `lyric-script 1.0.0`).** This branch (`script`) specifies
-Lyric-Script as a **delta to Lyric 5.0**: each chapter says which chapter of the Lyric 5
-specification applies and lists the deviations, each with its reason in the design
-([lyriclang/lyric-script `design/v1/spec/`](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/)). Chapter 13 replaces Lyric 5's ABI chapter;
-chapters 17 and 18 have no Lyric 5 counterpart.
+**Status: 1.0.** It specifies Lyric-Script as a **delta to Lyric 5.0**: each chapter says which chapter of the
+Lyric 5 specification applies and lists the deviations, each with its reason in the design
+([lyriclang/lyric-script `design/v1/spec/`](https://github.com/lyriclang/lyric-script/tree/main/design/v1/spec)).
+Chapter 13 replaces Lyric 5's ABI chapter; chapters 17 and 18 have no Lyric 5 counterpart.
 
 The specification defines the language and the toolchain implements it; a divergence is a
 toolchain bug. A rule is written here first — the chapter sentence and its conformance case — and

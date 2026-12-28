@@ -2,7 +2,7 @@
 
 **Base.** Lyric 5.0 [§1](https://github.com/lyriclang/lyric-spec/blob/v5.0.0/spec/01-lexical.md) applies, with the deviations below.
 
-**Status.** Written (S2). Source of the decisions: [09 NL, Hd, Y1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md),
+Source of the decisions: [09 NL, Hd, Y1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/09-syntax-und-reflexion.md),
 [03 K3](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md),
 [02 T1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/02-leitbild.md).
 
@@ -45,9 +45,7 @@
 2. `b"…"` denotes a `Bytes` value, not a `uint8[]` ([§3](03-types.md)); its text is Lyric 5
    §4.5's.
 
-### D3a. Literals of the script character (SC)
-
-Rules of the milestone SC, written before the toolchain has them (decided 2026-12-10); each gets its cases with the slice that builds it, and its diagnostic codes are named there.
+### D3a. Literals of the script character
 
 1. **A text of several lines** ([15 C5](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). In `"""…"""` and `f"""…"""` the line end right
    after the opening quotes and the one before the closing quotes are no part of the text, and
@@ -58,14 +56,14 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    other. Blanks are compared as written: a tab is not some spaces. A `\r` before a line end
    is part of the line end. Closing quotes with text before them on their line, and a literal
    on one line, are refused (`LYS-LEX0014`). `r"""…"""` and `fr"""…"""` keep every character.
-   Lyric 5 keeps the text as it stands. Built (SCc).
+   Lyric 5 keeps the text as it stands.
 2. **A pattern literal** ([15 C4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `re"…"` denotes a `Regex` ([§12](12-stdlib.md) rule
    39); its text is read as a raw string's, and the pattern is compiled when the script is: a
    pattern that does not compile is refused at its place within the literal. The prefix is the
    contextual word `re` right before a `"`, as `r`, `b` and `f` are: `re` elsewhere is a
    name. The refusal is `LYS-LEX0902`, at the character of the pattern the engine names. A
    `"` cannot stand in the literal (`Regex.parse` takes such a pattern), and there is no
-   form of several lines. A run compiles a pattern's text once. Built (SCd2).
+   form of several lines. A run compiles a pattern's text once.
 3. **A command literal** ([15 C2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `` $` `` opens it and the next `` ` `` closes it, on
    one line. Its text is a sequence of **words** apart by blanks. A word is made of bare text,
    of `"…"` and `'…'`, which keep blanks, and of holes `{expr}`, in any order without a blank
@@ -76,7 +74,7 @@ Rules of the milestone SC, written before the toolchain has them (decided 2026-1
    word is a hole of a list, is refused. What a literal does is [§8](08-expressions.md) rule 7.
    The codes: not closed on its line `LYS-LEX0903`, empty `LYS-LEX0904`, a quote not closed
    `LYS-LEX0905`, a shell character `LYS-LEX0906`, an empty hole or a stray `}` `LYS-LEX0907`,
-   another escape `LYS-LEX0007`. Built (SCf).
+   another escape `LYS-LEX0007`.
 
 ### D4. Words
 
