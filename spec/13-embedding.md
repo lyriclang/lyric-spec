@@ -18,9 +18,11 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
    end leaves the instance suspended, and an `exit` of the script ends it: neither takes a call. A
    call before `init`, a second `init`, or a call on an instance that takes none is the host's
    mistake, not a result.
-   **A top level that did not run to its end** — `init` or a reload's ended in an error, a panic or a
-   `cancel` (rule 14) — leaves bindings unset: the instance takes no call, step of a callback,
+   **A top level whose statements did not all run** — `init` or a reload's ended in an error, a panic or
+   a `cancel` (rule 14) — leaves bindings unset: the instance takes no call, no callback's call,
    `create` or `idle`, each the host's mistake, until a reload runs a top level to its end (rule 12).
+   Its bindings are set where only the entry's `fn main`, or a task it awaits at its end, failed: then
+   the instance takes calls.
    `resume` that finishes a halted top level makes it whole; one that finishes a given-up one does not.
 2. **Loading** ([01 S1, S10](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host's VM loads a script from its **source**, under a name its
    diagnostics carry and its own imports are found by: compiled — or read from the host's cache
