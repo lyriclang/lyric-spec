@@ -448,6 +448,7 @@ What the C backend does not take.
 | LYR-PKG0010 | E | [15-project](15-project.md) | packages that depend on each other in a cycle | Reported when a package of the graph depends on itself, directly or through others. The message gives the cycle's path, `app -> geo -> app`, and points at the dependency that closes it. |
 | LYR-PKG0011 | E | [15-project](15-project.md) | `--locked` and a lock that does not match | Reported under `--locked` when `lyric.lock` lacks a revision the graph reads from git or a source tree from git the build needs, holds one it does not read, or is missing although the program reads from git. Nothing is fetched or written. |
 | LYR-PKG0012 | E | [15-project](15-project.md) | a dependency's build script the root does not trust | Reported when a dependency has a `build.lyr` and the root manifest's `[trust] build-scripts` does not name it. The build stops before any script runs, at the line that declares the dependency. |
+| LYR-PKG0013 | W | [15-project](15-project.md) | the profile asks for the retired collector | Reported when the profile a command builds with has `gc = "boehm"`, from the manifest or from `--gc boehm`. The build goes on; Lyric 6 has the built-in collector alone. |
 
 ## A.10 BLD — The build
 
@@ -568,6 +569,7 @@ Every warning is a lint (16 §5): its name, its code, its group and its level un
 | `dead-code` | LYR-SEM0201 | unused | warn | a declaration nothing uses |
 | `deprecated` | LYR-SEM0076 | deprecation | warn | a use of a deprecated declaration |
 | `deprecated-edition` | LYR-SEM0214 | deprecation | warn | a construct an edition retires |
+| `deprecated-setting` | LYR-PKG0013 | deprecation | warn | the profile asks for the retired collector |
 | `exit-code-range` | LYR-SEM0210 | correctness | warn | an exit code outside 0 to 255 |
 | `float-equality` | LYR-SEM0205 | correctness | allow | an equality test on floats |
 | `forbidden-import` | LYR-SEM0239 | style | deny | an import forbidden by '@ForbidImport' |
