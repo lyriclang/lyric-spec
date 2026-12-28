@@ -5,7 +5,8 @@
 **Status.** The instance, loading and the values at the boundary written (S8a), waiting (S8d), the
 host's modules (S8f2), their handles (S8f3a), structs and errors (S8f3b), callbacks (S8f3c) and
 isolation (S8g1), maps at the boundary (S8g2), threads (S8g3), the C ABI (S8h), reload (S9f2) and
-what a call used, giving one up, waiting for the host and held objects (S10j) — until then the design documents decide.
+what a call used, giving one up, waiting for the host and held objects (S10j), and the same in the C ABI (S10l)
+— until then the design documents decide.
 
 ## Written (S8a, the instance)
 
@@ -35,8 +36,8 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
    toolchain does not load. **The terminal** is the host's: a load has an option **`terminal`**,
    off unless the host sets it, without which `TermSession.enter()` of `std.term` is `IoError`
    `Unsupported` ([12 rule 52](12-stdlib.md); S10h). The command line gives it. A host that does
-   closes its instance, which restores the terminal. The C ABI has no such option yet: a host of
-   C's gives no terminal.
+   closes its instance, which restores the terminal. In C it is one of a load's options (rule 11),
+   and letting go of the instance's number closes it.
 3. **Values at the boundary** ([01 S11](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host calls the **public functions of the
    script's top level** that are not generic, by name — not a `private` or `internal` one, not a
    method, not the top level itself. What crosses is `int`, `float`, `bool`, `char`, `string`,
@@ -119,23 +120,45 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
     **rests**: no entry runs, and no native and no subscription to signals of its script waits.
     A VM's first load or compile seals it: it takes no module and no implementation after, and
     threads load from it at the same time.
-11. **The C ABI** (S8h1; [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). `liblyric_script` and its header `lyric_script.h` give a
-    host of C's what rules 1–4 give one of Lyric 5's: a VM, loading with rights and a seed, an
+11. **The C ABI** (S8h1, S10l; [11 Emb](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). `liblyric_script` and its header `lyric_script.h` give a
+    host of C's what rules 1–4 and 13–16 give one of Lyric 5's: a VM, loading with its options, an
     instance's `init`, calls, started calls and their steps, `resume`, `abort`, whether it rests,
     and values to call with and read. What C holds is a **number**, never an address: a VM, an
-    instance, a value or a call's result, until `lyrs_release` lets it go; 0 is never one. Every
-    export answers a status: `LYR_OK`, or `LYR_ERROR` — a mistake of the host's, a load that gave
-    no instance — with the error's type and message for `lyr_take_error`; a number of another
-    kind, one released or one never given is such a mistake, never a crash. Text goes in as
-    UTF-8 bytes with their count — a NUL among them is a character — and comes out copied into
-    the host's buffer, the whole length answered. The runtime starts with `lyr_init` first.
-    A **function of the host's in C** (S8h2; rule 5) is a function pointer with the host's
-    `userdata`: it is given the number of its call and the numbers of its arguments, which go
-    with the call, and answers the number of its value, which the VM takes, or 0 where it failed
-    — a panic of the script's with the reason the host gave, or, where it threw an error its
-    declaration names, that error. Through its call it calls the callbacks it was given and keeps
-    them, a kept one under a number of the host's own. Bytecode the host compiled loads as rule 2
-    says, from its bytes.
+    instance, a value, a call's result, a load's options or a wait, until `lyrs_release` lets it
+    go; 0 is never one. Every export answers a status: `LYR_OK`, or `LYR_ERROR` — a mistake of the
+    host's, a load that gave no instance — with the error's type and message for `lyr_take_error`,
+    the message the one a host of Lyric 5's reads; a number of another kind, one released or one
+    never given is such a mistake, never a crash. Text goes in as UTF-8 bytes with their count — a
+    NUL among them is a character — and comes out copied into the host's buffer, the whole length
+    answered; names, sources, rights and reasons go in NUL-terminated. The runtime starts with `lyr_init`
+    first. An instance's number let go closes the instance; one that runs a call takes no release.
+    - **Options.** `lyrs_options_new` answers options with nothing set; `lyrs_options_allow` gives
+      one right, as `--allow` spells it, `lyrs_options_allow_all` every right, `lyrs_options_seed`
+      the seed (rule 9) and `lyrs_options_terminal` the terminal (rule 2). `lyrs_vm_load` and
+      `lyrs_vm_load_trusted` — bytecode the host compiled, from its bytes — take such a number, or
+      0 for none. A load reads the options and does not keep them.
+    - A **function of the host's in C** (S8h2; rule 5) is a function pointer with the host's
+      `userdata`: it is given the number of its call and the numbers of its arguments, which go
+      with the call, and answers the number of its value, which the VM takes, or 0 where it failed
+      — a panic of the script's with the reason the host gave, or, where it threw an error its
+      declaration names, that error. Through its call it calls the callbacks it was given and keeps
+      them, a kept one under a number of the host's own.
+    - **What a call used** (rule 13): `lyrs_instance_spent_fuel`, `lyrs_instance_spent_bytes`, and
+      `lyrs_instance_halted_at`, the number of a list of texts.
+    - **Giving up** (rule 14): `lyrs_instance_cancel`.
+    - **Answering later** (rule 15): `lyrs_call_park` answers the number of a wait, which outlives
+      the call; what the function returns after it is not read and not taken. A call that failed or
+      threw is not parked, and a parked one neither fails nor throws. `lyrs_instance_answer`,
+      `lyrs_instance_fail` and `lyrs_instance_throw` answer the wait, each saying whether anybody
+      still waited; the value's number stays the host's. `lyrs_instance_start_invoke` starts a kept
+      callback as `lyrs_instance_start` starts a function.
+    - **Objects** (rule 16): `lyrs_instance_create` takes the fields' names and, in their order,
+      their values; a name given twice is the host's mistake. `lyrs_instance_get_field` answers 0
+      and `lyrs_instance_set_field` false where the object is stale;
+      `lyrs_instance_release_object` lets the object go. A held object is a value of its own kind,
+      and `lyrs_value_object` answers its number within its instance, by which two values are the
+      same object. `lyrs_release` of such a value lets go of C's number, not of the object. A
+      script's struct is made with `lyrs_struct` and read as a struct of the host's is.
 12. **Reload** (S9c, S9f1; [01 S7](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md)). A host replaces the script of an instance with a new source of
     it — `Vm.reload(inst, name, source, budget)` — as [§17 rules 7–14](17-host.md) say: the instance
     at rest, its tasks cancelled, the bindings and objects carried over by name and type. The source is
@@ -205,7 +228,6 @@ what a call used, giving one up, waiting for the host and held objects (S10j) �
       `pub`, of types that cross, and hold no object; any other does not cross.
     - After a reload that keeps state a held object is the converted one ([§17](17-host.md)); where
       it cannot be carried over, a call with it is *stale*, and `getField` and `setField` say so.
-    - The C ABI (rule 11) has no part of rules 13–16 yet.
 
 ## Scope
 
