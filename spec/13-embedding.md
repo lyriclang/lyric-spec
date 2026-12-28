@@ -56,7 +56,9 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
    host gets the call's end or *waiting* back, and **steps** it again later, each step running what
    became ready and never waiting. An instance with a started call takes only steps and an abort.
    A started call the budget halts steps on only with a new budget, as a `resume` gives one
-   ([§17 rule 3](17-host.md)).
+   ([§17 rule 3](17-host.md)). Tasks a finished call left, detached ones, go on with the next call,
+   or where the host has the instance **idle**: what is ready runs within a budget, and nothing is
+   waited for.
 5. **Modules of the host** ([01 S2](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md); [11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md); S8f2). A host registers a **module of its own**
    under a name: Lyric-Script source that declares functions **without a body** — no type
    parameters, no `throws`, their parameters and result values of the boundary (rule 3) — and
@@ -143,8 +145,10 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       — a panic of the script's with the reason the host gave, or, where it threw an error its
       declaration names, that error. Through its call it calls the callbacks it was given and keeps
       them, a kept one under a number of the host's own.
-    - **What a call used** (rule 13): `lyrs_instance_spent_fuel`, `lyrs_instance_spent_bytes`, and
+    - **What a call used** (rule 13): `lyrs_instance_spent_fuel`, `lyrs_instance_spent_bytes`,
+      `lyrs_instance_halted_by` — 0 nothing, 1 the fuel, 2 the deadline, 3 the memory — and
       `lyrs_instance_halted_at`, the number of a list of texts.
+    - **Idle** (rule 4): `lyrs_instance_idle`.
     - **Giving up** (rule 14): `lyrs_instance_cancel`.
     - **Answering later** (rule 15): `lyrs_call_park` answers the number of a wait, which outlives
       the call; what the function returns after it is not read and not taken. A call that failed or
