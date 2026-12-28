@@ -147,7 +147,7 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       them, a kept one under a number of the host's own.
     - **What a call used** (rule 13): `lyrs_instance_spent_fuel`, `lyrs_instance_spent_bytes`,
       `lyrs_instance_halted_by` — 0 nothing, 1 the fuel, 2 the deadline, 3 the memory, 4 a
-      debugger's stop (rule 17) — and
+      debugger's stop (rule 17), a number reserved, as the C API does not debug yet — and
       `lyrs_instance_halted_at`, the number of a list of texts.
     - **Idle** (rule 4): `lyrs_instance_idle`.
     - **Giving up** (rule 14): `lyrs_instance_cancel`.
@@ -259,6 +259,9 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       same frame or a calling one; `Out` to the next statement of a caller; of a coroutine, the
       puller's. Where the frame ends first, the next statement of what goes on in that task; where
       the task ends first, the run goes on. A breakpoint or a pause on the way stops first.
+      A step under way at a budget's halt stays: `Instance.resume` and `Instance.step` go on with
+      it, measured from where it began, and behind a stop they go on as `On`. `Debugger.resume`
+      waits as `resume` does, and a started call it halts stays a started one.
     - **Pause.** `pause()` stops the next statement; it alone may be called from another thread while
       the instance runs, and pending while nothing runs it stops the next run.
     - **Where no statement stops:** in a callback under a function of the host (rule 8), in the
