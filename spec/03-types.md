@@ -901,6 +901,24 @@ Type parameters, their inference, and what an instance is
    their number, also for a function that is not generic (`plain<int>`), and their
    constraints.
 
+### 9.5 Value parameters
+
+*Since 5.3.0.*
+
+1. `const N: int` in a list of type parameters declares a **value parameter**: the argument is a
+   number, not a type. `const` is that word only before a name in such a list. The type is `int`;
+   a value parameter has no constraint and no default (`LYR-SEM0245`).
+2. Its **argument** is an integer literal without a suffix, the name of a `const`
+   ([11 §2.1](11-metaprogramming.md)) or a value parameter of the surrounding declaration,
+   written where a type argument stands: `Vec<float32, 8>`, `zeros<width>()`. It is written;
+   a call does not infer it. A value where a type is taken, and a type where a value is taken,
+   are errors (`LYR-SEM0245`).
+3. Inside the declaration `N` is a value of type `int`, and `T[N]` is the inline array of `N`
+   elements. `N` is no type. A parameter that is the length of an inline array takes a positive
+   number (`LYR-SEM0245`).
+4. Two instances are the same instance where their values are equal, however the argument is
+   written: `Ring<4>` and `Ring<four>` with `const four = 4` are one type.
+
 ## 10. Aliases
 
 A **type alias** names a type ([03 T15](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/03-typsystem.md)).
