@@ -42,7 +42,9 @@ in `ProgramTests`.
    ([14 §1.2](14-cli.md)), and each `[[bin]]`: `name = "tool"` — a lowercase letter, then
    letters, digits, `_` and `-` —, its binary's, and `entry = "src/tool.lyr"`, a module of the
    package under `src/` (`LYR-PKG0002`, as for an entry that is no file and for two programs of
-   one name; another key is `LYR-PKG0003`). Without any program, the package is a library (P2).
+   one name; another key is `LYR-PKG0003`). Without any program, the package is a library (P2). A
+   `[[bin]]` whose name is the package's and whose entry is `src/main.lyr` is that program,
+   written out: it adds none. Written twice, it is two programs of one name (`LYR-PKG0002`).
    A package's **root module** is its `src/lib.lyr` ([04 §2](04-modules.md) rule 1a), what
    `import geo { … }` names; it is no program, and a package may hold both.
    `lyric build` builds every program; `run` and `--emit` the one `--bin` names, else
