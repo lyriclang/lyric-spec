@@ -146,7 +146,8 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       declaration names, that error. Through its call it calls the callbacks it was given and keeps
       them, a kept one under a number of the host's own.
     - **What a call used** (rule 13): `lyrs_instance_spent_fuel`, `lyrs_instance_spent_bytes`,
-      `lyrs_instance_halted_by` — 0 nothing, 1 the fuel, 2 the deadline, 3 the memory — and
+      `lyrs_instance_halted_by` — 0 nothing, 1 the fuel, 2 the deadline, 3 the memory, 4 a
+      debugger's stop (rule 17) — and
       `lyrs_instance_halted_at`, the number of a list of texts.
     - **Idle** (rule 4): `lyrs_instance_idle`.
     - **Giving up** (rule 14): `lyrs_instance_cancel`.
@@ -187,7 +188,8 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
 13. **What a call used, and where it halted** (S10j). After any end or halt of a call, the host
     reads the **fuel** and the **bytes allocated** by the last call, its resumes and steps included
     — `Instance.spent()`; fuel is counted with a budget and without one, and the bytes are those the
-    instance's thread allocated while the call ran or waited. `Instance.haltedAt()` is the halted
+    instance's thread allocated while the call ran or waited. `Instance.haltedBy()` says what
+    halted it: the fuel, the deadline, the memory, or a debugger's stop (rule 17). `Instance.haltedAt()` is the halted
     call's trace in the form of a panic's, empty where no call is halted.
 14. **Giving up a call** (S10j). `Instance.cancel(budget)` gives up a call the budget halted, or a
     started call that waits, and keeps the instance; any other phase is the host's mistake. The call
@@ -232,6 +234,48 @@ what a call used, giving one up, waiting for the host and held objects (S10j), a
       `pub`, of types that cross, and hold no object; any other does not cross.
     - After a reload that keeps state a held object is the converted one ([§17](17-host.md)); where
       it cannot be carried over, a call with it is *stale*, and `getField` and `setField` say so.
+
+17. **Debugging** (S12a; [11 Debugger](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A host loads a script **for debugging** — `Vm.load(…,
+    debug = true)`, `Vm.compile` likewise — and then has its `Instance.debugger()`; a script not
+    loaded so has none, the host's mistake. The option changes nothing a script does; without it the
+    compiled code is as if there were no debugger. A reload of such an instance compiles the new
+    version so too.
+    - **Where a run stops.** Before each statement of the script's own modules and packages — not
+      the standard library's —, before the test of each turn of a loop, on the loop's line, and
+      before the body of a function or lambda that is an expression and before a `match` arm's
+      expression. A line stops once a pass: not again until the run left it, came back to it by a
+      jump or entered another frame.
+    - **Breakpoints.** `breakAt(file, lines)` replaces the file's breakpoints; `file` is the name the
+      script was loaded under, an imported module's the path its frames name. It answers for each
+      line the line the breakpoint took — the first at or after it with a statement — or -1. After
+      a reload the lines are those set before it; the host sets them again.
+    - **A stop** halts the call as a budget does (rule 14 applies): `CallResult.Suspended`, the
+      instance suspended, `haltedBy()` the stop, `stopped()` its reason — breakpoint, step, pause —,
+      file and line. `resume`, `cancel` and `abort` go on as for any halted call. A started call's
+      step answers a stop as a halt. Other tasks and timers stand still while the call is stopped.
+      An `idle` that stops is suspended and, resumed, ends as an `idle` ends.
+    - **Going on.** `Debugger.resume(budget, how)`: `On` to the next breakpoint; `Into` to the next
+      statement of the stopped task, into calls, over a `spawn`; `Over` to the next statement of the
+      same frame or a calling one; `Out` to the next statement of a caller; of a coroutine, the
+      puller's. Where the frame ends first, the next statement of what goes on in that task; where
+      the task ends first, the run goes on. A breakpoint or a pause on the way stops first.
+    - **Pause.** `pause()` stops the next statement; it alone may be called from another thread while
+      the instance runs, and pending while nothing runs it stops the next run.
+    - **Where no statement stops:** in a callback under a function of the host (rule 8), in the
+      defaults `create` evaluates (rule 16), in what a reload runs before the new top level — the
+      cancelled tasks, the defaults and `@Migrate` hooks (rule 12) —, in the `message()` asked for a
+      report, and in the standard library and the host's functions.
+    - **Reading.** While the instance rests or is halted, `frames()` gives the halted call's frames,
+      the innermost first, the standard library's too, a coroutine's before its puller's;
+      `variables(frame)` the frame's bound names, the one that shadows, captured ones among them;
+      `globals()` the top level's bindings; `children(ref, from, count)` a value's parts — fields,
+      elements, map entries, tuple elements. A value is told as its name, its type's text, a short
+      form — a string quoted and cut after 200 characters, a list with its first elements and its
+      length, an object by its type's name — and a `ref`, 0 where it has no parts. A value of a
+      type parameter of code shared between types is told by the value itself, or by the
+      parameter's name alone. Reading runs no code of the script and changes nothing; a `ref` lasts
+      until the instance runs again. A value that holds itself is told: parts come one level at a
+      time.
 
 ## Scope
 
