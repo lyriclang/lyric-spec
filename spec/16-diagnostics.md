@@ -123,7 +123,8 @@ own tests (`tests/Lyric5.Tests`, `CatalogTests`); rule 5 by `tools/check_coverag
 5. **`test`**: a test of `lyric test` as it ends — `name`, `outcome` (`passed`, `failed`, `skipped`), and
    where there is one a `message` (why it was skipped, what ended it) and the `panic`'s code. **`tests`**:
    the run's count — `passed`, `failed`, `skipped`. **`output`**: a line the program wrote that is no event
-   — `stream` (`stdout`, `stderr`) and `text`.
+   — `stream` (`stdout`, `stderr`) and `text`. **`unchecked`** (from 5.2): the modules of the package
+   a `lyric test -f` run left unchecked ([14 §3](14-cli.md)) — `modules`, their paths.
 6. **`fix`**: a change `lyric fix` made (§6) — `path`, the `line` and `column` where it begins, the `code`
    of the finding it answers, and the `text` put in.
    **`timings`** (`--timings`, [14 §1.1](14-cli.md)): once, before the summary — `phases`, an object of

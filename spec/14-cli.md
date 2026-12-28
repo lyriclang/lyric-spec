@@ -252,7 +252,11 @@ the standard library's own tests through it, `StdTests`).
    test.
    `-f <text>` (`--filter <text>`) runs the tests whose name — the module's path and the
    function's, `app.tests.math.adds` — holds the text; given more than once, those whose name
-   holds one of the texts.
+   holds one of the texts. With `-f`, a module of the package that no chosen test's module imports,
+   directly or through others, **may** be left unchecked (from 5.2): what is wrong in it then does
+   not refuse the run. A run that leaves modules out says how many — `--verbose` names them, and
+   `--json` has an `unchecked` event ([16 §4](16-diagnostics.md)). Without `-f` every module of the
+   package is checked.
 4. The exit is 0 when every test held — or when there is none to run —, and 1 when one failed or
    the program was refused (§1.3).
 5. **Doc-tests**: each ` ```lyric ` block in a documentation comment — `///` or `//!` — of the
