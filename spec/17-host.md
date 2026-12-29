@@ -15,7 +15,7 @@
    its import, and asks once; else every missing right is reported at once, with its import
    (`LYS-CAP0001`), exit 2. `check` asks for none. A script holds no rights of its own: not in
    its frontmatter, not in a manifest. The standard library's table: `std.fs` asks for `file`;
-   `std.net` and `std.http` for `net`; `std.process` for `process`; `std.os` for `os`; `std.time` and
+   `std.net` for `net`; `std.process` for `process`; `std.os` for `os`; `std.time` and
    `std.random.system` and `std.crypto.system` for `clock` (rule 2; [§12 rule 48](12-stdlib.md)); every other module of it for none, `std.random` among them; a module of it
    that imports another asks for nothing by that import (`std.process` imports `std.os`)
    ([§12 rule 18](12-stdlib.md)) — a module below a row counts as the row (`std.fs.glob` asks for
