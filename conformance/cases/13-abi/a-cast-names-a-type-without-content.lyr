@@ -1,0 +1,14 @@
+//! check
+//! since: 5.3.0
+// 13 §3 rule 15: only a pointer is made, so the type may be named.
+extern "C" {
+    type File;
+    fn get(): *mut void;
+    fn put(f: *mut File): void;
+}
+
+fn main(): void {
+    unsafe {
+        put(get().cast<File>());
+    }
+}

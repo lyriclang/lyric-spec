@@ -1,0 +1,38 @@
+//! run
+//! stdout:
+//! | 12 12 12
+//! | 1 12 12
+//! since: 5.3.0
+// 05 §6 rule 4 with 08 §3 rule 2: 'a += b' is 'a = a.add(b)' on any 'var' place, and what leads to
+// the place is evaluated once, before the value; the value read is the one added to.
+import std.io { println };
+import std.core { Add };
+
+struct V :: Add {
+    x: int,
+    fn add(rhs: V): V { return V { x = this.x * 10 + rhs.x }; }
+}
+
+struct Box { var v: V }
+
+fn one(x: int): V { return V { x = x }; }
+
+var calls: int = 0;
+fn next(): int { calls += 1; return 0; }
+fn spoil(a: V[]): V { a[0] = one(7); return one(2); }
+
+fn main(): void {
+    var box = Box { v = one(1) };
+    box.v += one(2);
+    let a = [one(1)];
+    a[0] += one(2);
+    let list = List<V>.of([one(1)]);
+    list[0] += one(2);
+    println(f"{box.v.x} {a[0].x} {list[0].x}");
+
+    let counted = [one(1)];
+    counted[next()] += one(2);
+    let held = [one(1)];
+    held[0] += spoil(held);
+    println(f"{calls} {counted[0].x} {held[0].x}");
+}

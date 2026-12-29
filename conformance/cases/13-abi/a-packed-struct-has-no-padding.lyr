@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | 8 42 16
+//! since: 5.3.0
+// 13 §3 rule 16: the layout of each.
+import std.core { sizeOf };
+import std.io { println };
+
+@Packed
+struct Header { var kind: uint8, var length: int32, var tag: uint8[3] }
+
+@Align(16)
+struct Lane { var value: float32 }
+
+fn main(): void {
+    var header = Header { kind = 1u8, length = 40i32, tag = [1u8, 2u8, 3u8] };
+    header.length += 2i32;
+    println(f"{sizeOf<Header>()} {header.length} {sizeOf<Lane>()}");
+}

@@ -1,0 +1,8 @@
+//! run
+//! bin: editor
+//! since: 5.3.0
+//! stdout:
+//! | said by a program without a console
+// 15 §1 rule 5a: what it writes arrives where its streams lead.
+fn main(): void {
+}
