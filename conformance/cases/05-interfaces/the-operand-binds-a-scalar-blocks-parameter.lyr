@@ -1,0 +1,29 @@
+//! run
+//! stdout:
+//! | 12.0 6.0 12.0 6.0
+//! since: 5.3.0
+// 05 §12.1, §13.9: 'T' stands in the interface argument alone, and the right operand binds it.
+import std.io { println };
+import std.core { Mul };
+
+struct W<T> { a: T }
+
+extend<T :: [Mul<float32, Out = T>]> float32 :: [Mul<W<T>>] {
+    type Out = W<T>;
+    fn mul(rhs: W<T>): W<T> { return W<T> { a = rhs.a * this }; }
+}
+
+fn lead<L :: [Mul<W<float32>, Out = W<float32>>]>(l: L, v: W<float32>): W<float32> { return l * v; }
+
+fn main(): int {
+    let v = W<float32> { a = 3.0 };
+    let s: float32 = 4.0;
+    let c: float32 = comptime folded();
+    println(f"{(s * v).a} {(2.0 * v).a} {lead(s, v).a} {c}");
+    return 0;
+}
+
+fn folded(): float32 {
+    let v = W<float32> { a = 3.0 };
+    return (2.0 * v).a;
+}

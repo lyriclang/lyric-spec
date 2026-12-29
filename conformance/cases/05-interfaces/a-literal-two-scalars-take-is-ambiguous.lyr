@@ -1,0 +1,14 @@
+//! check
+//! error: LYR-SEM0083
+//! since: 5.3.0
+// 05 §12.1: '1' is an 'int', which has no block here, and it fits both scalars that have one.
+import std.core { Add };
+
+struct V { x: int }
+
+extend float32 :: [Add<V>] { type Out = V; fn add(rhs: V): V { return rhs; } }
+extend int8 :: [Add<V>] { type Out = V; fn add(rhs: V): V { return rhs; } }
+
+fn main(): void {
+    let _ = 1 + V { x = 1 };
+}

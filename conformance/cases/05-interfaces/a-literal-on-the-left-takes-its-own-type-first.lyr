@@ -1,0 +1,20 @@
+//! run
+//! stdout:
+//! | 1.0 2.0
+//! since: 5.3.0
+// 05 §12.1: a literal on the left is the scalar of its own type where that one has a fitting
+// conformance ('float' for '2.0'), else it adapts to the one scalar that has.
+import std.io { println };
+import std.core { Add, Sub };
+
+struct V { x: int }
+
+extend float32 :: [Add<V>] { type Out = float32; fn add(rhs: V): float32 { return 0.0; } }
+extend float :: [Add<V>] { type Out = float; fn add(rhs: V): float { return 1.0; } }
+extend float32 :: [Sub<V>] { type Out = float32; fn sub(rhs: V): float32 { return 2.0; } }
+
+fn main(): int {
+    let v = V { x = 1 };
+    println(f"{2.0 + v} {2.0 - v}");
+    return 0;
+}

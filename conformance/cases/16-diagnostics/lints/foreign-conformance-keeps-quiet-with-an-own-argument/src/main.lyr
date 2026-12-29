@@ -1,0 +1,17 @@
+//! check
+//! clean: foreign-conformance
+//! since: 5.3.0
+// 16 §5: a type of the block's own package in the interface's argument, at any depth — no other
+// package can write this block.
+import std.core { Add };
+
+struct Own { x: int }
+
+extend float32 :: [Add<?Own>] {
+    type Out = float32;
+    fn add(rhs: ?Own): float32 { return this; }
+}
+
+fn main(): void {
+    let _ = 1.0 as float32;
+}
