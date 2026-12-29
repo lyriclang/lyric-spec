@@ -426,6 +426,14 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       what C holds (`LYR-SEM0099`). No other value and no other callee takes this step
       (`LYR-SEM0001`).
 
+15. **A type without content.** `type Name;` in an `extern "C"` block declares a C struct of which only
+    the name is known. It stands behind a pointer, `*Name`, `*mut Name` and their optionals, and
+    nowhere else: no value of it is held, and it has no size, no field and no element
+    (`LYR-SEM0099`) — nor in an instance of a generic function, where the size or an element of its
+    pointee would be asked. Two declarations are two types, and a pointer to one stands for a
+    `*void` only (`LYR-SEM0001`). `type` is a word there and no keyword. The name is the C
+    library's, which no naming rule asks about.
+
 ## 4. Exports and libraries
 
 A Lyric function C calls by a symbol, and the library `lyric build --lib` makes of a package for

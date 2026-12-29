@@ -88,7 +88,9 @@ ThrowsClause    = 'throws' [ TypeSet ] .
 
 ExternDecl      = 'extern' STRING_LITERAL ExternFunction .
 ExternBlock     = 'extern' STRING_LITERAL '{' ExternMember { ExternMember } '}' .
-ExternMember    = { Attribute } [ Visibility ] ExternFunction .
+ExternMember    = { Attribute } [ Visibility ] ExternFunction
+                | [ Visibility ] ExternType .
+ExternType      = 'type' IDENTIFIER ';' .
 ExternFunction  = [ 'inline' ] [ 'mut' ] 'fn' Name [ GenericParams ] '(' [ ExternParams ] ')'
                   [ ':' ReturnType ] [ ThrowsClause ] [ '=' STRING_LITERAL ] ';' .
 ExternParams    = '...' | Param { ',' Param } [ ',' [ '...' ] ] .
