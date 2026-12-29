@@ -1,0 +1,9 @@
+//! check
+//! error: LYR-SEM0244
+//! since: 5.3.0
+// 03 §5.3 rule 7.
+fn main(): void {
+    let n = 4;
+    var xs: int[n] = [1, 2, 3, 4];
+    xs[0] = 2;
+}
