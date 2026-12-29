@@ -1,0 +1,14 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | 328350
+// 15 §4 rule 9: a binary optimized for size does what any other does.
+import std.io { println };
+
+fn main(): void {
+    var sum = 0;
+    for (i in 0..100) {
+        sum = sum + i * i;
+    }
+    println(f"{sum}");
+}

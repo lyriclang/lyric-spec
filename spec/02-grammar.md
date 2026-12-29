@@ -58,7 +58,7 @@ TopLevelDecl    = ImportDecl
                 | { Attribute } [ Visibility ] Declaration .
 Visibility      = 'pub' | 'internal' | 'private' .
 Declaration     = FunctionDecl | StructDecl | ClassDecl | EnumDecl | InterfaceDecl | ExtendDecl
-                | GlobalBinding | ConstBinding | TypeAlias | ExternDecl | ExternBlock .
+                | GlobalBinding | ConstBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl | BitsDecl .
 Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
@@ -88,7 +88,9 @@ ThrowsClause    = 'throws' [ TypeSet ] .
 
 ExternDecl      = 'extern' STRING_LITERAL ExternFunction .
 ExternBlock     = 'extern' STRING_LITERAL '{' ExternMember { ExternMember } '}' .
-ExternMember    = { Attribute } [ Visibility ] ExternFunction .
+ExternMember    = { Attribute } [ Visibility ] ExternFunction
+                | [ Visibility ] ExternType .
+ExternType      = 'type' IDENTIFIER ';' .
 ExternFunction  = [ 'inline' ] [ 'mut' ] 'fn' Name [ GenericParams ] '(' [ ExternParams ] ')'
                   [ ':' ReturnType ] [ ThrowsClause ] [ '=' STRING_LITERAL ] ';' .
 ExternParams    = '...' | Param { ',' Param } [ ',' [ '...' ] ] .
@@ -113,6 +115,9 @@ TypeSet         = Type | '[' Type { ',' Type } [ ',' ] ']' .
    function alone ([13](13-abi.md)).
 
 ```ebnf
+UnionDecl       = 'union' Name TypeBody .
+BitsDecl        = 'bits' Name ':' Type '{' { BitField ',' | FunctionDecl } [ BitField ] '}' .
+BitField        = [ Visibility ] Name ':' Type 'at' INT_LITERAL [ '..=' INT_LITERAL ] .
 StructDecl      = 'struct' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 ClassDecl       = 'class' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 Conformances    = Conformance { '&' Conformance } .

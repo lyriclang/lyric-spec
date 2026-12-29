@@ -1,0 +1,20 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3: a generic function asks no size of a type without content.
+extern "C" {
+    type Handle;
+}
+
+fn next<T>(p: *mut T): *mut T {
+    unsafe {
+        return p.offset(1);
+    }
+}
+
+fn use(h: *mut Handle): void {
+    let _ = next(h);
+}
+
+fn main(): void {
+}

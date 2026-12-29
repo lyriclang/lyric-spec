@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0197
+//! since: 5.3.0
+// 03 §9.1 rule 4: every level asks for 'mk<(T, T)>', a type twice as large: past 1000 types it is
+// refused, long before the chain is 128 long.
+fn mk<T>(x: T, n: int): int {
+    if (n == 0) {
+        return 0;
+    }
+    return mk((x, x), n - 1);
+}
+
+fn main(): void {
+    let _ = mk(1, 3);
+}

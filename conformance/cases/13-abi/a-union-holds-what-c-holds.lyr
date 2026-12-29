@@ -1,0 +1,8 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 17: no reference.
+union Text { id: int64, name: string }
+
+fn main(): void {
+}

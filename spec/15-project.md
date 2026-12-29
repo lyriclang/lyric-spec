@@ -40,15 +40,34 @@ in `ProgramTests`.
    (`LYR-PKG0003`).
 5. A package's **programs** are its `src/main.lyr`, whose binary is named after the package
    ([14 §1.2](14-cli.md)), and each `[[bin]]`: `name = "tool"` — a lowercase letter, then
-   letters, digits, `_` and `-` —, its binary's, and `entry = "src/tool.lyr"`, a module of the
+   letters, digits, `_` and `-` —, its binary's, `entry = "src/tool.lyr"`, a module of the
    package under `src/` (`LYR-PKG0002`, as for an entry that is no file and for two programs of
-   one name; another key is `LYR-PKG0003`). Without any program, the package is a library (P2). A
+   one name), and `console`, rule 5a's (another key is `LYR-PKG0003`). Without any program, the package is a library (P2). A
    `[[bin]]` whose name is the package's and whose entry is `src/main.lyr` is that program,
    written out: it adds none. Written twice, it is two programs of one name (`LYR-PKG0002`).
    A package's **root module** is its `src/lib.lyr` ([04 §2](04-modules.md) rule 1a), what
    `import geo { … }` names; it is no program, and a package may hold both.
    `lyric build` builds every program; `run` and `--emit` the one `--bin` names, else
    `src/main.lyr`'s, else the only one — of several, `--bin` names it (`LYR-CLI0007`).
+5a. **`console = false`** (a boolean, `true` where it is not written; anything else is
+   `LYR-PKG0002`) makes the program one that opens no console window. It is a property of the
+   program, so no profile and no flag sets it, and a package's `src/main.lyr` takes it from the
+   `[[bin]]` that writes it out (rule 5). A file given to `build` or `run` that is the entry of a
+   `[[bin]]` is that program.
+
+   It changes something on Windows alone; for every other target the key is accepted and the
+   program is the same. On Windows the program is linked for the window subsystem:
+
+   - Its standard streams are those it was started with. A file or a pipe receives what is
+     written; started from the desktop or from a console, it has none, and what it writes is lost
+     — no operation fails for that.
+   - The report of a panic goes to standard error as for every program. Where standard error
+     leads nowhere, the report is lost, and the program ends with the exit code it has for a
+     panic ([13 §1.5](13-abi.md)).
+   - `lyric run` passes the streams of its own console through to the program and on from it,
+     so `run` shows what a console program would show. `lyric test` builds a program of its own
+     and the key does not reach it.
+
 6. **`toolchain = "5.1"`** — or `">=5.1"` — in `[package]` is the least toolchain that builds the
    package ([11 P12](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/11-werkzeuge-interop.md)): a toolchain below what any package of the program asks
    for refuses the program (`LYR-PKG0009`, exit 2, [14 §1.3](14-cli.md)), a development build of
@@ -180,9 +199,10 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    and none inherits from itself (`LYR-PKG0002`). Only the root manifest's profiles count: the
    program is built one way. `out/<profile>/` is named after the profile
    ([14 §1.2](14-cli.md)).
-2. A profile sets **fields**: `opt`, the C optimization level from 0 to 3; `debugInfo`, `lto`,
+2. A profile sets **fields**: `opt`, the C optimization level from 0 to 3 or, from 5.3, `"size"`
+   (rule 9); `debugInfo`, `lto`,
    `denyWarnings`, `overflowChecks`, `fastMath`, each `true` or `false`; `gc`, `"immix"` or
-   `"boehm"`; and `runtime`, `"static"` or `"shared"` (`LYR-PKG0002` for another type or value,
+   `"boehm"`; `runtime`, `"static"` or `"shared"`; and, from 5.3, `targetCpu`, a string (rule 8) (`LYR-PKG0002` for another type or value,
    `LYR-PKG0003` for another key). A field a
    profile does not set is the one it inherits — as the manifest has that profile. The built-in
    ones: `debug` `opt = 0`, `release` `opt = 2`, the sanitizers' `opt = 1`; all four with
@@ -207,6 +227,24 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    `--gc boehm`, warns (`LYR-PKG0013`, the lint `deprecated-setting`, [16 §5](16-diagnostics.md#5-lints))
    and goes on. The next major version has the built-in
    collector alone.
+8. **`targetCpu`** (from 5.3) is the CPU the program may assume: `"baseline"`, what every machine of
+   the target has, which is the default; or `"x86-64-v2"`, `"x86-64-v3"` or `"x86-64-v4"`, a level
+   of x86-64 as its psABI defines them. `--target-cpu` takes these and `native`, the CPU of the
+   machine that builds; a profile does not (`LYR-PKG0002`), since a manifest is built on other
+   machines too. The program, the native parts and the runtime are compiled for it. A level for a
+   target that is not x86-64, and `native` for a target other than the machine's own, are refused
+   (`LYR-CLI0003`). A program built for more than the baseline of x86-64 asks its CPU before its
+   code and the constructors of its native parts run — a constructor that names a priority of its
+   own aside —, and where the CPU lacks the level it ends with exit status 101 and a message on
+   standard error that names what it was built for; for `native` it asks for the level of the
+   machine that built it. A shared library asks when it is loaded, and where the CPU lacks the
+   level it ends the process that loads it, the same way. A static library asks nothing: what links
+   it does. The level changes what a program costs, not what it computes: no multiply and add is
+   fused on its account ([03 §1.6](03-types.md)).
+9. **`opt = "size"`** (from 5.3) has the C compiler optimize for a small binary instead of a fast
+   one — the program, the native parts and the runtime. What a program does is the same. There is
+   no switch that strips a binary — `debugInfo = false` leaves the debug information out — and none
+   that chooses what a panic does.
 
 ## 5. The native part
 
