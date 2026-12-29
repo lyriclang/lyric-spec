@@ -1,0 +1,17 @@
+//! check
+//! error: LYR-SEM0001
+//! since: 5.3.0
+// 05 §6 rule 4: the answer of 'a.add(b)' is the place's type, on a field as on a variable.
+import std.core { Add };
+
+struct W :: Add {
+    x: int,
+    fn add(rhs: W): int { return this.x + rhs.x; }
+}
+
+struct Box { var w: W }
+
+fn main(): void {
+    var box = Box { w = W { x = 1 } };
+    box.w += W { x = 2 };
+}
