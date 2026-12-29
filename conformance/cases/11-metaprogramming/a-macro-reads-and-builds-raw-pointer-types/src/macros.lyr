@@ -1,0 +1,27 @@
+// 11 §5: a raw pointer type is 'Type.Pointer', with what it points at and whether it writes.
+import std.io { println };
+import std.syntax { Decl, FnDecl, Stmt, error };
+
+/// A declaration through 'quote' with a pointer type in it.
+pub macro nothing(): Stmt[] {
+    return quote {
+        let p: ?*mut int32 = null;
+        if (p == null) {
+            println("null");
+        }
+    };
+}
+
+/// Prints what it reads off each pointer parameter.
+pub macro Seen(target: FnDecl): Decl {
+    for (param in target.params) {
+        if (let .Pointer(inner, writes, _) = param.type) {
+            if (writes && inner.value.toSource() != "uint8") {
+                error(param.span, "the writing pointer is not at 'uint8'");
+            }
+        } else {
+            error(param.span, "no pointer: " + param.type.toSource());
+        }
+    }
+    return Decl.Fn(target);
+}

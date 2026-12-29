@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0233
+//! since: 5.3.0
+// 13 §3 rule 14: an address a Lyric function takes is unsafe.
+fn take(p: *mut int): void {}
+
+fn open(): void {
+    var x = 0;
+    take(&x);
+}
+
+fn main(): void {
+}

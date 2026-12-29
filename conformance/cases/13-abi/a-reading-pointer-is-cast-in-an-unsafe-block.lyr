@@ -1,0 +1,10 @@
+//! check
+//! error: LYR-SEM0233
+//! since: 5.3.0
+// 13 §3 rule 14: 'as *mut T' stands in an 'unsafe' block.
+fn open(p: *int): void {
+    let q = p as *mut int;
+}
+
+fn main(): void {
+}

@@ -148,8 +148,9 @@ AssociatedType  = 'type' Name [ '::' Bounds ] [ '=' Type ] ';' .
 ## 3. Types
 
 ```ebnf
-Type            = { '?' | '??' } TypeCore [ 'throws' [ TypeSet ] ] .
-ReturnType      = { '?' | '??' } TypeCore .
+Type            = { TypePrefix } TypeCore [ 'throws' [ TypeSet ] ] .
+ReturnType      = { TypePrefix } TypeCore .
+TypePrefix      = '?' | '??' | '*' [ 'mut' ] .
 TypeCore        = TypeAtom [ '.' '[' IDENTIFIER ']' ] { '[' [ INT_LITERAL | Path ] ']' } .
 TypeAtom        = Path [ TypeArgs ]
                 | FunctionType
@@ -168,7 +169,10 @@ TupleElement    = [ IDENTIFIER ':' ] Type .
 
 1. `?` makes an optional of what follows it with its suffixes: `?T[]` is an optional array, an
    array of optionals is `(?T)[]`; `??T` is an optional of an optional ([03 §3](03-types.md)).
-   `T[]` is an array, `T[4]` an inline array of four.
+   `T[]` is an array, `T[4]` an inline array of four. `*T` and `*mut T`, the raw pointer types of
+   [13 §3 rule 14](13-abi.md), bind as `?` does: `*uint8[16]` is a pointer to an array,
+   `(*uint8)[16]` an array of pointers, and `?*T` a pointer that may be null. A `*` begins a type
+   only where a type stands; in an expression it multiplies, as before.
 2. A function type reaches as far right as it can: `fn(int) -> void[]` returns `void[]`, and an
    array of functions is `(fn(int) -> void)[]`.
 3. `throws` after a type is the type's own only where a type stands for a value — a field, a
@@ -283,7 +287,7 @@ Shift           = Additive { ( '<<' | '>>' ) Additive } .
 Additive        = Multiplicative { ( '+' | '-' | '+%' | '-%' ) Multiplicative } .
 Multiplicative  = Cast { ( '*' | '/' | '%' | '*%' ) Cast } .
 Cast            = Prefix { 'as' Type } .
-Prefix          = ( '!' | '-' | '~' | '++' | '--' | '^' | 'try' | 'throw' ) Prefix
+Prefix          = ( '!' | '-' | '~' | '++' | '--' | '^' | '&' | 'try' | 'throw' ) Prefix
                 | 'comptime' ( ValueBlock | Prefix )
                 | 'comptime' 'if' '(' Expr ')' Expr 'else' Expr
                 | Postfix .

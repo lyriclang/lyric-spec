@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0001
+//! since: 5.3.0
+// 13 §3 rule 14: a '*T' stands where a '*void' is, and that one is not a '*mut void'.
+fn open(p: *int): void {
+    let v: *void = p;
+    let q: *mut void = v;
+}
+
+fn main(): void {
+}
