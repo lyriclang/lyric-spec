@@ -61,10 +61,9 @@ in `ProgramTests`.
    - Its standard streams are those it was started with. A file or a pipe receives what is
      written; started from the desktop or from a console, it has none, and what it writes is lost
      — no operation fails for that.
-   - A panic, and a fault the runtime reports as one does, goes to standard error as for every
-     program. Where standard error leads nowhere, the report's first lines are shown in a window
-     before the program ends; the other threads run on until the window is closed. No window
-     opens where a host has set a panic hook, or in a library.
+   - The report of a panic goes to standard error as for every program. Where standard error
+     leads nowhere, the report is lost, and the program ends with the exit code it has for a
+     panic ([13 §1.5](13-abi.md)).
    - `lyric run` passes the streams of its own console through to the program and on from it,
      so `run` shows what a console program would show. `lyric test` builds a program of its own
      and the key does not reach it.
