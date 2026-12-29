@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0245
+//! since: 5.3.0
+// 03 §9.5 rule 2: a value parameter takes a value.
+struct Ring<const N: int> {
+    items: int[N],
+}
+
+fn main(): void {
+    let r: ?Ring<int> = null;
+}

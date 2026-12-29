@@ -100,7 +100,8 @@ ConstBinding    = 'const' IDENTIFIER [ ':' Type ] [ '=' Expr ] ';' .
 TypeAlias       = 'type' Name [ GenericParams ] '=' Type ';' .
 
 GenericParams   = '<' GenericParam { ',' GenericParam } [ ',' ] '>' .
-GenericParam    = IDENTIFIER [ '::' Bounds ] [ '=' Type ] .
+GenericParam    = IDENTIFIER [ '::' Bounds ] [ '=' Type ]
+                | 'const' IDENTIFIER ':' Type .
 Bounds          = Bound { '&' Bound } .
 Bound           = Type | '[' Type [ ',' ] ']' .
 TypeSet         = Type | '[' Type { ',' Type } [ ',' ] ']' .
@@ -164,7 +165,8 @@ TypeAtom        = Path [ TypeArgs ]
                 | TupleType
                 | Splice .
 TypeArgs        = '<' TypeArg { ',' TypeArg } [ ',' ] '>' .
-TypeArg         = [ IDENTIFIER '=' ] Type .
+TypeArg         = [ IDENTIFIER '=' ] Type
+                | INT_LITERAL .
 FunctionType    = 'fn' '(' [ FnTypeParam { ',' FnTypeParam } [ ',' ] ] ')' '->' ReturnType
                   [ 'throws' [ ReturnType | '[' Type { ',' Type } [ ',' ] ']' ] ] .
 FnTypeParam     = [ '&' ] Type .
