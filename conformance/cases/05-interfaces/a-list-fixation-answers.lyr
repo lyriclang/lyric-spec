@@ -1,5 +1,6 @@
 //! run
-//! stdout: 3
+//! stdout:
+//! | 3
 //! since: 5.3.0
 // 05 §8 rule 3: a fixation in a conformance list answers, 'type Out' is not needed.
 import std.io { println };
