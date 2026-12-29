@@ -539,8 +539,8 @@ Elements in a row: behind a reference, through a view, or as a value
    the same — `{x.toBytesLE()}`, and a width pads it. Wherever it lies: `names.show()` on an array
    in a frame is its own member, not a view's (M8c S16).
 7. A **length may name a constant** ([11 §2.1](11-metaprogramming.md#21-const)): `int[size]`,
-   `int[Frame.size]`. The name means what it means in an
-   expression at that place: a nearer name that is no constant is refused (`LYR-SEM0244`). The type is the one the number gives — `int[size]` with `size` of 4 is
+   `int[Frame.size]`. The name means what it means in an expression at that place: a nearer name
+   that is no constant is refused (`LYR-SEM0244`). The type is the one the number gives — `int[size]` with `size` of 4 is
    `int[4]`. A constant of a module or a type may be computed by anything its evaluation allows
    ([11 §2.1](11-metaprogramming.md#21-const) rule 1); one declared in a block names a length only
    where its value is written as a number, as `-`, `+`, `-`, `*`, `/`, `%`, `<<` or `>>` over
@@ -913,11 +913,13 @@ Type parameters, their inference, and what an instance is
    ([11 §2.1](11-metaprogramming.md)) or a value parameter of the surrounding declaration,
    written where a type argument stands: `Vec<float32, 8>`, `zeros<width>()`. A call and an
    initializer infer it where they leave it out: from an argument's generic type, from the
-   length of an inline array, `T[N]`, and by counting the elements of an array literal. A value where a type is taken, and a type where a value is taken,
-   are errors (`LYR-SEM0245`).
+   length of an inline array, `T[N]`, and by counting the elements of an array literal. A value
+   where a type is taken, and a type where a value is taken, are errors (`LYR-SEM0245`).
 3. Inside the declaration `N` is a value of type `int`, and `T[N]` is the inline array of `N`
    elements. `N` is no type. A parameter that is the length of an inline array takes a positive
-   number (`LYR-SEM0245`).
+   number, and so does one whose value is handed on to such a parameter, through any number of
+   declarations and modules. The error is said where the number or the constant is written
+   (`LYR-SEM0245`).
 4. Two instances are the same instance where their values are equal, however the argument is
    written: `Ring<4>` and `Ring<four>` with `const four = 4` are one type.
 
