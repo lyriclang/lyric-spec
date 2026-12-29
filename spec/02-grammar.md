@@ -116,8 +116,8 @@ TypeSet         = Type | '[' Type { ',' Type } [ ',' ] ']' .
 
 ```ebnf
 UnionDecl       = 'union' Name TypeBody .
-BitsDecl        = 'bits' Name ':' Type '{' { BitField ',' | FunctionDecl } '}' .
-BitField        = [ Visibility ] Name ':' Type 'at' INTEGER [ '..=' INTEGER ] .
+BitsDecl        = 'bits' Name ':' Type '{' { BitField ',' | FunctionDecl } [ BitField ] '}' .
+BitField        = [ Visibility ] Name ':' Type 'at' INT_LITERAL [ '..=' INT_LITERAL ] .
 StructDecl      = 'struct' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 ClassDecl       = 'class' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 Conformances    = Conformance { '&' Conformance } .
