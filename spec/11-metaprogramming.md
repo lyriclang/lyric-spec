@@ -161,6 +161,16 @@ the error paths — in the toolchain's own tests (`tests/Lyric5.Tests`, `Comptim
    its site may reach the world or exceed the budget without an error, as unreached code may
    panic —, and the program carries nothing of it. The standard library's tables cost a build
    only where it reads them.
+11. **`comptime assert(c, "text");`** asks while compiling (since 5.3.0): `c` is a site of type
+    `bool`, and one that is `false` is an error (`LYR-CT0008`) with the text. It is a statement, a
+    member of a struct, a class or an enum, and a declaration of a module — no expression —, and
+    takes both arguments, the text a string literal (`LYR-PAR0068`). `comptime assert(…)` is this
+    and never a call of the function `assert` at compile time. Where `c` names a type parameter or
+    a value parameter it is asked **once for each instance** the program makes — of the function or
+    the method it stands in, or of the type whose member it is, whether or not a method of that
+    instance is called. The report then names the values of the parameters `c` names, stands where
+    the outermost instance is asked for and lists the instances from there. An instance nothing
+    asks for is not checked; a condition that names no parameter is asked once.
 
 ### 2.1 `const`
 

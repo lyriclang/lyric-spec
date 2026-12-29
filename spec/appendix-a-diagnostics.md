@@ -100,6 +100,7 @@ The parser's. A declaration that does not parse reports these and nothing that f
 | LYR-PAR0065 | E | [16-diagnostics](16-diagnostics.md) | a 'continue', 'break' or 'return' where a value stands | A jump stands where an expression is wanted — a match arm, a branch of an `if` expression —; it is a statement and goes in a block, `=> { continue; }`. |
 | LYR-PAR0066 | E | [05-interfaces](05-interfaces.md) | several interfaces after '::' in a list | Several interfaces follow `::` — of a struct, class, enum, interface or extend block, of a type parameter's constraint or of an associated type's bound — as a list, `[I, J]` or `I, J`. Several are joined with `&`: `:: I & J`. |
 | LYR-PAR0067 | E | [13-abi](13-abi.md) | an 'unsafe' block where a value stands | `unsafe { … }` stands where an expression is wanted — after `=`, after `return`, as an argument —; it is a statement and gives no value. |
+| LYR-PAR0068 | E | [11-metaprogramming](11-metaprogramming.md) | a 'comptime assert' written another way | `comptime assert` takes a condition and a text, the text a string literal, in parentheses, and ends with `;`. |
 
 ## A.3 RES — Names and modules
 
@@ -426,6 +427,7 @@ The evaluation of `comptime`, a macro or a synthesis at build time.
 | LYR-CT0005 | E | [11-metaprogramming](11-metaprogramming.md) | a form that does not run at compile time yet | Code run at compile time reaches something the compile-time interpreter does not run: a coroutine (a generator, `sequence { }`, a task), a native function without a compile-time implementation, a float parsed from text, or a syntax form `std.syntax` has no form for. |
 | LYR-CT0006 | E | [11-metaprogramming](11-metaprogramming.md) | a use of a declaration the build leaves out | Code that is built for this target uses a declaration whose `@When` condition is false for it, so the declaration is not built. |
 | LYR-CT0007 | E | [11-metaprogramming](11-metaprogramming.md) | a macro expansion that does not end | The expansion of macro sites does not finish: after 32 rounds a macro's result still holds a site, or every macro still to be expanded waits for a module whose own sites wait for it. |
+| LYR-CT0008 | E | [11-metaprogramming](11-metaprogramming.md) | an assertion of the translation that does not hold | The condition of a `comptime assert` is `false`: for the program, or for the instance the report names. |
 
 ## A.8 CG — Code generation
 
