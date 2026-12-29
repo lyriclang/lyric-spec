@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0128
+//! since: 5.3.0
+// 05 §8 rule 4: two bounds of one interface that answer apart leave 'T.Out' ambiguous.
+import std.core { Mul };
+
+struct Meters { n: float }
+struct Area { n: float }
+
+extend Meters :: [Mul<Meters>] { type Out = Area; fn mul(o: Meters): Area { return Area { n = this.n * o.n }; } }
+extend Meters :: [Mul<float>] { type Out = Meters; fn mul(s: float): Meters { return Meters { n = this.n * s }; } }
+
+fn twice<T :: Mul<float> & Mul<T>>(a: T): T.Out { return a * 2.0; }
+
+fn main(): void {}
