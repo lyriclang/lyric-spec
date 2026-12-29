@@ -785,6 +785,10 @@ Type parameters, their inference, and what an instance is
    last — `fn grow<T>(x: T, n: int)` that calls `grow(W<T> { v = x }, n - 1)` asks for
    `grow<W<T>>` at every level and is refused, whatever `n` is at run time; a program that asks
    for more than 500 000 instances is refused alike, whether they end or not.
+   A type argument is bounded too, with the same code: it is written with at most 1000 types —
+   `(int, Box<string>)` is four: the tuple, `int`, `Box` and `string` — and no type in it stands
+   more than 200 deep. A type that doubles with every instance, `mk<(T, T)>`, passes the first
+   long before the chain is 128 long.
 5. A type parameter may carry a **default** (T18): `interface Add<Rhs = Self> { … }`,
    `class Map<K, V, H = DefaultHasher>`. A use that writes fewer arguments takes the defaults
    for the trailing ones, resolved where the type is declared — `Self` there is the conforming

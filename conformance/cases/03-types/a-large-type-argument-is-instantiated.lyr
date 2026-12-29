@@ -1,0 +1,32 @@
+//! run
+//! stdout:
+//! | 1 2
+//! since: 5.3.0
+// 03 §9.1 rule 4: a type argument of 511 types, nine deep, is within the bounds.
+import std.io { println };
+
+type A = (int, int);
+type B = (A, A);
+type C = (B, B);
+type D = (C, C);
+type E = (D, D);
+type F = (E, E);
+type G = (F, F);
+type H = (G, G);
+
+fn keep<T>(x: T): T {
+    return x;
+}
+
+fn main(): void {
+    let a: A = (1, 2);
+    let b: B = (a, a);
+    let c: C = (b, b);
+    let d: D = (c, c);
+    let e: E = (d, d);
+    let f: F = (e, e);
+    let g: G = (f, f);
+    let h: H = (g, g);
+    let kept = keep(h);
+    println(f"{kept.0.0.0.0.0.0.0.0} {kept.1.1.1.1.1.1.1.1}");
+}
