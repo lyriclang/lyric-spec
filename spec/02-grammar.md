@@ -58,7 +58,7 @@ TopLevelDecl    = ImportDecl
                 | { Attribute } [ Visibility ] Declaration .
 Visibility      = 'pub' | 'internal' | 'private' .
 Declaration     = FunctionDecl | StructDecl | ClassDecl | EnumDecl | InterfaceDecl | ExtendDecl
-                | GlobalBinding | TypeAlias | ExternDecl | ExternBlock .
+                | GlobalBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl .
 Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
@@ -113,6 +113,7 @@ TypeSet         = Type | '[' Type { ',' Type } [ ',' ] ']' .
    function alone ([13](13-abi.md)).
 
 ```ebnf
+UnionDecl       = 'union' Name TypeBody .
 StructDecl      = 'struct' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 ClassDecl       = 'class' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 Conformances    = Conformance { '&' Conformance } .

@@ -445,6 +445,16 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     place to point at: `&`, a `&` argument and a `mut fn` on it are refused (`LYR-SEM0156`,
     `LYR-SEM0019` for the call).
 
+17. **Unions.** `union Name { … }` declares fields that share one storage, laid out and passed as C's
+    union; `union` is a word at the start of a declaration and no keyword. Its body holds fields and
+    methods. It has no type parameters, lists no interfaces, is not `@Packed`, has at least one
+    field, gives none a default, and each field is what C holds (`LYR-SEM0099`). A value is written
+    with exactly one field (`LYR-SEM0106`). A field is written through a place that may be written,
+    with or without `var`; reading one — a compound assignment reads too — is done in an `unsafe`
+    block (`LYR-SEM0233`): nothing records which field was written. No member of the derivable
+    interfaces is written for a union, `with` does not copy one (`LYR-SEM0116`), and no union is
+    evaluated at compile time (`LYR-CT0005`).
+
 ## 4. Exports and libraries
 
 A Lyric function C calls by a symbol, and the library `lyric build --lib` makes of a package for
