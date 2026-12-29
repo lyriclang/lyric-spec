@@ -911,8 +911,9 @@ Type parameters, their inference, and what an instance is
    a value parameter has no constraint and no default (`LYR-SEM0245`).
 2. Its **argument** is an integer literal without a suffix, the name of a `const`
    ([11 §2.1](11-metaprogramming.md)) or a value parameter of the surrounding declaration,
-   written where a type argument stands: `Vec<float32, 8>`, `zeros<width>()`. It is written;
-   a call does not infer it. A value where a type is taken, and a type where a value is taken,
+   written where a type argument stands: `Vec<float32, 8>`, `zeros<width>()`. A call and an
+   initializer infer it where they leave it out: from an argument's generic type, from the
+   length of an inline array, `T[N]`, and by counting the elements of an array literal. A value where a type is taken, and a type where a value is taken,
    are errors (`LYR-SEM0245`).
 3. Inside the declaration `N` is a value of type `int`, and `T[N]` is the inline array of `N`
    elements. `N` is no type. A parameter that is the length of an inline array takes a positive
