@@ -168,6 +168,12 @@ left to right everywhere, the target before the value).
    (§3 rule 1).
 2. `a && b` evaluates `b` only when `a` is `true`, `a || b` only when `a` is `false`, `a ?? b` only
    when `a` is `null` (§2 rule 3).
+3. **What is evaluated first is the value it was then.** A value read from a place — a receiver, an
+   operand, an argument, a part of a literal, a returned value — is what the place held when it was
+   read: what is evaluated after it, or a `defer`, writing that place does not change it
+   (`box.v + box.change()` adds to the old `box.v`). This holds for every type that is a value
+   ([03 §2.1](03-types.md)): a struct, a tuple, an enum, an inline array, an optional of one. The
+   receiver of a `mut fn` and a place argument ([03 §2.3a](03-types.md)) are the place itself.
 
 ## 6. `++` and `--`
 
