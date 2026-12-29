@@ -439,8 +439,9 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
 15. **A type without content.** `type Name;` in an `extern "C"` block declares a C struct of which only
     the name is known. It stands behind a pointer, `*Name`, `*mut Name` and their optionals, and
     nowhere else: no value of it is held, and it has no size, no field and no element
-    (`LYR-SEM0099`) — nor in an instance of a generic function, where the size or an element of its
-    pointee would be asked. `p.cast<Name>()` on a raw pointer may name it: a
+    (`LYR-SEM0099`) — nor in an instance of a generic function that would
+    hold one, ask its size or reach an element: such a call is refused where it is written.
+    `p.cast<Name>()` on a raw pointer may name it: a
     pointer is what it makes. Two declarations are two types, and a pointer to one stands for a
     `*void` only (`LYR-SEM0001`). `type` is a word there and no keyword. The name is the C
     library's, which no naming rule asks about.

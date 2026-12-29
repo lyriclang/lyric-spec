@@ -1,0 +1,18 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 15: the parameter is inferred as the type, and the body would hold a value of it.
+extern "C" {
+    type File;
+    fn get(): *mut File;
+}
+
+fn keep<T>(p: *mut T): void {
+    unsafe {
+        let v = p[0];
+    }
+}
+
+fn main(): void {
+    keep(get());
+}
