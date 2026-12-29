@@ -19,7 +19,7 @@
 ## What is not promised
 
 6. The wording of messages (their codes are promised), the form of a backtrace, the style `fmt` writes, the bytecode
-   (a file of another version is refused and compiled again), the order in which tasks interleave, and the fuel an
+   (a file of another version is refused and compiled again), what `lyric-script asm` writes, the order in which tasks interleave, and the fuel an
    operation costs.
 
 ## For a host

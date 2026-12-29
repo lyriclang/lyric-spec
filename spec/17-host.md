@@ -23,10 +23,10 @@
 
 ## Rights at a terminal
 
-2. **The class `clock` and the trust list** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md), changed 2026-12-10;
-   [15 C8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This changes rule 1 where the two differ.
+2. **The class `clock` and the trust list** ([01 S1, S4](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/01-host-sicherheit.md);
+   [15 C8](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)).
    1. **`clock`** is a class of its own: the clock and unseeded randomness. `std.time`,
-      `std.random.system` and `std.crypto.system` ask for it, no longer for `os`, which keeps the environment, signals,
+      `std.random.system` and `std.crypto.system` ask for it; `os` keeps the environment, signals,
       the working directory and what names the machine. A run from the command line holds
       `clock` without being given it and never asks for it; an embedded instance holds it only
       where its host gives it. Determinism from the rights is unchanged.

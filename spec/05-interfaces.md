@@ -145,7 +145,8 @@
    its members and conformances to that instance alone, checked at it — another instance has
    none of them (`LYS-SEM0012`), and one whose template conforms already, unconditionally or
    on a condition the instance meets, conforms at a second site (`LYS-SEM0133`). A parameter
-   only the conformance names is rule 23's; the other shapes of rule 6 with the collections.
+   only the conformance names is rule 23's. Of the other shapes of §13 rule 6, rule 3 has a function type's, an
+   optional's and a tuple's; a coroutine's is Lyric 5's.
 13. **One method set and the qualified call** (§3 rules 1–3, §4): a type's own member answers
    every conformance's member of its name; two defaults of one name from two interfaces, which the
    type does not write itself, are refused at its declaration (`LYS-SEM0043`) — it writes the

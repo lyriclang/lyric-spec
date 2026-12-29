@@ -12,7 +12,7 @@
    default; `description`, `license` and `repository` are strings, `authors` an array of strings
    (`LYS-PKG0002`). A key or section the manifest does not take is refused (`LYS-PKG0003`).
    `[lints]` is not in 1.0
-   (`LYS-NYI0001`).
+   (`LYS-PKG0003`).
 2. **The package of a program** ([07 Path](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); Lyric 5 04 §2 rules 1, 1a, 3). A program is a
    package's where the nearest `lyric-script.toml` above its entry has the entry under its
    `src/`; `lyric-script run` and `check` without a file, in a package's folder, take its

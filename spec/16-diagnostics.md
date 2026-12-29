@@ -7,8 +7,7 @@
 1. **Codes** carry the prefix `LYS-`; the catalogue is `diagnostics.toml` in lyric-script
    ([12](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/12-stdlib-und-werkzeuge.md)). In each area that Lyric 5 has as well — `LEX`, `PAR`, `SEM`, `RT` — a code means
    what Lyric 5's code of the same number means, whatever its number; Lyric-Script's own codes
-   start at **0900**, beyond the numbers Lyric 5 uses (its `SEM` codes reach 0239). `LYS-NYI0001` names a form a later milestone builds and leaves the
-   toolchain before 1.0.
+   start at **0900**, beyond the numbers Lyric 5 uses (its `SEM` codes reach 0239).
 2. **The text form** is Lyric 5's: `severity[CODE]: message`, the place as `--> file:line:column`
    with the column in characters, the line with the span marked under it (a tab drawn as four
    spaces), and `= help: …` where the finding has a short answer.

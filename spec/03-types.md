@@ -21,8 +21,7 @@
    value the function runs it and gives none, `fn say(s: string) = println(s)`. A function whose type
    depends on itself through its own body is refused until the type is written (`LYS-SEM0010`).
 5. A code means what Lyric 5's `LYR-SEM` code of the same number means; Lyric-Script's own
-   codes start at 0900 (§16). `LYS-NYI0001` names a form a later milestone of the
-   plan builds; it leaves the toolchain before 1.0.
+   codes start at 0900 (§16).
 
 ## Optionals, tuples, enums, functions, generics
 

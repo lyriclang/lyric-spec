@@ -81,7 +81,7 @@
 
 ## Statements and `main`
 
-16. **Statements, then `main`** ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md), changed 2026-12-10; [15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This
+16. **Statements, then `main`** ([07 Top](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md); [15 C1](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). This
     replaces rule 15's second and third sentence: an entry that holds statements and `fn main`
     runs its bindings and statements first and `main` after them; `LYS-SEM0906` is retired. The
     entry's `main` returns `void` or `int`, and it may take parameters — those of

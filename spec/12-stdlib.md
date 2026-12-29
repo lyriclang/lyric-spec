@@ -476,7 +476,7 @@
     open; while one is open, a run whose tasks all wait waits for a signal. A signal comes in while the
     script's tasks wait or switch: a task that computes on without either holds it back. `KILL`, `STOP` and the
     faults never come, and on Windows only `Interrupt` and `Terminate` do.
-29. **`std.time`** (Lyric 5 12 §Time rules 1–4), of the right `os`. **`Duration`** is the prelude's, so that a script waits without an import; `std.time` gives it the rest of Lyric 5's: `+` and `-`
+29. **`std.time`** (Lyric 5 12 §Time rules 1–4), of the right `clock`. **`Duration`** is the prelude's, so that a script waits without an import; `std.time` gives it the rest of Lyric 5's: `+` and `-`
     with a `Duration`, `*` and `/` with an `int`, an overflow panicking (`LYS-RT0002`) and a division by zero
     too, `asSecsFloat()`, the order, the hash, zero as its default, **Go's text** and **`Duration.parse`** of
     Go's form, all as Lyric 5 says. They are there where a module of the program imports `std.time`.
@@ -512,7 +512,7 @@
     A `DateTime` keeps its zone: `zone()`, `zoneInfo()`, `withZone(zone)`, `plusDays(n)` at the offset then
     in force. A zone of rules answers for the moments an `Instant` reaches: a local time in one beyond them,
     or within a day of their ends, panics with an overflow (`LYS-RT0002`), where Lyric 5, whose rules count
-    seconds, reads on. Loading a zone takes `std.time`'s right, `os`.
+    seconds, reads on. Loading a zone takes `std.time`'s right, `clock`.
 32. **The patterns** (Lyric 5 12 §Time, the zones, rule 3), in `std.time`, in Script. **`dateTime.
     format(pattern)`** writes the fields of UTS #35 as Lyric 5 writes them, English names, `'…'` as it is, `''`
     a quote; a letter the pattern does not know or a quote not closed is the `TimeError` Lyric 5 throws, its
