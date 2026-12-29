@@ -419,7 +419,9 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       `Index<K>` keeps what its `p[k]` means.
     - `&x` is the address of the place `x` where a pointer type is expected: a `*mut T` where one
       that writes is, of a place that may be written, and a `*T` of any place — a `let`, a
-      parameter — where reading is asked (`LYR-SEM0156`); `x` is what C holds (`LYR-SEM0099`). As
+      parameter — where reading is asked (`LYR-SEM0156`); `x` is what C holds (`LYR-SEM0099`). A
+      `const` is a value of the translation and no place: `&x` of it, or of a part of it, is
+      `LYR-SEM0156`. As
       the argument of a C function's pointer parameter it stands as it is, good for the call. It
       stands elsewhere in an `unsafe` block only: handed to a Lyric function (`LYR-SEM0233`), and
       as a value of its own, where outside one it is `LYR-PAR0054`, as it is where no pointer type
@@ -428,7 +430,9 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       may stand — any where the pointee is `void` —, and a `StringView` where a `*uint8` is: C gets
       the address of the first element, for the call, aligned for the pointee, and an empty one an
       address all the same, never null — a `?*T` too. An inline array handed to a `*mut T` is a
-      place that may be written (`LYR-SEM0156`), and C writes it where it lies. The elements are
+      place that may be written (`LYR-SEM0156`), and C writes it where it lies. An array, a view or
+      an inline array of a `const` stands for a `*T` and not for a `*mut T` (`LYR-SEM0156`): what C
+      wrote would be lost. The elements are
       what C holds (`LYR-SEM0099`). No other value and no other callee takes this step
       (`LYR-SEM0001`).
 

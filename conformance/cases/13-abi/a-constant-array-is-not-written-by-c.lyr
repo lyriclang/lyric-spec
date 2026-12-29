@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0156
+//! since: 5.3.0
+// 13 §3 rule 14: nothing C writes there would be kept.
+extern "C" {
+    fn fill(p: *mut int32, n: int): void;
+}
+
+const XS: int32[] = [1, 2, 3];
+
+fn main(): void {
+    fill(XS, XS.length);
+}
