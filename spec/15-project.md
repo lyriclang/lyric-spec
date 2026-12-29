@@ -209,16 +209,19 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    and goes on. The next major version has the built-in
    collector alone.
 8. **`targetCpu`** (from 5.3) is the CPU the program may assume: `"baseline"`, what every machine of
-   the target has, which is the default; `"x86-64-v2"`, `"x86-64-v3"` or `"x86-64-v4"`, a level of
-   x86-64 as its psABI defines them; or `"native"`, the CPU of the machine that builds. The program,
-   the native parts and the runtime are compiled for it. A level for a target that is not x86-64,
-   and `"native"` for a target other than the machine's own, are refused (`LYR-CLI0003`). A program
-   built for more than the baseline of x86-64 asks its CPU before anything of it runs, and where
-   the CPU lacks the level it ends with exit status 101 and a message on standard error that names
-   what it was built for; for `"native"` it asks for the level of the machine that built it. A
-   static library asks nothing: what links it does. The level changes what a program costs, not
-   what it computes: no multiply and add is fused on its account
-   ([03 §1.6](03-types.md)).
+   the target has, which is the default; or `"x86-64-v2"`, `"x86-64-v3"` or `"x86-64-v4"`, a level
+   of x86-64 as its psABI defines them. `--target-cpu` takes these and `native`, the CPU of the
+   machine that builds; a profile does not (`LYR-PKG0002`), since a manifest is built on other
+   machines too. The program, the native parts and the runtime are compiled for it. A level for a
+   target that is not x86-64, and `native` for a target other than the machine's own, are refused
+   (`LYR-CLI0003`). A program built for more than the baseline of x86-64 asks its CPU before its
+   code and the constructors of its native parts run — a constructor that names a priority of its
+   own aside —, and where the CPU lacks the level it ends with exit status 101 and a message on
+   standard error that names what it was built for; for `native` it asks for the level of the
+   machine that built it. A shared library asks when it is loaded, and where the CPU lacks the
+   level it ends the process that loads it, the same way. A static library asks nothing: what links
+   it does. The level changes what a program costs, not what it computes: no multiply and add is
+   fused on its account ([03 §1.6](03-types.md)).
 9. **`opt = "size"`** (from 5.3) has the C compiler optimize for a small binary instead of a fast
    one — the program, the native parts and the runtime. What a program does is the same. There is
    no switch that strips a binary — `debugInfo = false` leaves the debug information out — and none
