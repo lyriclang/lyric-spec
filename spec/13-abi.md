@@ -461,7 +461,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     field, gives none a default, and each field is what C holds (`LYR-SEM0099`). A value is written
     with exactly one field (`LYR-SEM0106`). A field is written through a place that may be written,
     with or without `var`; reading one — a compound assignment reads too — is done in an `unsafe`
-    block (`LYR-SEM0233`): nothing records which field was written. No member of the derivable
+    block (`LYR-SEM0233`): nothing records which field was written. Its `Debug` is `Name { .. }`, so that
+    a struct holding one has one. No member of the derivable
     interfaces is written for a union, `with` does not copy one (`LYR-SEM0116`), and no union is
     evaluated at compile time (`LYR-CT0005`).
 
@@ -477,7 +478,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
     a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
     A field has no address (`LYR-SEM0156`), `with` and a pattern do not take a `bits` value apart
-    (`LYR-SEM0116`, `LYR-SEM0031`), and no member of the derivable interfaces is written.
+    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` is `Name(n)`, `n` the integer; no member of the other
+    derivable interfaces is written.
 
 ## 4. Exports and libraries
 
