@@ -1,0 +1,20 @@
+//! check
+//! error: LYR-SEM0245
+//! since: 5.3.0
+// 03 §9.5 rule 3: the value is handed on to the length of an inline array.
+struct Ring<const K: int> {
+    items: int[K],
+}
+
+fn main(): void {
+    let n = outer<0>();
+}
+
+fn outer<const M: int>(): int {
+    return inner<M>();
+}
+
+fn inner<const N: int>(): int {
+    let r: ?Ring<N> = null;
+    return N;
+}

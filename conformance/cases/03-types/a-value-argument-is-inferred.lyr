@@ -1,0 +1,24 @@
+//! run
+//! stdout:
+//! | 3 2 4
+//! since: 5.3.0
+// 03 §9.5 rule 2: a value argument is inferred from the arguments.
+import std.io { println };
+
+fn count<T, const N: int>(items: T[N]): int {
+    return N;
+}
+
+struct Vec<T, const N: int> {
+    lanes: T[N],
+
+    fn width(): int {
+        return N;
+    }
+}
+
+fn main(): void {
+    let fixed: int[2] = [7, 8];
+    let a = Vec { lanes = [1, 2, 3] };
+    println(f"{a.width()} {count(fixed)} {count([1, 2, 3, 4])}");
+}

@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0244
+//! since: 5.3.0
+// 03 §5.3 rule 7: a length means what its name means in an expression at its place.
+const n = 4;
+
+fn take(n: int): void {
+    let a: int[n] = [1, 2, 3, 4];
+}
+
+fn main(): void {
+    take(1);
+}
