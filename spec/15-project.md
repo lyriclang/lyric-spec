@@ -180,7 +180,8 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    and none inherits from itself (`LYR-PKG0002`). Only the root manifest's profiles count: the
    program is built one way. `out/<profile>/` is named after the profile
    ([14 §1.2](14-cli.md)).
-2. A profile sets **fields**: `opt`, the C optimization level from 0 to 3; `debugInfo`, `lto`,
+2. A profile sets **fields**: `opt`, the C optimization level from 0 to 3 or, from 5.3, `"size"`
+   (rule 9); `debugInfo`, `lto`,
    `denyWarnings`, `overflowChecks`, `fastMath`, each `true` or `false`; `gc`, `"immix"` or
    `"boehm"`; `runtime`, `"static"` or `"shared"`; and, from 5.3, `targetCpu`, a string (rule 8) (`LYR-PKG0002` for another type or value,
    `LYR-PKG0003` for another key). A field a
@@ -218,6 +219,10 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    static library asks nothing: what links it does. The level changes what a program costs, not
    what it computes: no multiply and add is fused on its account
    ([03 §1.6](03-types.md)).
+9. **`opt = "size"`** (from 5.3) has the C compiler optimize for a small binary instead of a fast
+   one — the program, the native parts and the runtime. What a program does is the same. There is
+   no switch that strips a binary — `debugInfo = false` leaves the debug information out — and none
+   that chooses what a panic does.
 
 ## 5. The native part
 
