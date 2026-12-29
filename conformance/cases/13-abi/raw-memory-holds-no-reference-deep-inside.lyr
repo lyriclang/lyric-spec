@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 8: a string in an optional in a tuple in a struct is a reference all the same.
+struct Name { text: string }
+struct Deep { inner: (int, ?Name) }
+
+fn first(p: *Deep): void {
+    unsafe {
+        let v = p[0];
+    }
+}
+
+fn main(): void {
+}

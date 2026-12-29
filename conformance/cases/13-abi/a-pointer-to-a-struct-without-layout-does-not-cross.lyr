@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 14: C reads what a pointer points at by its own rules, so a pointer at a struct the
+// compiler lays out does not cross, though Lyric reads and writes through it.
+struct Pair { a: uint8, b: uint16 }
+
+extern "C" fn sum(p: *mut Pair): int;
+
+fn main(): void {
+}
