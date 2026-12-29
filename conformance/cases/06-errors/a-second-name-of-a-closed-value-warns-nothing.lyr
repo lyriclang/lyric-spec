@@ -1,0 +1,16 @@
+//! check
+//! since: 5.3.0
+// 06 §7.4: a second name for a variable that is itself closed is not one nothing closes (no
+// LYR-SEM0144) — under 'using', and where close() is called on the first name.
+class Res :: [Closeable] { fn touch(): void { } fn close(): void { } }
+fn main(): int {
+    using let a = Res { };
+    let b = a;
+    b.touch();
+
+    let c = Res { };
+    let d = c;
+    d.touch();
+    c.close();
+    return 0;
+}

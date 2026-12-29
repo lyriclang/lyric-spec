@@ -216,7 +216,8 @@ written here yet is decided in the design documents, not here.
    exit it leaves, while an error is in flight it is appended to it as suppressed.
 4. A `Closeable` nothing closes is warned about (`LYR-SEM0144`, R3): a call's result an expression
    statement drops, or a plain `let` used only to call its other methods — not closed, not
-   `using`-bound, not stored, returned or passed on.
+   `using`-bound, not stored, returned or passed on. A second name for a variable that is itself
+   closed — `using`-bound, or its `close()` called — is none (since 5.3.0).
 5. *(Informative.)* A use after the close is a run-time error once the library's types track it
    (R5); a `for` loop closes a `Closeable` iterator (R7) with the iterators.
 
