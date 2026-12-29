@@ -1,0 +1,21 @@
+//! run
+//! stdout:
+//! | 3 4
+//! since: 5.3.0
+// 01 §2 rule 3: 'const' is a word only before the name of a constant.
+import std.io { println };
+
+fn const(n: int): int {
+    return n + 1;
+}
+
+struct S {
+    const: int,
+}
+
+fn main(): void {
+    let s = S { const = const(2) };
+    var const = s.const;
+    const += 1;
+    println(f"{s.const} {const}");
+}

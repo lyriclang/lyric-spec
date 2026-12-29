@@ -58,7 +58,7 @@ TopLevelDecl    = ImportDecl
                 | { Attribute } [ Visibility ] Declaration .
 Visibility      = 'pub' | 'internal' | 'private' .
 Declaration     = FunctionDecl | StructDecl | ClassDecl | EnumDecl | InterfaceDecl | ExtendDecl
-                | GlobalBinding | TypeAlias | ExternDecl | ExternBlock .
+                | GlobalBinding | ConstBinding | TypeAlias | ExternDecl | ExternBlock .
 Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
@@ -94,6 +94,7 @@ ExternFunction  = [ 'inline' ] [ 'mut' ] 'fn' Name [ GenericParams ] '(' [ Exter
 ExternParams    = '...' | Param { ',' Param } [ ',' [ '...' ] ] .
 
 GlobalBinding   = ( 'let' | 'var' ) IDENTIFIER [ ':' Type ] [ '=' Expr ] ';' .
+ConstBinding    = 'const' IDENTIFIER [ ':' Type ] [ '=' Expr ] ';' .
 TypeAlias       = 'type' Name [ GenericParams ] '=' Type ';' .
 
 GenericParams   = '<' GenericParam { ',' GenericParam } [ ',' ] '>' .
@@ -132,7 +133,7 @@ ExtendDecl      = 'extend' [ GenericParams ] Type [ '::' Bounds ] '{' { MemberDe
 
 MemberDecl      = { Attribute } MemberBody .
 MemberBody      = AssociatedType
-                | [ Visibility ] ( 'static' StaticBinding | [ 'static' ] FunctionDecl ) .
+                | [ Visibility ] ( 'static' StaticBinding | ConstBinding | [ 'static' ] FunctionDecl ) .
 StaticBinding   = ( 'let' | 'var' ) IDENTIFIER [ ':' Type ] [ '=' Expr ] ';' .
 AssociatedType  = 'type' Name [ '::' Bounds ] [ '=' Type ] ';' .
 ```
@@ -150,7 +151,7 @@ AssociatedType  = 'type' Name [ '::' Bounds ] [ '=' Type ] ';' .
 Type            = { TypePrefix } TypeCore [ 'throws' [ TypeSet ] ] .
 ReturnType      = { TypePrefix } TypeCore .
 TypePrefix      = '?' | '??' | '*' [ 'mut' ] .
-TypeCore        = TypeAtom [ '.' '[' IDENTIFIER ']' ] { '[' [ INT_LITERAL ] ']' } .
+TypeCore        = TypeAtom [ '.' '[' IDENTIFIER ']' ] { '[' [ INT_LITERAL | Path ] ']' } .
 TypeAtom        = Path [ TypeArgs ]
                 | FunctionType
                 | 'extern' STRING_LITERAL FunctionType
@@ -192,6 +193,7 @@ Statement       = ';'
                 | 'unsafe' Block
                 | LocalImport
                 | LetStmt
+                | ConstBinding
                 | 'using' 'let' IDENTIFIER [ ':' Type ] '=' Expr ';'
                 | FunctionDecl
                 | IfStmt
