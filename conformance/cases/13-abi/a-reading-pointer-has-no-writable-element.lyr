@@ -1,0 +1,10 @@
+//! check
+//! error: LYR-SEM0019
+//! since: 5.3.0
+// 13 §3 rule 14: through a '*T' nothing is written.
+fn open(p: *int): void {
+    unsafe { p[0] = 1; }
+}
+
+fn main(): void {
+}

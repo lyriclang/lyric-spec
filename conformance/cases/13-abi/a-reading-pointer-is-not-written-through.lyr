@@ -1,0 +1,10 @@
+//! check
+//! error: LYR-SEM0012
+//! since: 5.3.0
+// 13 §3 rule 14: a '*T' has no 'write'.
+fn poke(p: *int): void {
+    unsafe { p.write(1); }
+}
+
+fn main(): void {
+}

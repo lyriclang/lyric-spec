@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | null
+//! since: 5.3.0
+// 11 §5: a quote carries a pointer type, and a macro reads one as written.
+import std.io { println };
+import app.macros { nothing, Seen };
+
+@Seen
+fn takes(read: *int32, write: *mut uint8): void {
+}
+
+fn main(): void {
+    nothing!();
+}

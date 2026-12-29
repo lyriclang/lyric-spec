@@ -392,6 +392,49 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       (`LYR-RT0022`), as it does where the thread that made the Callback runs no scheduler.
     - While a thread's Callbacks are not released, its scheduler is not deadlocked when every task
       waits (10 §2 rule 12): a call from C may come and wake one.
+14. **Raw pointer types** *(from 5.3)*: `*T` is a pointer that reads, C's `const T *`, and
+    `*mut T` one that writes too, C's `T *`; `?*T` and `?*mut T` may be null. They are written
+    without an import. `*mut T` and `Ptr<T>` are one type, and a message writes it `*mut T`.
+    Wherever rules 1 to 13 say `Ptr<T>`, a `*mut T` stands as it is and a `*T` where only reading
+    is asked: both are fields of a `@Layout(C)` struct, parameters and results of C functions, and
+    a library's header writes a `*T` as `const`.
+    - A `*mut T` stands where a `*T` is expected, and any pointer where a `*void` is — a `*T` only
+      there, not where a `*mut void` is, so that nothing gains the right to write. The same holds
+      of their optionals. No other pointer type stands for another (`LYR-SEM0001`).
+    - A `*T` has `read()`, `offset(n)`, `cast<U>()` (a `*U`) and `address()`, and is `Equatable`
+      and `Hashable`; it has no `write` (`LYR-SEM0012`). `read`, `offset` and `cast` are memory
+      operations of rule 8 (`LYR-SEM0233`).
+    - `p as *mut T` makes a `*T` into a `*mut T`, the same address, and a `?*T` into a `?*mut T`;
+      the pointee stays, or becomes `void`. It is written in an `unsafe` block (`LYR-SEM0233`):
+      nothing checks that the memory may be written. `as` changes no pointer's pointee beyond that
+      (`LYR-SEM0006`); `cast<U>()` does.
+    - `p[i]` is the `i`th value of the pointee from where `p` points, a negative `i` before it, and
+      `p.x` the field `x` of a `@Layout(C)` struct there. Both are places in that memory: read and
+      written without the whole value being copied, and written only through a `*mut T`, a field
+      only where it is `var` (`LYR-SEM0019`). Both are memory operations of rule 8
+      (`LYR-SEM0233`), on what C holds (`LYR-SEM0099`). A `*void` has no elements (`LYR-SEM0007`);
+      a `?*T` is narrowed first. A member of the pointer itself, one of the above or one a block
+      adds, comes before a field of the same name, which is then `p[0].x`; only fields are reached
+      through `p.`, a method of the pointee as `p[0].m()`. A block that gives `Ptr<T>` an
+      `Index<K>` keeps what its `p[k]` means.
+    - `&x` is the address of the place `x` where a pointer type is expected: a `*mut T` where one
+      that writes is, of a place that may be written, and a `*T` of any place — a `let`, a
+      parameter — where reading is asked (`LYR-SEM0156`); `x` is what C holds (`LYR-SEM0099`). A
+      `const` is a value of the translation and no place: `&x` of it, or of a part of it, is
+      `LYR-SEM0156`. As
+      the argument of a C function's pointer parameter it stands as it is, good for the call. It
+      stands elsewhere in an `unsafe` block only: handed to a Lyric function (`LYR-SEM0233`), and
+      as a value of its own, where outside one it is `LYR-PAR0054`, as it is where no pointer type
+      is expected. A variadic argument has no parameter, so `&x` is none there (`LYR-SEM0157`).
+    - Where a C function takes a pointer, an array, a view or an inline array of the pointee's type
+      may stand — any where the pointee is `void` —, and a `StringView` where a `*uint8` is: C gets
+      the address of the first element, for the call, aligned for the pointee, and an empty one an
+      address all the same, never null — a `?*T` too. An inline array handed to a `*mut T` is a
+      place that may be written (`LYR-SEM0156`), and C writes it where it lies. An array, a view or
+      an inline array of a `const` stands for a `*T` and not for a `*mut T` (`LYR-SEM0156`): what C
+      wrote would be lost. The elements are
+      what C holds (`LYR-SEM0099`). No other value and no other callee takes this step
+      (`LYR-SEM0001`).
 
 ## 4. Exports and libraries
 

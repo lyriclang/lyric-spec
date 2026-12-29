@@ -1,0 +1,54 @@
+//! run
+//! stdout:
+//! | 22 11 11
+//! | -1 -1 11 true
+//! | 11 20 30
+//! | 77 11 31 40
+//! | 5
+//! since: 5.3.0
+// 13 §3 rule 14: '*T', '*mut T' and '?*T' are C's pointers, a '*mut T' stands where a '*T' is
+// expected and every pointer where a '*void' is; C reads what Lyric writes and Lyric reads what C
+// wrote, through a pointer to a pointer and in a struct's fields too; 'as *mut T' writes through a '*T'.
+import std.io { println };
+
+@Layout(C)
+struct Pair { ro: *int, rw: *mut int }
+
+extern "C" {
+    fn cells_mut(): *mut int;
+    fn slot_at(): *mut *mut int;
+    fn nothing(): ?*mut int;
+    fn sum2(a: *int, b: *int): int;
+    fn read_void(p: *void): int;
+    fn deref2(pp: **int): int;
+    fn or_minus(p: ?*int): int;
+    fn bump(p: *mut int): void;
+    fn pair(): Pair;
+    fn sum_pair(p: Pair): int;
+}
+
+fn first<T>(p: *T): T {
+    unsafe { return p.read(); }
+}
+
+fn main(): void {
+    let m = cells_mut();
+    let c: *int = m;
+    bump(m);
+    let pp = slot_at();
+    let all: *void = m;
+    let none = nothing();
+    let reading: ?*int = none;
+    println(f"{sum2(m, c)} {read_void(m)} {first(m)}");
+    println(f"{or_minus(none)} {or_minus(reading)} {or_minus(m)} {m == cells_mut()}");
+    unsafe {
+        println(f"{c.read()} {c.offset(1).read()} {pp.read().read()}");
+        pp.read().write(77);
+        let both = pair();
+        both.rw.write(20);
+        println(f"{deref2(pp.cast<*int>())} {all.cast<int>().read()} {sum_pair(both)} {cells_mut().offset(3).read()}");
+        let back = c as *mut int;
+        back.write(5);
+        println(f"{c.read()}");
+    }
+}

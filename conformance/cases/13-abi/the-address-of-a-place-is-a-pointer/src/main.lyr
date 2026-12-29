@@ -1,0 +1,85 @@
+//! run
+//! stdout:
+//! | 41 41 41 41 42 11 6 9
+//! | 2 1 6 5 41 7 3
+//! | 141 7 9
+//! | 1284 10 42 10 30 1285 1284
+//! since: 5.3.0
+// 13 §3 rule 14: '&x' is the address of 'x'; C reads and writes through it, without 'unsafe', and
+// Lyric takes it as a pointer within one.
+import std.io { println };
+
+@Layout(C)
+struct P { var x: int32, var y: int32 }
+
+struct Box { var p: P, var n: int32 }
+
+class Obj { var n: int32 = 3i32, fixed: int32 = 8i32 }
+
+extern "C" {
+    fn set(out: *mut int32): void;
+    fn get(input: *int32): int32;
+    fn swap_p(p: *mut P): void;
+    fn sum_p(p: *P): int32;
+    fn maybe(out: ?*mut int32): void;
+    fn fill(out: *mut void): void;
+    fn chain(pp: *mut *mut int32): void;
+    fn first(b: *uint8): int32;
+}
+
+var global: int32 = 1i32;
+let fixed: int32 = 5i32;
+
+fn twice(p: *mut int32): void {
+    unsafe { p[0] *= 2i32; }
+}
+
+fn peek<T>(p: *T): T {
+    unsafe { return p[0]; }
+}
+
+fn read(p: *int32): int32 { return get(p); }
+
+fn main(): void {
+    var a: int32 = 0i32;
+    let b: int32 = 10i32;
+    var p = P { x = 1i32, y = 2i32 };
+    let q = P { x = 3i32, y = 4i32 };
+    var box = Box { p = P { x = 5i32, y = 6i32 }, n = 0i32 };
+    let obj = Obj {};
+    let xs: int32[] = [1i32, 2i32];
+    var bytes: uint8[4] = [9u8, 8u8, 7u8, 6u8];
+
+    set(&a);
+    set(&box.n);
+    set(&xs[1]);
+    set(&global);
+    println(f"{a} {box.n} {xs[1]} {global} {get(&a)} {get(&b)} {get(&fixed)} {get(&obj.fixed)}");
+    swap_p(&p);
+    swap_p(&box.p);
+    set(&obj.n);
+    println(f"{p.x} {p.y} {box.p.x} {box.p.y} {obj.n} {sum_p(&q)} {sum_p(&p)}");
+    maybe(&a);
+    fill(&box.n);
+    println(f"{a} {box.n} {first(&bytes[0])}");
+
+    var copy = q;
+    unsafe {
+        let w: *mut int32 = &a;
+        let r: *int32 = &b;
+        var slot: ?*mut int32 = &a;
+        slot = &box.n;
+        let h = Holder { at = &global };
+        w[0] += 1i32;
+        twice(&a);
+        h.at[0] += 1i32;
+        var target: *mut int32 = &a;
+        chain(&target);
+        let ps: *mut P = &copy;
+        ps.x = 30i32;
+        println(f"{a} {r[0]} {global} {peek(&b)} {copy.x} {read(&a)} {peek(&a)}");
+    }
+}
+
+struct Holder { at: *mut int32 }
+

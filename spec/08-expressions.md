@@ -45,7 +45,8 @@ A call names a function and gives it arguments
    (`LYR-SEM0119`).
 4. **`&x`** marks the argument of a place parameter ([03 §2.3a](03-types.md)): the place `x`,
    not its value. The mark covers the whole argument and stands at an argument and nowhere else
-   (`LYR-PAR0054`).
+   (`LYR-PAR0054`). *From 5.3* it also gives the address of `x` where a pointer is meant
+   ([13 §3 rule 14](13-abi.md)).
 5. **The order.** A call through a receiver evaluates the receiver first, then the arguments
    (04 D6: left to right everywhere) — for a member a block gives as for a type's own (M8a S15:
    a block's evaluated its arguments first).

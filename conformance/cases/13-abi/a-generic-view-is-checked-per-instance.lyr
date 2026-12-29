@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 14: the elements are what C holds — inside a generic body, asked per instance.
+extern "C" {
+    fn take(p: *void): void;
+}
+
+fn hand<T>(xs: T[]): void {
+    take(xs);
+}
+
+fn main(): void {
+    hand<string>(["a"]);
+}

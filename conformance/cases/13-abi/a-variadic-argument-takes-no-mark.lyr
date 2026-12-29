@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0157
+//! since: 5.3.0
+// 13 §3 rule 14: a variadic argument has no pointer type.
+extern "C" {
+    fn log(fmt: *uint8, ...): void;
+}
+
+fn open(fmt: *uint8): void {
+    var x = 0;
+    log(fmt, &x);
+}
+
+fn main(): void {
+}

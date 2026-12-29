@@ -1,0 +1,51 @@
+//! run
+//! stdout:
+//! | 123 23 456 78 1112
+//! | 286 912 2224 286
+//! | 1 1 1 1 1 1
+//! | 1 1 0 1 1
+//! | 6 209
+//! | 70
+//! since: 5.3.0
+// 13 §3 rule 14: an array or a view stands where C takes a pointer, an inline array is written
+// where it lies, and an empty view is an aligned address, never null.
+import std.io { println };
+
+extern "C" {
+    fn sum(p: *int32, n: int): int;
+    fn twice(p: *mut int32, n: int): void;
+    fn usable(p: *int32): int;
+    fn usable64(p: *int): int;
+    fn maybe(p: ?*int32): int;
+    fn nothing(p: *void): int;
+    fn bytes(p: *uint8, n: int): int;
+    fn put(p: *mut void): void;
+    fn give(): extern "C" fn(*int32, int) -> int;
+}
+
+struct Holder { var four: int32[4], var none: Slice<int32> }
+
+fn main(): void {
+    var xs: int32[] = [1i32, 2i32, 3i32];
+    var stack: int32[3] = [4i32, 5i32, 6i32];
+    let fixed: int32[2] = [7i32, 8i32];
+    var h = Holder { four = [1i32, 1i32, 1i32, 2i32], none = [] };
+    let part: Slice<int32> = xs[1..];
+    println(f"{sum(xs, xs.length())} {sum(part, part.length())} {sum(stack, 3)} {sum(fixed, 2)} {sum(h.four, 4)}");
+    twice(xs, 3);
+    twice(part, 1);
+    twice(stack, 3);
+    twice(h.four, 4);
+    println(f"{sum(xs, 3)} {sum(stack, 3)} {sum(h.four, 4)} {give()(xs, 3)}");
+    let empty: int32[] = [];
+    let wide: int[] = [];
+    let end: Slice<int32> = xs[3..];
+    let listed = List<int32>.new();
+    println(f"{usable(empty)} {usable(end)} {usable(xs[1..1])} {usable(h.none)} {usable(listed.asSlice())} {usable64(wide)}");
+    println(f"{maybe(empty)} {maybe(end)} {maybe(null)} {nothing(empty)} {nothing(xs)}");
+    var text: uint8[] = [1u8, 2u8, 3u8];
+    let s = "hi";
+    println(f"{bytes(text, 3)} {bytes(s[0..], 2)}");
+    put(text);
+    println(f"{bytes(text, 3)}");
+}
