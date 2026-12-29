@@ -170,7 +170,8 @@ the error paths — in the toolchain's own tests (`tests/Lyric5.Tests`, `Comptim
     the method it stands in, or of the type whose member it is, whether or not a method of that
     instance is called. The report then names the values of the parameters `c` names, stands where
     the outermost instance is asked for and lists the instances from there. An instance nothing
-    asks for is not checked; a condition that names no parameter is asked once.
+    asks for is not checked; a condition that names no parameter is asked once. In a branch a `comptime if`
+    does not choose it is not asked (rule 7), also where each instance chooses for itself.
 
 ### 2.1 `const`
 
