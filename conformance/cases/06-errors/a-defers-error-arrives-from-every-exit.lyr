@@ -1,0 +1,64 @@
+//! run
+//! stdout:
+//! | early
+//! | caught
+//! | late
+//! | caught
+//! | continue
+//! | caught
+//! | break
+//! | caught
+//! | end of round
+//! | caught
+//! | using early
+//! | caught close failed
+//! | using late
+//! | caught close failed
+//! since: 5.2.0
+// 07 §6.1, 06 §5.5: a defer runs on every way out of its scope, and what it throws arrives from
+// each of them, not only from the first one in the text. A close() of a using is one (06 §7.3),
+// also with a further try in the body.
+import std.io { println };
+
+class Stop :: [Error] { fn message(): string { return "stop"; } }
+
+fn stop(): void throws Stop { throw Stop { }; }
+
+fn run(early: bool): void throws Stop {
+    defer try stop();
+    if (early) { println("early"); return; }
+    println("late");
+}
+
+fn round(how: int): void throws Stop {
+    for (i in 0..1) {
+        defer try stop();
+        if (how == 0) { println("continue"); continue; }
+        if (how == 1) { println("break"); break; }
+        println("end of round");
+    }
+}
+
+class Res :: [Closeable] {
+    fn close(): void throws Exception { throw Exception { text = "close failed" }; }
+}
+
+fn ok(): void throws Exception { }
+
+fn used(early: bool): void throws Exception {
+    using let r = Res { };
+    try ok();
+    if (early) { println("using early"); return; }
+    try ok();
+    println("using late");
+}
+
+fn main(): void {
+    try { run(true); println("lost"); } catch (_) { println("caught"); }
+    try { run(false); println("lost"); } catch (_) { println("caught"); }
+    try { round(0); println("lost"); } catch (_) { println("caught"); }
+    try { round(1); println("lost"); } catch (_) { println("caught"); }
+    try { round(2); println("lost"); } catch (_) { println("caught"); }
+    try { used(true); println("lost"); } catch (e) { println(f"caught {e.message()}"); }
+    try { used(false); println("lost"); } catch (e) { println(f"caught {e.message()}"); }
+}
