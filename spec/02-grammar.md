@@ -58,7 +58,8 @@ TopLevelDecl    = ImportDecl
                 | { Attribute } [ Visibility ] Declaration .
 Visibility      = 'pub' | 'internal' | 'private' .
 Declaration     = FunctionDecl | StructDecl | ClassDecl | EnumDecl | InterfaceDecl | ExtendDecl
-                | GlobalBinding | ConstBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl | BitsDecl .
+                | GlobalBinding | ConstBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl | BitsDecl
+                | ComptimeAssert .
 Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
@@ -123,11 +124,11 @@ ClassDecl       = 'class' Name [ GenericParams ] [ '::' Conformances ] TypeBody 
 Conformances    = Conformance { '&' Conformance } .
 Conformance     = ( Type [ 'by' IDENTIFIER ] | '[' Type [ 'by' IDENTIFIER ] [ ',' ] ']' ) .
 TypeBody        = '{' { TypeMember } [ { Attribute } FieldDecl ] '}' .
-TypeMember      = { Attribute } ( FieldDecl ',' | MemberBody [ ',' ] ) .
+TypeMember      = { Attribute } ( FieldDecl ',' | MemberBody [ ',' ] ) | ComptimeAssert [ ',' ] .
 FieldDecl       = [ Visibility ] [ 'var' ] Name ':' Type [ '=' Expr ] .
 
 EnumDecl        = 'enum' Name [ GenericParams ] [ '::' Bounds ]
-                  '{' [ Variant { ',' Variant } [ ',' ] ] [ ';' { MemberDecl } ] '}' .
+                  '{' [ Variant { ',' Variant } [ ',' ] ] [ ';' { MemberDecl | ComptimeAssert } ] '}' .
 Variant         = { Attribute } Name [ '(' [ Type { ',' Type } [ ',' ] ] ')'
                                      | '{' [ VariantField { ',' VariantField } [ ',' ] ] '}'
                                      | '=' Expr ] .
@@ -142,6 +143,7 @@ MemberBody      = AssociatedType
                 | [ Visibility ] ( 'static' StaticBinding | ConstBinding | [ 'static' ] FunctionDecl ) .
 StaticBinding   = ( 'let' | 'var' ) IDENTIFIER [ ':' Type ] [ '=' Expr ] ';' .
 AssociatedType  = 'type' Name [ '::' Bounds ] [ '=' Type ] ';' .
+ComptimeAssert  = 'comptime' 'assert' '(' Expr ',' STRING_LITERAL [ ',' ] ')' ';' .
 ```
 
 5. In a struct or a class, a **field** is followed by `,` unless it stands last; a member that
@@ -205,6 +207,7 @@ Statement       = ';'
                 | FunctionDecl
                 | IfStmt
                 | 'comptime' ( IfStmt | ForStmt )
+                | ComptimeAssert
                 | [ IDENTIFIER ':' ] ( WhileStmt | DoStmt | ForStmt )
                 | LoopExpr
                 | MatchExpr
