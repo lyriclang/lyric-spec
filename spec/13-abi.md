@@ -434,6 +434,17 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     `*void` only (`LYR-SEM0001`). `type` is a word there and no keyword. The name is the C
     library's, which no naming rule asks about.
 
+16. **Packed and aligned structs.** `@Packed` lays a struct out without padding, its alignment one
+    byte, and `@Align(n)` aligns it to `n`, a power of two up to 16; both are `std.core`'s, on a
+    struct that is not generic (`LYR-SEM0099`), and neither makes it cross into C — `@Layout(C)`
+    does. The layout is C's with `__attribute__((packed))` and `__attribute__((aligned(n)))`. A
+    field of a packed struct is a number, a `bool`, a `char`, a raw pointer or a C function
+    pointer, an `@Layout` enum, another packed struct, or an inline array of bytes (`int8`,
+    `uint8`, `bool`, packed structs aligned to one byte, arrays of these) (`LYR-SEM0099`). A field
+    whose type is aligned to more than a byte, and what lies in it, is read and written and is no
+    place to point at: `&`, a `&` argument and a `mut fn` on it are refused (`LYR-SEM0156`,
+    `LYR-SEM0019` for the call).
+
 ## 4. Exports and libraries
 
 A Lyric function C calls by a symbol, and the library `lyric build --lib` makes of a package for
