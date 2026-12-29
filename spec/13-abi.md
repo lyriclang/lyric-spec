@@ -455,6 +455,20 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     interfaces is written for a union, `with` does not copy one (`LYR-SEM0116`), and no union is
     evaluated at compile time (`LYR-CT0005`).
 
+18. **Bits.** `bits Name: U { … }` names ranges of the bits of one unsigned integer `U`; `bits` and
+    `at` are words there only. A value is held and passed as a struct of that integer. Each field
+    is `name: T at low` or `at low..=high`; the ranges lie within `U`, do not overlap, and no field
+    has a default. `T` is `bool` (one bit), an integer at least as wide as the range, or an enum
+    whose variants carry nothing and whose integers (the written one, else the position) fit and
+    differ; where not every pattern names a variant, the field is written `?E`, and where every
+    pattern does, `E` (`LYR-SEM0099`). Reading a signed field extends its sign; reading `?E` gives
+    `null` for a pattern no variant has, and writing `null` writes the smallest such pattern.
+    A value written with fields has zero in every other bit. Writing a field changes its bits
+    alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
+    a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
+    A field has no address (`LYR-SEM0156`), `with` and a pattern do not take a `bits` value apart
+    (`LYR-SEM0116`, `LYR-SEM0031`), and no member of the derivable interfaces is written.
+
 ## 4. Exports and libraries
 
 A Lyric function C calls by a symbol, and the library `lyric build --lib` makes of a package for

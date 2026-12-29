@@ -58,7 +58,7 @@ TopLevelDecl    = ImportDecl
                 | { Attribute } [ Visibility ] Declaration .
 Visibility      = 'pub' | 'internal' | 'private' .
 Declaration     = FunctionDecl | StructDecl | ClassDecl | EnumDecl | InterfaceDecl | ExtendDecl
-                | GlobalBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl .
+                | GlobalBinding | TypeAlias | ExternDecl | ExternBlock | UnionDecl | BitsDecl .
 Name            = IDENTIFIER | Splice .
 
 ImportDecl      = [ 'pub' ] 'import' Path [ ImportList | 'as' IDENTIFIER ] ';' .
@@ -114,6 +114,8 @@ TypeSet         = Type | '[' Type { ',' Type } [ ',' ] ']' .
 
 ```ebnf
 UnionDecl       = 'union' Name TypeBody .
+BitsDecl        = 'bits' Name ':' Type '{' { BitField ',' | FunctionDecl } '}' .
+BitField        = [ Visibility ] Name ':' Type 'at' INTEGER [ '..=' INTEGER ] .
 StructDecl      = 'struct' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 ClassDecl       = 'class' Name [ GenericParams ] [ '::' Conformances ] TypeBody .
 Conformances    = Conformance { '&' Conformance } .
