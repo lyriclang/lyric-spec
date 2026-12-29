@@ -37,6 +37,11 @@ Literal, binding (a bare name always binds), variant (`.Red`), field, tuple, arr
    (`LYR-SEM0111`), and the diagnostic names the two forms that test the variant: it would
    otherwise match every value under the variant's name, and a typo in a variant would match
    in silence.
+   A **qualified** name of a constant ([11 §2.1](11-metaprogramming.md#21-const)) —
+   `Frame.size`, `limits.max` — is no variant: it matches the value equal to the constant's, as a
+   literal of it does. The constant is an integer, a float, a `char`, a `bool` or a `string`
+   (`LYR-SEM0029` otherwise). A constant pattern counts nothing for exhaustiveness
+   ([§3](#3-exhaustiveness)). A bare name binds, whether a constant has that name or not.
 3. **Literal.** An integer, float, character, string, `bool` or `null` literal matches the
    value equal to it, by the equality of the scrutinee's type; a negative number literal is a
    literal. A `null` literal stands against an optional only ([03 §3.2](03-types.md#32-tests-and-narrowing)).

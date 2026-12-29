@@ -155,6 +155,8 @@ Bindings, blocks, `if`, `while`, `loop`, `for` over `Iterable` (with `try` for t
    likewise. A block further in may bind the name again; its binding hides the outer one until
    that block ends. **`_`** binds nothing ([09 §1](09-patterns.md) rule 1): `let _ = e;` keeps a
    value nobody reads, as often in a block as it is written.
+   **`const`** binds a constant, a value of the translation
+   ([11 §2.1](11-metaprogramming.md#21-const)); the block's rules for names hold for it.
 3. A binding takes its **type** from what it writes, `var n: int;`, or from its initializer,
    `let n = 1;` (03 T8). One with neither, `var x;`, and one whose initializer fixes no type on
    its own — `null`, `[]` — are refused (`LYR-SEM0010`): `let y: ?string = null;` is the form.

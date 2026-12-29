@@ -1,0 +1,127 @@
+//! run
+//! stdout:
+//! | operand 12
+//! | receiver 12
+//! | argument 10
+//! | part 1
+//! | equality false
+//! | return 1
+//! | place 22
+//! | receiver
+//! | argument
+//! | receiver
+//! | argument
+//! since: 5.2.0
+// 08 §5 rules 1 and 3: left to right, and a value read before something writes its place is the
+// value it was. A 'mut fn' is called on the place itself. A receiver is evaluated before the
+// arguments, also for a default method and through a constraint.
+import std.core { Add };
+import std.io { println };
+
+struct V :: [Add<V>] {
+    x: int,
+    fn add(rhs: V): V {
+        return V { x = this.x * 10 + rhs.x };
+    }
+
+    fn tag(o: int): int {
+        return this.x * 10 + o;
+    }
+}
+
+struct Count {
+    var x: int,
+
+    mut fn bump(): int {
+        this.x = 2;
+        return 2;
+    }
+
+    mut fn take(o: int): int {
+        return this.x * 10 + o;
+    }
+}
+
+enum E {
+    One(int),
+    Two(int),
+}
+
+class Box {
+    var v: V,
+    var e: E,
+
+    mut fn change(): V {
+        this.v = V { x = 2 };
+        this.e = E.Two(2);
+        return this.v;
+    }
+}
+
+fn box(): Box {
+    return Box { v = V { x = 1 }, e = E.One(1) };
+}
+
+fn number(e: E): int {
+    return match (e) {
+        .One(n) => n,
+        .Two(n) => n,
+    };
+}
+
+fn first(e: E, ignored: V): int {
+    return number(e);
+}
+
+fn left(b: Box): E {
+    defer b.change();
+    return b.e;
+}
+
+interface Named {
+    fn tag(x: int): int;
+
+    fn twice(x: int): int {
+        return this.tag(x) * 2;
+    }
+}
+
+class C :: [Named] {
+    fn tag(x: int): int {
+        return x;
+    }
+}
+
+fn receiver(): C {
+    println("receiver");
+    return C { };
+}
+
+fn argument(): int {
+    println("argument");
+    return 1;
+}
+
+fn through<T :: Named>(make: fn() -> T) {
+    make().tag(argument());
+}
+
+fn main(): void {
+    let a = box();
+    println(f"operand {(a.v + a.change()).x}");
+    let b = box();
+    println(f"receiver {b.v.tag(b.change().x)}");
+    let c = box();
+    println(f"argument {first(c.e, c.change()) * 10}");
+    let d = box();
+    let both = [d.e, E.One(d.change().x)];
+    println(f"part {number(both[0])}");
+    var held = (1, 1);
+    println(f"equality {held == (held = (2, 2))}");
+    let e = box();
+    println(f"return {number(left(e))}");
+    var k = Count { x = 1 };
+    println(f"place {k.take(k.bump())}");
+    receiver().twice(argument());
+    through<C>(() => receiver());
+}

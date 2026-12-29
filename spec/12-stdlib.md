@@ -131,13 +131,18 @@ defaults over `Self`, what describes the value:
 What one computes with numbers is `std.math`'s (design 10 B5 Z2, "Review 2026-10-12"): free
 functions, generic over the tower, so that a reader finds `sqrt(x)` where every language puts
 it and the type keeps what describes it. The elementary functions over `Float` are computed in
-`float` and rounded once to a `float32`. `sqrt`, `floor`, `ceil`, `round` and `trunc` are exact;
+`float` and rounded once to a `float32`; `fma` alone rounds once in its argument's own type (below).
+`sqrt`, `floor`, `ceil`, `round` and `trunc` are exact;
 the rest — `cbrt`, `exp`, the logarithms, `pow`, the trigonometric and hyperbolic functions,
 `hypot` — are one implementation's (musl's), which the runtime carries on every platform: a
 program computes the same bits wherever it runs, and a `comptime` site computes the bits the
 program would ([11 §2](11-metaprogramming.md)):
 
 - `floor(x)`, `ceil(x)`, `round(x)` — a half away from zero —, `trunc(x)`;
+- `fma(a, b, c)` (since 5.3.0), `a * b + c` rounded once: the exact product plus `c`, rounded to the
+  nearest value of the type — for `float32` to the nearest `float32`, not by way of `float` —, on
+  every platform, with or without a fused multiply-add in the processor; a NaN result is the quiet
+  NaN with its sign clear;
 - `sqrt(x)`, `cbrt(x)`, `exp(x)`, `ln(x)`, `log2(x)`, `log10(x)`; `sin`, `cos`, `tan`, `asin`,
   `acos`, `atan`, `sinh`, `cosh`, `tanh`, in radians; `atan2(y, x)`, the angle of the point
   (x, y), -π to π; `hypot(x, y)`.
@@ -155,7 +160,11 @@ Over `Signed`: `abs(x)`, `0.0` for `-0.0`, which `<` does not tell from `0.0`; `
 What describes the world rather than a type: `pi`, `e` and `tau`, typed `float` —
 `math.pi as float32` for the narrow width. Beside them stand the functions of two numbers:
 
-- `min(a, b)` and `max(a, b)` over `Ordered`, `a` where the two are equal or unordered (a NaN);
+- `min(a, b)` and `max(a, b)` over `Ordered`, `a` where the two are equal or unordered. Over
+  `float32` and `float` (since 5.3.0; before, the general rule held for them too) the two do not
+  depend on the order of their arguments: the quiet NaN with its sign clear where either is NaN,
+  and `-0.0` below `0.0`, so that `min(-0.0, 0.0)` is `-0.0` and `max(-0.0, 0.0)` is `0.0`. A
+  build with `fastMath` does not promise the NaN and zero rules;
 - `gcd(a, b)` and `lcm(a, b)` over `Integer`, never negative, `gcd(0, 0)` is `0`; a result beyond
   the type overflows and panics — `gcd(int.min, 0)`;
 - `lerp(a, b, t)` over `Float`, `a` at `t = 0` and `b` at `t = 1` exactly.
@@ -275,7 +284,8 @@ The protocol `for` walks (design 10 B6) is `std.core`'s; the prelude passes `Ite
 - The terminators **of an element kind** stand on the iterators whose `Item` admits them
   ([05 §13](05-interfaces.md) rule 2): `sum()` and `product()` of a `Num`, zero and one where there
   is no value; `min()` and `max()` of an `Ordered`, `null` without a value, the first of equal
-  ones; `join(sep)` of a `Display`, the texts with `sep` between each two; `average()` of `int`
+  ones, and over `float32` and `float` values as `std.math`'s `min` and `max` compare them (since
+  5.3.0); `join(sep)` of a `Display`, the texts with `sep` between each two; `average()` of `int`
   or of `float` values, a `float`, `null` without a value.
 - **`SliceIter<T>`** is the iterator of an array or a view, from both ends, through a view of its
   elements — nothing is copied, and a write to a later element is seen; its `sizeHint()` is
@@ -736,6 +746,7 @@ next section's.
    does nothing. A `File` that nothing closes is warned about (06 §7.4).
 5. **The I/O pool.** A file's calls run on a few threads of the program's own, started at the
    first call: the running task is parked meanwhile and its thread runs the other tasks. A call
+   goes to a thread that is free: one that blocks holds up no other while a thread is free. A call
    on a file ends in a bounded time and is no wait in the sense of [10 §1](10-concurrency.md)
    rule 7: in a cancelled task it runs to its end, and the cancellation is thrown at the task's
    next wait. *(Informative.)* Ending early would hand the caller back a buffer the pool still
@@ -821,8 +832,11 @@ error.
    through a buffer of its own, with **`readLine()`** — the next line without its end, `\n` or
    `\r\n`, and `null` at the end of the input — and **`lines()`**, an iterator of them with
    `Error = IoError`. A `read` takes what a line's read left in the buffer first. The console's
-   read runs on the I/O pool as a file's call does (§Files rule 5), so `readLine`, `read` and
-   `lines()` — a `StdinLinesIter` of its own — throw `IoError` alone.
+   read runs on a thread of its own, the running task parked meanwhile as for a file's call
+   (§Files rule 5): it ends when input or its end comes, however long that takes, and holds up no
+   call of the I/O pool. It is no wait either, so `readLine`, `read` and `lines()` — a
+   `StdinLinesIter` of its own — throw `IoError` alone. Tasks that read at once take turns, one
+   read at a time: each line goes to one of them, whole.
 5. **`stdout()`** and **`stderr()`** are `Writer`s over the buffers `print` and `eprint` write into,
    so what the two write keeps its order. Their `flush()` throws what the system says — a pipe
    nobody reads is `BrokenPipe`; the console is not `Closeable`.
@@ -1080,8 +1094,9 @@ streams, its end.
 6. *(Informative.)* On POSIX a child's end comes as SIGCHLD, which the runtime keeps for itself
    (10 Q9). A child starts with SIGPIPE at its default although the program ignores it: an ignored
    signal would outlive the exec. On Windows (M8b S12b) a child gets its arguments on one command
-   line, quoted as the C runtime reads them back, and inherits its three handles alone; its pipes'
-   calls block, and run on the I/O pool as a file's do (§Files rule 5).
+   line, quoted as the C runtime reads them back, and inherits its three handles alone; the
+   parent's ends of its pipes are overlapped, so a task that waits at one is parked until the
+   request completes, and no thread of the I/O pool is held.
 
 ## Characters
 

@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0242
+//! since: 5.3.0
+// 03 §5.3 rule 7: the constant's own value may not depend on a length that names it.
+const size = count();
+
+fn count(): int {
+    let cells: int[size] = [1];
+    return cells.length();
+}
+
+fn main(): void {
+}
