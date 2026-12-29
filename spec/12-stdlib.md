@@ -208,7 +208,7 @@ integer types, `float32` and `float`. `Lane` and its parts are sealed
    panics (`LYR-RT0002`), and so does a shift count that is negative or not less than the width
    of `T`.
 4. **Floating-point elements** are computed as the scalar operators compute them, `%` as
-   `fmod`. `abs()` takes an element's sign away, `sqrt()` is its square root, and
+   `fmod`. `abs()` takes an element's sign away — a NaN stays as it is —, `sqrt()` is its square root, and
    `a.fma(b, c)` is `a * b + c` rounded once in every element.
 5. **`a.min(b)` and `a.max(b)`** give the lesser and the greater element of each pair. For
    floats they are `std.math`'s `min` and `max`: the quiet NaN with its sign clear where either
