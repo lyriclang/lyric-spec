@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0042
+//! since: 5.3.0
+// 05 §8 rule 3: a 'type Out' that says other than the list does is refused.
+import std.core { Add };
+
+struct W { y: int }
+
+struct V :: Add<Out = W> {
+    x: int,
+    type Out = V;
+    fn add(o: V): V { return o; }
+}
+
+fn main(): void {}

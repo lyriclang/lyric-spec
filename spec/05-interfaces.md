@@ -246,11 +246,17 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    **blanket or shape block** ([§13](#13-generic-extends) rules 6–8) answers in its body or by
    a fixation in its list — `extend<I :: [Iterator]> I :: [Iterable<Iter = I>]` — for every
    type it reaches: a type with no answer of its own is answered there, at the parameters it
-   binds, and the block's signatures read the answer.
+   binds, and the block's signatures read the answer. *since: 5.3.0* A fixation in **any**
+   conformance list answers: `struct V :: [Add<Out = W>]` and `extend V :: [Add<Out = W>]` need
+   no `type Out`; one beside it that says another type is refused (`LYR-SEM0042`), one that says
+   the same is not.
 4. Through a constraint the associated type is a **type path**, `T.Item`:
    `fn firstOf<T :: [Container]>(c: T): T.Item { return c.first(); }` — the answer of whatever
    `T` becomes, `int` at `firstOf(IntBox { … })`. The parameter's constraints declare it
-   (`LYR-SEM0128` where none does). An interface is no head for the path: `Container.Item` is
+   (`LYR-SEM0128` where none does). *since: 5.3.0* It is the answer of the conformance **that
+   constraint names**: under `T :: [Mul<float>]`, `T.Out` is what `Mul<float>` answers, whichever
+   block was written first. Two constraints naming two instances of one interface leave `T.Out`
+   ambiguous (`LYR-SEM0128`) unless both fix it alike. An interface is no head for the path: `Container.Item` is
    nobody's answer. Through the path the associated type has **what its bound provides** — the
    members, `a.iter().next()`, and the constraints the bound reaches, `count(a.iter())` with
    `count<I :: [Iterator]>` — and nothing else: without a bound it has no member
