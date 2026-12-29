@@ -920,7 +920,10 @@ Type parameters, their inference, and what an instance is
    number, and so does one whose value is handed on to such a parameter, through any number of
    declarations and modules. The error is said where the number or the constant is written
    (`LYR-SEM0245`).
-4. Two instances are the same instance where their values are equal, however the argument is
+4. An argument may **name** its parameter, `zeros<N = 8>()`, `Ring<N = 4>`. The named arguments
+   follow the positional ones, each names a value parameter of the declaration once, and what a
+   call or an initializer leaves unwritten is inferred (`LYR-SEM0245`).
+5. Two instances are the same instance where their values are equal, however the argument is
    written: `Ring<4>` and `Ring<four>` with `const four = 4` are one type.
 
 ## 10. Aliases
