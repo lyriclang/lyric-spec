@@ -161,7 +161,9 @@ written here yet is decided in the design documents, not here.
 4. A `defer` body runs **where its `defer` was registered**: under the `try`s around that scope,
    not those inside it. A `defer` registered outside a `try` and run by a `return` inside it is
    not that `try`'s to catch; one registered in a `try`'s body is. What the body throws is a site
-   of that scope ([§3](#3-the-try-mark-and-coverage)).
+   of that scope ([§3](#3-the-try-mark-and-coverage)). It sees the bindings and the
+   `this` of the function that registered it, also where an `inline` function's body is set in
+   place at its call ([03 §8.5](03-types.md#85-inline-functions)).
 5. A `defer` that **throws on a normal exit** — the end of its scope, a `return`, a `break`, a
    `continue` — ends that exit: the error leaves like any other, and the `defer`s registered
    before it run all the same. One that **throws while an error is in flight** does not replace
