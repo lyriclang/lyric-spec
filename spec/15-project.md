@@ -40,15 +40,35 @@ in `ProgramTests`.
    (`LYR-PKG0003`).
 5. A package's **programs** are its `src/main.lyr`, whose binary is named after the package
    ([14 §1.2](14-cli.md)), and each `[[bin]]`: `name = "tool"` — a lowercase letter, then
-   letters, digits, `_` and `-` —, its binary's, and `entry = "src/tool.lyr"`, a module of the
+   letters, digits, `_` and `-` —, its binary's, `entry = "src/tool.lyr"`, a module of the
    package under `src/` (`LYR-PKG0002`, as for an entry that is no file and for two programs of
-   one name; another key is `LYR-PKG0003`). Without any program, the package is a library (P2). A
+   one name), and `console`, rule 5a's (another key is `LYR-PKG0003`). Without any program, the package is a library (P2). A
    `[[bin]]` whose name is the package's and whose entry is `src/main.lyr` is that program,
    written out: it adds none. Written twice, it is two programs of one name (`LYR-PKG0002`).
    A package's **root module** is its `src/lib.lyr` ([04 §2](04-modules.md) rule 1a), what
    `import geo { … }` names; it is no program, and a package may hold both.
    `lyric build` builds every program; `run` and `--emit` the one `--bin` names, else
    `src/main.lyr`'s, else the only one — of several, `--bin` names it (`LYR-CLI0007`).
+5a. **`console = false`** (a boolean, `true` where it is not written; anything else is
+   `LYR-PKG0002`) makes the program one that opens no console window. It is a property of the
+   program, so no profile and no flag sets it, and a package's `src/main.lyr` takes it from the
+   `[[bin]]` that writes it out (rule 5). A file given to `build` or `run` that is the entry of a
+   `[[bin]]` is that program.
+
+   It changes something on Windows alone; for every other target the key is accepted and the
+   program is the same. On Windows the program is linked for the window subsystem:
+
+   - Its standard streams are those it was started with. A file or a pipe receives what is
+     written; started from the desktop or from a console, it has none, and what it writes is lost
+     — no operation fails for that.
+   - A panic, and a fault the runtime reports as one does, goes to standard error as for every
+     program. Where standard error leads nowhere, the report's first lines are shown in a window
+     before the program ends; the other threads run on until the window is closed. No window
+     opens where a host has set a panic hook, or in a library.
+   - `lyric run` passes the streams of its own console through to the program and on from it,
+     so `run` shows what a console program would show. `lyric test` builds a program of its own
+     and the key does not reach it.
+
 6. **`toolchain = "5.1"`** — or `">=5.1"` — in `[package]` is the least toolchain that builds the
    package ([11 P12](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/11-werkzeuge-interop.md)): a toolchain below what any package of the program asks
    for refuses the program (`LYR-PKG0009`, exit 2, [14 §1.3](14-cli.md)), a development build of
