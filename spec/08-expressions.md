@@ -174,6 +174,9 @@ left to right everywhere, the target before the value).
    (`box.v + box.change()` adds to the old `box.v`). This holds for every type that is a value
    ([03 §2.1](03-types.md)): a struct, a tuple, an enum, an inline array, an optional of one. The
    receiver of a `mut fn` and a place argument ([03 §2.3a](03-types.md)) are the place itself.
+   The rule reaches to where the call begins: whether a method without `mut` sees a write to its
+   receiver's place that happens while the method runs is not settled, and no program should build
+   on it.
 
 ## 6. `++` and `--`
 
