@@ -249,17 +249,24 @@ the standard library's own tests through it, `StdTests`).
    process — the test program ends and is started again for the tests that are left, which find
    the program's state as at its start, and the count goes on: each chosen test is in it once. A
    program built by `--no-run` and started by hand has none to start it again, and ends at such a
-   test.
+   test. A test program that ends the process in the middle of a test, with any exit code — `exit`,
+   a crash —, fails that test (from 5.2): its reason is `the process ended with exit code N during
+   the test`, and the tests after it run as they do after a timeout. A program that ends where no
+   test is running, or before its count, fails the run, exit 1.
    `-f <text>` (`--filter <text>`) runs the tests whose name — the module's path and the
    function's, `app.tests.math.adds` — holds the text; given more than once, those whose name
-   holds one of the texts. With `-f`, a module of the package that no chosen test imports,
+   holds one of the texts. A filter that no test's name holds is a wrong use of the command (from
+   5.2): `error[LYR-CLI0003]` names it, exit 2, and no test is run; of several, those that hold
+   nothing are named in a warning where another chooses tests, and the run goes on with those.
+   With `-f`, a module of the package that no chosen test imports,
    directly or through others — a `@Test` by its module's imports, a doc-test (rule 5) by its
    program's —, **may** be left unchecked (from 5.2): what is wrong in it then does not refuse the
    run. A run that leaves modules out says how many — `--verbose` names them, and
    `--json` has an `unchecked` event ([16 §4](16-diagnostics.md)). Without `-f` every module of the
    package is checked.
-4. The exit is 0 when every test held — or when there is none to run —, and 1 when one failed or
-   the program was refused (§1.3).
+4. The exit is 0 when every test held — or when there is none to run and no filter was given —,
+   1 when one failed, the program ended before its count or the program was refused (§1.3), and 2
+   for a filter that no test's name holds.
 5. **Doc-tests**: each ` ```lyric ` block in a documentation comment — `///` or `//!` — of the
    package's modules under `src/` is a test of its own, after the marked ones, module by module in
    the order of their paths. It is named `doc: <module>.<element> (<file>:<line>)` — the element
