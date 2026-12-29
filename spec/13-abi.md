@@ -440,7 +440,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     the name is known. It stands behind a pointer, `*Name`, `*mut Name` and their optionals, and
     nowhere else: no value of it is held, and it has no size, no field and no element
     (`LYR-SEM0099`) — nor in an instance of a generic function, where the size or an element of its
-    pointee would be asked. Two declarations are two types, and a pointer to one stands for a
+    pointee would be asked. `p.cast<Name>()` on a raw pointer may name it: a
+    pointer is what it makes. Two declarations are two types, and a pointer to one stands for a
     `*void` only (`LYR-SEM0001`). `type` is a word there and no keyword. The name is the C
     library's, which no naming rule asks about.
 
@@ -479,8 +480,9 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
     a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
     A field has no address (`LYR-SEM0156`), `with` and a pattern do not take a `bits` value apart
-    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` is `Name(n)`, `n` the integer; no member of the other
-    derivable interfaces is written.
+    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` shows the fields as a struct's does, `Name { a = …, b = … }`, followed by ` (raw n)`,
+    `n` the integer, where a bit no field names is set; no member of the other derivable interfaces is
+    written.
 
 ## 4. Exports and libraries
 
