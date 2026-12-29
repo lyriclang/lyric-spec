@@ -513,7 +513,9 @@ Elements in a row: behind a reference, through a view, or as a value
    when the program is compiled and equals `N`, where a `T[N]` is expected: a number, a `const`
    or `+ - * /` over them, and for a length that is a value parameter
    ([§9.5](#95-value-parameters)) that parameter by itself. Another length is refused
-   (`LYR-SEM0228`); a count that is not fixed makes a `T[]`.
+   (`LYR-SEM0228`); a count that is not fixed makes a `T[]`. The count's arithmetic is that of its
+   types: one that leaves its type on the way, where the program would panic, is refused
+   (`LYR-SEM0244`).
 3. It is indexed, measured and counted from the end as an array is (§5.1), with the same
    check. An element is a place when the array is one — a `var` local, a `var` field of a
    place, an element of an array — as a field of a struct is ([§2.2](#22-fields-and-places));
