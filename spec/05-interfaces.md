@@ -357,6 +357,9 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    `s.add(v)`. A literal on the left is the scalar of its own type where that one has a fitting
    conformance, else it adapts to the one scalar that has; where two have, it is an ambiguity to
    annotate (`LYR-SEM0083`). The operands are not swapped: `s + v` never asks `v`'s conformance.
+   A block parameter only the conformance names ([§13](#13-generic-extends) rule 9) is bound by
+   the right operand: `extend<T> float32 :: [Mul<W<T>>] { … }` answers `s * w` for a `W<T>` of
+   every `T` the block's constraints admit.
 2. **One resolution.** The conformance is chosen by the **static type of the right operand**:
    `v * 2` takes `Mul<int>`, `v * 2.5` takes `Mul<float>`; a literal adapts
    ([03 §9.2](03-types.md)), and two conformances a literal fits are an ambiguity to annotate
