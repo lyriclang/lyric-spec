@@ -252,7 +252,7 @@ the standard library's own tests through it, `StdTests`).
    test. A test program that ends the process in the middle of a test, with any exit code — `exit`,
    a crash —, fails that test (from 5.2): its reason is `the process ended with exit code N during
    the test`, and the tests after it run as they do after a timeout. A program that ends where no
-   test is running, or before its count, fails the run, exit 1.
+   test is running, or before its count, fails the run, exit 1; one that an interrupt ended (Ctrl+C) ends the run, and is not started again.
    `-f <text>` (`--filter <text>`) runs the tests whose name — the module's path and the
    function's, `app.tests.math.adds` — holds the text; given more than once, those whose name
    holds one of the texts. A filter that no test's name holds is a wrong use of the command (from
