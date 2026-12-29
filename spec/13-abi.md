@@ -436,6 +436,52 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       what C holds (`LYR-SEM0099`). No other value and no other callee takes this step
       (`LYR-SEM0001`).
 
+15. **A type without content.** `type Name;` in an `extern "C"` block declares a C struct of which only
+    the name is known. It stands behind a pointer, `*Name`, `*mut Name` and their optionals, and
+    nowhere else: no value of it is held, and it has no size, no field and no element
+    (`LYR-SEM0099`) — nor in an instance of a generic function, where the size or an element of its
+    pointee would be asked. Two declarations are two types, and a pointer to one stands for a
+    `*void` only (`LYR-SEM0001`). `type` is a word there and no keyword. The name is the C
+    library's, which no naming rule asks about.
+
+16. **Packed and aligned structs.** `@Packed` lays a struct out without padding, its alignment one
+    byte, and `@Align(n)` aligns it to `n`, a power of two up to 16; both are `std.core`'s, on a
+    struct that is not generic (`LYR-SEM0099`), and neither makes it cross into C — `@Layout(C)`
+    does. The layout is C's with `__attribute__((packed))` and `__attribute__((aligned(n)))`. A
+    field of a packed struct is a number, a `bool`, a `char`, a raw pointer or a C function
+    pointer, an `@Layout` enum, another packed struct, or an inline array of bytes (`int8`,
+    `uint8`, `bool`, packed structs aligned to one byte, arrays of these) (`LYR-SEM0099`). A field
+    whose type is aligned to more than a byte, and what lies in it, is read and written and is no
+    place to point at: `&`, a `&` argument and a `mut fn` on it are refused (`LYR-SEM0156`,
+    `LYR-SEM0019` for the call).
+
+17. **Unions.** `union Name { … }` declares fields that share one storage, laid out and passed as C's
+    union; `union` is a word at the start of a declaration and no keyword. Its body holds fields and
+    methods. It has no type parameters, lists no interfaces, is not `@Packed`, has at least one
+    field, gives none a default, and each field is what C holds (`LYR-SEM0099`). A value is written
+    with exactly one field (`LYR-SEM0106`). A field is written through a place that may be written,
+    with or without `var`; reading one — a compound assignment reads too — is done in an `unsafe`
+    block (`LYR-SEM0233`): nothing records which field was written. Its `Debug` is `Name { .. }`, so that
+    a struct holding one has one. No member of the derivable
+    interfaces is written for a union, `with` does not copy one (`LYR-SEM0116`), and no union is
+    evaluated at compile time (`LYR-CT0005`).
+
+18. **Bits.** `bits Name: U { … }` names ranges of the bits of one unsigned integer `U`; `bits` and
+    `at` are words there only. A value is held and passed as a struct of that integer. Each field
+    is `name: T at low` or `at low..=high`; the ranges lie within `U`, do not overlap, and no field
+    has a default. `T` is `bool` (one bit), an integer at least as wide as the range, or an enum
+    whose variants carry nothing and whose integers (the written one, else the position) fit and
+    differ; where not every pattern names a variant, the field is written `?E`, and where every
+    pattern does, `E` (`LYR-SEM0099`). Reading a signed field extends its sign; reading `?E` gives
+    `null` for a pattern no variant has. It is written an `E`: `null` and a `?E` are refused
+    (`LYR-SEM0099`).
+    A value written with fields has zero in every other bit. Writing a field changes its bits
+    alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
+    a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
+    A field has no address (`LYR-SEM0156`), `with` and a pattern do not take a `bits` value apart
+    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` is `Name(n)`, `n` the integer; no member of the other
+    derivable interfaces is written.
+
 ## 4. Exports and libraries
 
 A Lyric function C calls by a symbol, and the library `lyric build --lib` makes of a package for

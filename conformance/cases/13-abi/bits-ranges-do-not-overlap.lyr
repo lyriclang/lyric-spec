@@ -1,0 +1,8 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 18: no bit twice.
+bits C: uint8 { a: uint8 at 0..=3, b: bool at 3 }
+
+fn main(): void {
+}
