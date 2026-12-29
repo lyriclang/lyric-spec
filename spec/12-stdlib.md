@@ -186,7 +186,7 @@ said the same is gone), and `char.fromUint32(n): ?char` is
 
 **`std.simd`** (since 5.3.0; design 10 SM1–SM19) has `Vec<T, N>`, `N` values of the number type
 `T` one beside the other, and `Mask<T, N>`, one truth value per element. `N` is a power of two
-from 1 to 64; a `Vec` has the size and alignment of `T[N]`. `T` conforms to `Lane`: the eight
+from 1 to 64, and a program that asks for another count is refused (`LYR-CT0008`); a `Vec` has the size and alignment of `T[N]`. `T` conforms to `Lane`: the eight
 integer types, `float32` and `float`. `Lane` and its parts are sealed
 ([05 §10](05-interfaces.md)), so a program adds none (`LYR-SEM0132`).
 
