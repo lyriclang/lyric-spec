@@ -479,8 +479,9 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
     a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
     A field has no address (`LYR-SEM0156`), `with` and a pattern do not take a `bits` value apart
-    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` is `Name(n)`, `n` the integer; no member of the other
-    derivable interfaces is written.
+    (`LYR-SEM0116`, `LYR-SEM0031`). Its `Debug` shows the fields as a struct's does, `Name { a = …, b = … }`, followed by ` (raw n)`,
+    `n` the integer, where a bit no field names is set; no member of the other derivable interfaces is
+    written.
 
 ## 4. Exports and libraries
 

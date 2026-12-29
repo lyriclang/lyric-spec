@@ -1,6 +1,6 @@
 //! run
 //! stdout:
-//! | T { u = U { .. }, b = B(5) }
+//! | T { u = U { .. }, b = B { on = true, two = true } }
 //! since: 5.3.0
 // 13 §3 rules 17, 18: a struct that holds them renders.
 import std.io { println };
