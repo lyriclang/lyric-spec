@@ -1,0 +1,25 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | 9221120237041090560 9221120237041090560
+//! | -0.0 0.0
+//! | 9221120237041090560 9221120237041090560 9221120237041090560
+//! | -0.0 0.0
+//! | false true false
+// 12 §Vectors, rules 5 to 7: a NaN wins min and max with its sign clear, -0.0 is below 0.0, and a comparison
+// answers as the scalar does.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    let nan = Vec<float, 2>.from([-float.nan, 1.0]);
+    let one = Vec<float, 2>.from([1.0, -float.nan]);
+    let low = nan.min(one).toArray();
+    println(f"{low[0].toBits()} {low[1].toBits()}");
+    let zeros = Vec<float, 2>.from([-0.0, 0.0]);
+    let swapped = Vec<float, 2>.from([0.0, -0.0]);
+    println(f"{zeros.min(swapped).toArray()[0]} {zeros.max(swapped).toArray()[0]}");
+    println(f"{nan.smallest().toBits()} {nan.largest().toBits()} {nan.sum().toBits()}");
+    println(f"{zeros.smallest()} {zeros.largest()}");
+    println(f"{nan.eq(nan).all()} {nan.ne(nan).any()} {nan.lt(one).any()}");
+}

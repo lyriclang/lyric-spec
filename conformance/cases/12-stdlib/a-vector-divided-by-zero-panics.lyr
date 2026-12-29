@@ -1,0 +1,11 @@
+//! run
+//! since: 5.3.0
+//! panic: LYR-RT0001
+// 12 §Vectors, rule 3: one zero divisor among the elements panics.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    let v = Vec<int, 4>.splat(8) / Vec<int, 4>.from([1, 2, 0, 4]);
+    println(f"{v.sum()}");
+}

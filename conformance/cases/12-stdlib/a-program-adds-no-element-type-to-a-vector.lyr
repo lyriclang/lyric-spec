@@ -1,0 +1,9 @@
+//! check
+//! since: 5.3.0
+//! error: LYR-SEM0132
+// 12 §Vectors, Lane is sealed: the element types are the module's own.
+import std.simd { Lane };
+
+extend bool :: Lane {}
+
+fn main(): void {}
