@@ -473,7 +473,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     whose variants carry nothing and whose integers (the written one, else the position) fit and
     differ; where not every pattern names a variant, the field is written `?E`, and where every
     pattern does, `E` (`LYR-SEM0099`). Reading a signed field extends its sign; reading `?E` gives
-    `null` for a pattern no variant has, and writing `null` writes the smallest such pattern.
+    `null` for a pattern no variant has. It is written an `E`: `null` and a `?E` are refused
+    (`LYR-SEM0099`).
     A value written with fields has zero in every other bit. Writing a field changes its bits
     alone. A number written as a literal that does not fit its range is refused (`LYR-SEM0099`);
     a computed one panics (`LYR-RT0008`). `x as U` gives the integer and `n as Name` takes it.
