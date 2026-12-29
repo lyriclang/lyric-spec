@@ -1,0 +1,20 @@
+//! run
+//! stdout:
+//! | 6.0
+//! since: 5.3.0
+// 05 §8 rule 4: 'T.Out' is the answer of the conformance the bound names.
+import std.io { println };
+import std.core { Mul };
+
+struct Meters { n: float }
+struct Area { n: float }
+
+extend Meters :: [Mul<Meters>] { type Out = Area; fn mul(o: Meters): Area { return Area { n = this.n * o.n }; } }
+extend Meters :: [Mul<float>] { type Out = Meters; fn mul(s: float): Meters { return Meters { n = this.n * s }; } }
+
+fn twice<T :: Mul<float>>(a: T): T.Out { return a * 2.0; }
+
+fn main(): void {
+    let d: Meters = twice(Meters { n = 3.0 });
+    println(f"{d.n}");
+}

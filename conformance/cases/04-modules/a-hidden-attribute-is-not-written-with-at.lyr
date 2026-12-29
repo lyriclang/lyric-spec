@@ -1,0 +1,14 @@
+//! check
+//! error: LYR-SEM0065
+//! since: 5.3.0
+// 04 §4 rule 5: '@Cold' names the module's own 'Cold', which is no attribute.
+struct Cold {
+}
+
+@Cold
+fn f(): void {
+}
+
+fn main(): void {
+    f();
+}

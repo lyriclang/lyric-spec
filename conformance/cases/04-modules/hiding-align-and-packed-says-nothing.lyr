@@ -1,0 +1,16 @@
+//! check
+//! since: 5.3.0
+// 04 §4 rule 5: 'Align' and 'Packed' are attributes of the prelude's; these two are data.
+enum Align {
+    Left,
+    Right,
+}
+
+struct Packed {
+    bytes: int,
+}
+
+fn main(): void {
+    let _ = Align.Left;
+    let _ = Packed { bytes = 3 };
+}

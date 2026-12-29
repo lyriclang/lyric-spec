@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0065
+//! since: 5.3.0
+// 04 §4 rule 5: '@Align(16)' names the module's own 'Align', which is no attribute.
+struct Align {
+}
+
+@Align(16)
+struct Block {
+    a: int,
+}
+
+fn main(): void {
+    let _ = Block { a = 1 };
+}

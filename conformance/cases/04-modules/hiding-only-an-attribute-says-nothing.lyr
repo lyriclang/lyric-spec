@@ -1,0 +1,11 @@
+//! check
+//! since: 5.3.0
+// 04 §4 rule 5: 'Cold' is an attribute of the prelude's and this one is data — neither is taken
+// for the other.
+struct Cold {
+    degrees: int,
+}
+
+fn main(): void {
+    let _ = Cold { degrees = 3 };
+}

@@ -228,6 +228,9 @@ tests (`tests/Lyric5.Tests`, `ImportTests`).
    among it. The prelude grows with the library ([12](12-stdlib.md)).
 5. A name a module declares or imports hides the prelude's of that name in the module, and is
    warned (`LYR-SEM0153`) (K6). An import of the very symbol the prelude passes on hides nothing.
+   Where the prelude's name is an attribute and what takes it is none, nothing is said either
+   (since 5.3.0): the two are never meant for each other. `@Name` then names the module's own and
+   is refused (`LYR-SEM0065`); the attribute is imported under another name.
    A block of a module the prelude takes names from stands in every module, as `std.core`'s do:
    `Map<K, V>.new()` is reached wherever `Map` is — and the modules the prelude imports without a
    name: `std.iter`, whose adapters every iterator has everywhere, and `std.string`, whose

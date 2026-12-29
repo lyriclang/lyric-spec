@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | 3
+//! since: 5.3.0
+// 05 §8 rule 3: a fixation in a conformance list answers, 'type Out' is not needed.
+import std.io { println };
+import std.core { Add };
+
+struct W { y: int }
+
+struct V :: Add<Out = W> {
+    x: int,
+    fn add(o: V): W { return W { y = this.x + o.x }; }
+}
+
+fn main(): void {
+    let w: W = V { x = 1 } + V { x = 2 };
+    println(f"{w.y}");
+}

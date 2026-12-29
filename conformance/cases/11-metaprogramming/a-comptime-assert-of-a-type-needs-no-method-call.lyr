@@ -1,0 +1,16 @@
+//! check
+//! error: LYR-CT0008
+//! since: 5.3.0
+// 11 §2 rule 11: a field of the type is enough to ask for the instance.
+struct Vec<const N: int> {
+    x: int,
+    comptime assert(N < 4, "small");
+}
+
+struct Holder {
+    v: ?Vec<6>,
+}
+
+fn main(): void {
+    let _ = Holder { v = null };
+}
