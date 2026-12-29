@@ -1,0 +1,9 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 16: up to 16.
+@Align(64)
+struct Lane { value: float32 }
+
+fn main(): void {
+}

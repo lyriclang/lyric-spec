@@ -1,0 +1,15 @@
+//! run
+//! stdout:
+//! | T { u = U { .. }, b = B { on = true, two = true } }
+//! since: 5.3.0
+// 13 §3 rules 17, 18: a struct that holds them renders.
+import std.io { println };
+
+union U { i: int64, d: float64 }
+bits B: uint32 { on: bool at 0, two: bool at 2 }
+struct T { u: U, b: B }
+
+fn main(): void {
+    let t = T { u = U { i = 1 }, b = B { on = true, two = true } };
+    println(f"{t:?}");
+}

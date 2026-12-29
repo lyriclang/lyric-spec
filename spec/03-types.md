@@ -509,8 +509,13 @@ Elements in a row: behind a reference, through a view, or as a value
    an assignment, an argument and a return **copy** it. The length is part of the type:
    `int[3]` and `int[4]` are two types, and neither stands for `int[]` nor `int[]` for
    them. `T[N][M]` is an inline array of inline arrays; `T[N][]` is an array of inline arrays.
-2. It is built from a literal of exactly `N` elements, or from `[x] * N` with the literal
-   count `N`, where a `T[N]` is expected; another length is refused (`LYR-SEM0001`).
+2. It is built from a literal of exactly `N` elements, or from `[x] * n` whose count is fixed
+   when the program is compiled and equals `N`, where a `T[N]` is expected: a number, a `const`
+   or `+ - * /` over them, and for a length that is a value parameter
+   ([§9.5](#95-value-parameters)) that parameter by itself. Another length is refused
+   (`LYR-SEM0228`); a count that is not fixed makes a `T[]`. The count's arithmetic is that of its
+   types: one that leaves its type on the way, where the program would panic, is refused
+   (`LYR-SEM0244`).
 3. It is indexed, measured and counted from the end as an array is (§5.1), with the same
    check. An element is a place when the array is one — a `var` local, a `var` field of a
    place, an element of an array — as a field of a struct is ([§2.2](#22-fields-and-places));
@@ -785,6 +790,10 @@ Type parameters, their inference, and what an instance is
    last — `fn grow<T>(x: T, n: int)` that calls `grow(W<T> { v = x }, n - 1)` asks for
    `grow<W<T>>` at every level and is refused, whatever `n` is at run time; a program that asks
    for more than 500 000 instances is refused alike, whether they end or not.
+   A type argument is bounded too, with the same code: it is written with at most 1000 types —
+   `(int, Box<string>)` is four: the tuple, `int`, `Box` and `string` — and no type in it stands
+   more than 200 deep. A type that doubles with every instance, `mk<(T, T)>`, passes the first
+   long before the chain is 128 long.
 5. A type parameter may carry a **default** (T18): `interface Add<Rhs = Self> { … }`,
    `class Map<K, V, H = DefaultHasher>`. A use that writes fewer arguments takes the defaults
    for the trailing ones, resolved where the type is declared — `Self` there is the conforming

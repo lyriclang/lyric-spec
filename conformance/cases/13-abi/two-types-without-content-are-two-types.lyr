@@ -1,0 +1,16 @@
+//! check
+//! error: LYR-SEM0001
+//! since: 5.3.0
+// 13 §3 rule 15: two declarations are two types.
+extern "C" {
+    type Handle;
+    type Other;
+    fn close(h: *mut Other): void;
+}
+
+fn end(h: *mut Handle): void {
+    close(h);
+}
+
+fn main(): void {
+}

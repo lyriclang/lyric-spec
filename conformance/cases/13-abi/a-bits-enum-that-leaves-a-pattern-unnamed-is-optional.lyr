@@ -1,0 +1,10 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 18: the fourth pattern names nothing.
+enum Speed { Slow, Fast, Turbo }
+
+bits C: uint8 { speed: Speed at 0..=1 }
+
+fn main(): void {
+}

@@ -36,14 +36,15 @@ are the conformance of this section (`tests/Lyric5.Tests`, `BuildTests`, `Driver
    refuses it), `-C <dir>` (the command stands in `<dir>` as if it had been started there: the
    package is searched from `<dir>` instead of the current directory, a relative file is relative
    to it, and `run` starts the program in it — its working directory, where a relative path the
-   program opens is read). `--offline` takes no value: nothing is
+   program opens is read). A program with `console = false` shows its streams under `run` as any
+   program does ([15 §1](15-project.md) rule 5a). `--offline` takes no value: nothing is
    fetched, and a package read from git comes from the user's cache ([15 §2](15-project.md)).
    `--locked` takes none either: `build`, `run` and `test` take the lock as it is
    ([15 §3](15-project.md) rule 4).
-   A profile's fields change for one build with `--opt <0-3>`, `--gc <immix|boehm>`,
+   A profile's fields change for one build with `--opt <0-3|size>` (`size` from 5.3), `--gc <immix|boehm>`,
    `--runtime <static|shared>`, and `--lto`,
    `--debug-info`, `--deny-warnings`, `--overflow-checks`, `--fast-math`, each with its `--no-`
-   form; `--cc <compiler>` selects the host C compiler (`zig`, `clang`, `gcc`, or a path); a field flag
+   form, and, from 5.3, `--target-cpu <cpu>` ([15 §4](15-project.md) rule 8); `--cc <compiler>` selects the host C compiler (`zig`, `clang`, `gcc`, or a path); a field flag
    is over the profile ([11 C4](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/11-werkzeuge-interop.md)), and a flag with its `--no-` form is refused.
    **`--release`** is `--profile release` on every verb that takes a profile; given with `--profile` it is refused.
    **`-j <n>`** (also `-jN`, `--jobs <n>`) compiles at most `n` C units at once, `n` at least 1 (default: one per
@@ -741,7 +742,7 @@ specification, and the notes it gives stand in [Appendix A](appendix-a-diagnosti
    version this toolchain is tested with, and able to compile a C unit; the home and the cache
    directory writable (one not made yet is no problem); the default toolchain installed and its
    `bin` on the `PATH`; and the processes of an installed toolchain that is not the default, named
-   with their pid. Such a process is often wanted (a package that asks for another version starts
+   with their pid; and, from 5.3, the CPU of the machine, `cpu` — on x86-64 the level it reaches ([15 §4](15-project.md) rule 8). Such a process is often wanted (a package that asks for another version starts
    that version's compiler and language server), so it is a `note`, not a `problem`: it does not
    change the exit code, and the line says that `toolchain remove` of that version is refused
    until it ends. On Windows a further line, `debugger`, names the lldb installed or `LYRIC_LLDB_DAP`'s

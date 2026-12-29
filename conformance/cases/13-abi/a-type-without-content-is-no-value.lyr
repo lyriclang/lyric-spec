@@ -1,0 +1,13 @@
+//! check
+//! error: LYR-SEM0099
+//! since: 5.3.0
+// 13 §3 rule 15: no value of it is held.
+extern "C" {
+    type Handle;
+    fn open(): ?*mut Handle;
+}
+
+struct Holder { held: Handle }
+
+fn main(): void {
+}
