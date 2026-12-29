@@ -6,6 +6,7 @@ import std.core { Add };
 
 struct W :: Add {
     x: int,
+    type Out = int;
     fn add(rhs: W): int { return this.x + rhs.x; }
 }
 
