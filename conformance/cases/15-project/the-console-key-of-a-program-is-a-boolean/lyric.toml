@@ -1,0 +1,8 @@
+[package]
+name = "app"
+version = "0.1.0"
+
+[[bin]]
+name = "editor"
+entry = "src/editor.lyr"
+console = "no"

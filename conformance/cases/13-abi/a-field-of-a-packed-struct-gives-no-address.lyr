@@ -1,0 +1,15 @@
+//! check
+//! error: LYR-SEM0156
+//! since: 5.3.0
+// 13 §3 rule 16: an aligned field is no place to point at.
+@Packed
+struct Header { var kind: uint8, var length: int32 }
+
+fn bump(&n: int32): void {
+    n += 1i32;
+}
+
+fn main(): void {
+    var header = Header { kind = 1u8, length = 2i32 };
+    bump(&header.length);
+}

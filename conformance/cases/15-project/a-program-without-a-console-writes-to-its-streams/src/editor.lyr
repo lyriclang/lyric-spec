@@ -1,0 +1,5 @@
+import std.io { println };
+
+fn main(): void {
+    println("said by a program without a console");
+}

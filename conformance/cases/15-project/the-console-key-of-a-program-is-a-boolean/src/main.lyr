@@ -1,0 +1,6 @@
+//! check
+//! error: LYR-PKG0002
+//! since: 5.3.0
+// 15 §1 rule 5a: console is true or false.
+fn main(): void {
+}
