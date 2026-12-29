@@ -358,7 +358,7 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0241 | E | [11-metaprogramming](11-metaprogramming.md) | a constant that reads a binding the program sets | The value of a `const` names a `let`, a `var` or a `static let`, which is set when the program starts. |
 | LYR-SEM0242 | E | [11-metaprogramming](11-metaprogramming.md) | a constant that depends on itself | The value of a `const` needs that same constant, directly or through other constants and functions. |
 | LYR-SEM0243 | E | [11-metaprogramming](11-metaprogramming.md) | a constant without a value | A `const` has no initializer. |
-| LYR-SEM0244 | E | [03-types](03-types.md) | a length that is no constant number | The length in 'T[N]' is a number or a 'const' whose value is a positive number. The arithmetic of a repetition's count that leaves its type is one that is none. |
+| LYR-SEM0244 | E | [03-types](03-types.md) | a length that is no constant number | The length in 'T[N]' is a number or a 'const' whose value is a positive number. |
 | LYR-SEM0245 | E | [03-types](03-types.md) | a value parameter used wrongly | A value parameter takes a value and a type parameter a type. |
 
 ## A.5 MAC — Macros
