@@ -1,0 +1,9 @@
+[package]
+name = "app"
+version = "0.1.0"
+
+[profile.debug]
+targetCpu = "baseline"
+
+[profile.release]
+targetCpu = "baseline"
