@@ -1,0 +1,33 @@
+//! run
+//! stdout:
+//! | 42 21 8 [9, 2]
+//! | [1, 2]
+//! since: 5.3.0
+// 11 §2.1 rules 1, 3, 5: the initializer runs while the program is compiled, a constant may name
+// one declared later, and every read of an array is the reader's own.
+import std.io { println };
+
+const total = part * 2;
+const part = count(21);
+const pair = [1, 2];
+
+fn count(n: int): int {
+    var t = 0;
+    for (i in 0..n) {
+        t += 1;
+    }
+    return t;
+}
+
+struct Frame {
+    const size = 4;
+    const twice = Frame.size * 2;
+}
+
+fn main(): void {
+    const local = Frame.twice;
+    var mine = pair;
+    mine[0] = 9;
+    println(f"{total} {part} {local} {mine}");
+    println(f"{pair}");
+}

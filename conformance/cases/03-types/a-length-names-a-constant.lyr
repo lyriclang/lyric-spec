@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | 4 8 7
+//! since: 5.3.0
+// 03 §5.3 rule 7: the type is the one the number gives.
+import std.io { println };
+
+const size = 4;
+
+struct Frame {
+    const cells = size * 2;
+}
+
+fn sum(xs: int[4]): int {
+    var t = 0;
+    for (x in xs.toArray()) {
+        t += x;
+    }
+    return t;
+}
+
+fn main(): void {
+    let a: int[size] = [1, 2, 3, 1];
+    let b: int[Frame.cells] = [0] * 8;
+    println(f"{a.length()} {b.length()} {sum(a)}");
+}

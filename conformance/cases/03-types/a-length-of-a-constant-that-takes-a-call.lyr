@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | 6 6 3
+//! since: 5.3.0
+// 03 §5.3 rule 7: a module's constant may be computed by the program's own code.
+import std.io { println };
+
+const size = count();
+
+fn count(): int {
+    var sum = 0;
+    for (i in 0..4) {
+        sum += i;
+    }
+    return sum;
+}
+
+struct Frame {
+    const cells = three();
+}
+
+fn three(): int {
+    return 3;
+}
+
+fn main(): void {
+    let a: int[size] = [1, 2, 3, 4, 5, 6];
+    let b: int[Frame.cells] = [0] * 3;
+    println(f"{size} {a.length()} {b.length()}");
+}

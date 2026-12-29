@@ -1,0 +1,17 @@
+//! check
+//! error: LYR-SEM0019
+//! since: 5.3.0
+// 11 §2.1 rule 5: nothing is written through a constant's name.
+struct Counter {
+    var n: int,
+
+    mut fn bump(): void {
+        this.n += 1;
+    }
+}
+
+const counters = [Counter { n = 1 }];
+
+fn main(): void {
+    counters[0].bump();
+}

@@ -1,0 +1,14 @@
+//! check
+//! error: LYR-SEM0042
+//! since: 5.3.0
+// 05 §7 rule 2: a 'static let' is set when the program starts.
+interface Sized {
+    const size: int;
+}
+
+struct Crate :: [Sized] {
+    static let size: int = 3;
+}
+
+fn main(): void {
+}
