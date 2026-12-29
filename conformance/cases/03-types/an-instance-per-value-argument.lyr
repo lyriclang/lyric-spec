@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | 4 8 116
+//! since: 5.3.0
+// 03 §9.5: an instance per value, and the number inside its bodies.
+import std.io { println };
+
+const eight = 8;
+
+struct Vec<const N: int> {
+    lanes: int[N],
+
+    fn count(): int {
+        return N;
+    }
+
+    fn sum(zero: int): int {
+        var total = zero;
+        for (x in this.lanes) {
+            total += x;
+        }
+        return total;
+    }
+}
+
+fn main(): void {
+    let a = Vec<4> { lanes = [1, 2, 3, 4] };
+    let b = Vec<eight> { lanes = [1, 2, 3, 4, 5, 6, 7, 8] };
+    println(f"{a.count()} {b.count()} {b.sum(80)}");
+}
