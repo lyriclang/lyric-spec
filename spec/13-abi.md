@@ -316,6 +316,12 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    `unused-unsafe` (`LYR-SEM0234`, warn) says so — the block is kept as small as what it holds.
    - `read()` is the `T` at the pointer's address, `write(v)` puts one there; `T` is what a field
      of a `@Layout(C)` struct may be (rule 4, `LYR-SEM0099`), and the memory's layout is C's.
+   - In a generic function `T` is known at each instance, and there an instance is refused
+     (`LYR-SEM0099`) only where a value of `T` holds a reference the collector follows: it is, or
+     holds by value, an object of a class, a `string`, an array, a view, a function, an interface
+     value or a coroutine — the collector does not look into C's memory, and would free what only a
+     value there refers to. Another `T` passes, though no field may be of it: what is written is
+     read back whole, and its layout is the implementation's, not C's.
    - `offset(n)` is the address `n` values of `T` further — before it for a negative `n`;
      `cast<U>()` the same address as a `Ptr<U>`; `Ptr.of(&v)` returns the `Ptr<T>` to a place `v`,
      and `Ptr.fromAddress(addr)` constructs a pointer from a raw `uint`.

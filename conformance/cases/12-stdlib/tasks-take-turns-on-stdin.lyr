@@ -1,0 +1,46 @@
+//! run
+//! stdin:
+//! | one
+//! | two
+//! | three
+//! | four
+//! stdout:
+//! | one 1
+//! | two 1
+//! | three 1
+//! | four 1
+//! | 4 lines
+//! since: 5.2.0
+// 12 §The console, rule 4: tasks that read the standard input at once take turns, so each line
+// goes to one of them, whole.
+import std.collections { List };
+import std.io { println, stdin };
+import std.task { spawn };
+
+fn reads(got: List<string>): void throws Error {
+    while (let line = try stdin().readLine()) {
+        got.push(line);
+    }
+}
+
+fn main(): void throws Error {
+    let got = List<string>.new();
+    let a = spawn(() => try reads(got));
+    let b = spawn(() => try reads(got));
+    try a.await();
+    try b.await();
+    for (word in ["one", "two", "three", "four"]) {
+        var times = 0;
+        for (line in got) {
+            if (line == word) {
+                times += 1;
+            }
+        }
+        println(f"{word} {times}");
+    }
+    var lines = 0;
+    for (_ in got) {
+        lines += 1;
+    }
+    println(f"{lines} lines");
+}
