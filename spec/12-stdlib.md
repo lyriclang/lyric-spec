@@ -182,6 +182,53 @@ said the same is gone), and `char.fromUint32(n): ?char` is
 `null` for a surrogate or beyond `0x10FFFF` (Z8), where `n as char` panics
 ([03 §1.4](03-types.md)).
 
+## Vectors
+
+**`std.simd`** (since 5.3.0; design 10 SM1–SM19) has `Vec<T, N>`, `N` values of the number type
+`T` one beside the other, and `Mask<T, N>`, one truth value per element. `N` is a power of two
+from 1 to 64; a `Vec` has the size and alignment of `T[N]`. `T` conforms to `Lane`: the eight
+integer types, `float32` and `float`. `Lane` and its parts are sealed
+([05 §10](05-interfaces.md)), so a program adds none (`LYR-SEM0132`).
+
+1. **Construction and memory.** `Vec.from(a)` takes a `T[N]` and `v.toArray()` gives it back;
+   `Vec.splat(x)` has `x` in every element. `Vec.load(xs, at: i)` reads the `N` elements of a
+   `Slice<T>` from `i` on and `v.store(xs, at: i)` writes them, at any alignment; where they do
+   not fit, the two panic (`LYR-RT0003`). `Vec.loadPartial(xs, at: i)` reads as many elements
+   as there are up to `N`, gives the others zero, and answers the vector with the mask of those
+   read; `v.storePartial(xs, at: i, taken: m)` writes the elements `m` has set to their places
+   and no others, and panics before anything is written where one has no place. Both take `i`
+   from `0` to the slice's length.
+2. **Operators work element by element**: `+ - * / %` between two vectors of one type, and
+   between a vector and a value of `T` on either side, which stands for a vector of that value.
+   A vector of integers has `& | ^ ~` and `<< >>` besides, the shift count one `int` for every
+   element or a vector of counts. `-v` negates a vector of signed integers or floats.
+3. **Integer elements follow the scalar's rules** ([03](03-types.md)): an element that does not
+   fit `T` panics (`LYR-RT0002`) where the profile checks overflow and wraps where it does not;
+   a zero divisor panics (`LYR-RT0001`); the smallest value divided by `-1`, by `/` or `%`,
+   panics (`LYR-RT0002`), and so does a shift count that is negative or not less than the width
+   of `T`.
+4. **Floating-point elements** are computed as the scalar operators compute them, `%` as
+   `fmod`. `abs()` takes an element's sign away, `sqrt()` is its square root, and
+   `a.fma(b, c)` is `a * b + c` rounded once in every element.
+5. **`a.min(b)` and `a.max(b)`** give the lesser and the greater element of each pair. For
+   floats they are `std.math`'s `min` and `max`: the quiet NaN with its sign clear where either
+   element is NaN, and `-0.0` below `0.0`.
+6. **Comparisons** — `eq ne lt le gt ge` — give a `Mask`, a float's as its scalar comparison
+   answers. A mask combines with `& | ^ ~`; `m.select(a, b)` takes the elements of `a` where
+   `m` is set and those of `b` elsewhere; `any()`, `all()`, `none()`, `count()` and
+   `first(): ?int`, the index of the first set element, ask it.
+7. **Reductions** give one `T`: `sum()`, `product()`, `smallest()`, `largest()`, and for
+   integers `and()`, `or()`, `xor()`. `sum`, `product`, `smallest` and `largest` combine
+   neighbours level by level — element 0 with 1, 2 with 3, then the results in the same way —,
+   so a sum of floats has the same bits on every target. A float reduction whose result is NaN
+   gives the quiet NaN with its sign clear; `smallest` and `largest` order `-0.0` below `0.0`.
+   The `sum` of integers is the exact sum, checked once against `T`: an intermediate value
+   beyond the type is no overflow. The `product` of integers is checked at every step of its
+   order.
+
+A build with `fastMath` ([15](15-project.md)) promises neither the order of rule 7 for floats
+nor the NaN and zero rules.
+
 ## Iteration
 
 The protocol `for` walks (design 10 B6) is `std.core`'s; the prelude passes `Iterator`,
