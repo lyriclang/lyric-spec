@@ -1683,6 +1683,10 @@ write, as enums and structs a `comptime` function reads, builds and writes back.
    a declaration's body is a struct — `FnDecl`, `StructDecl`, `ClassDecl`, `EnumDecl`, `InterfaceDecl`, `ExtendDecl`, `LetDecl`,
    `FieldDecl`, `AssocType`, `AliasDecl`, `ImportDecl` — as are `Param`, `GenericParam`,
    `Attribute`, `Arg`, `FieldInit`, `WithField`, `Arm`, `Catch`, `LambdaParam` and `Variant`;
+   A local `const` is `Stmt.Const`, a `const` of a module, a type or an interface
+   `Decl.Const` with a `ConstDecl`; `EnumDecl`, `InterfaceDecl` and `ExtendDecl` hold theirs in
+   `consts`, beside `statics`. A length written as a number makes `Type.Array`, one written as a name
+   or a dotted path `Type.ArrayOf` with that expression (since 5.3.0).
    `Body` is an expression or a block, `Node` any of the five kinds, for a walk. A `Span` holds
    `file` as the diagnostics name it, its start (`line`, `column`) and its exclusive end
    (`endLine`, `endColumn`, each defaulting to `0`), all 1-based — a node read from source carries
