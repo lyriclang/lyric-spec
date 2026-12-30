@@ -409,7 +409,8 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       `@Layout(C)` interface, a type without content, a struct without a field, or `void`. A pointer
       at any other type — a struct without `@Layout(C)` that has a field, a tuple, an optional that
       is no pointer's, a pointer to such a pointer — is taken in edition 5 and warned of by the lint
-      `deprecated-edition` (`LYR-SEM0214`); a later edition refuses it. The standard library's own C
+      `deprecated-edition` (`LYR-SEM0214`); edition 5.4 refuses it, an error of the same code that no
+      lint level lifts. The standard library's own C
       functions are the runtime's and are not asked. Lyric reads and writes such a value all the
       same (rule 8).
     - A `*mut T` stands where a `*T` is expected, and any pointer where a `*void` is — a `*T` only

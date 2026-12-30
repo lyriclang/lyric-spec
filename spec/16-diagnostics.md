@@ -81,7 +81,7 @@ own tests (`tests/Lyric5.Tests`, `CatalogTests`); rule 5 by `tools/check_coverag
 
 1. A code is `LYR-`, an area — `LEX`, `PAR`, `RES`, `SEM`, `MAC`, `MIG`, `CT`, `CG`, `PKG`, `BLD`, `LNK`, `CLI`,
    `ICE`, `RT`, and `IR`, retired —, and four digits. `LNK` holds the link's findings
-   ([15 §5.2](15-project.md#52-linking) rule 12), `MIG` the migration's (§6 rule 5). The code and its severity are
+   ([15 §5.2](15-project.md#52-linking) rule 12), `MIG` the migration's (§6 rule 6). The code and its severity are
    contract; the message's wording is not.
 2. Every code the toolchain reports stands in [Appendix A](appendix-a-diagnostics.md), generated from the
    toolchain's catalogue, with its severity, the chapter whose rule it is, and when it is reported. A code no
@@ -210,7 +210,22 @@ programs; it does not change them.
    `naming`'s new name, written where the name is declared (its uses are an
    editor's rename); `self-assignment`'s removal of `x = x`, which may stand for an assignment meant
    otherwise; an unknown name's closest known one (`did you mean`).
-5. *(Informative.)* **`lyric fix --from-4 [<file.lyr>]`** migrates a Lyric 4 program — the `lyric.json` of the
+5. **`lyric fix --edition`** moves a package to the newest edition the compiler knows, 5.4. It takes a
+   package, not a file alone. The package's `build.lyr` runs once before anything is read, with
+   `--dry-run` as well. The run reads every module under `src/` and `tests/` in the new edition and makes,
+   in both, only the changes the new edition asks for, those that need a reader included: `keep` where a
+   view is kept (`LYR-SEM0246`) — at a parameter, as `keep this`, in the method of an interface of the
+   package and in a function type —, and `mut` where a view is written through (`LYR-SEM0247`,
+   `LYR-SEM0019`, `LYR-SEM0156`), with the changes a `LYR-SEM0247` offers as safe. No `keep` is written
+   under an interface of another package, and none at a lambda whose expected function type another package
+   writes without it. Other safe changes are left to `lyric fix`; the run says how many there are, and how
+   many `keep` it wrote, those in `pub` signatures counted apart.
+   The manifest changes last: `edition` is set only when no error is left in `src/` or `tests/`. Where
+   errors are left, the source changes made stay, the manifest keeps its edition, the run says so and
+   exits 1. Where the package does not build in its own edition, no file is changed. Each pass is reported
+   with the number of its changes; a run whose changes undo each other stops and says it. `--dry-run`
+   makes one pass, writes no source and leaves the manifest.
+6. *(Informative.)* **`lyric fix --from-4 [<file.lyr>]`** migrates a Lyric 4 program — the `lyric.json` of the
    directory (`-C`), or the file — to Lyric 5. It reads the program with Lyric 4.6's own front end, frozen in
    the toolchain, and a program 4.6 refuses is not changed (`LYR-MIG0001`, exit 1; a `lyric.json` 4.6 would
    not read, `LYR-MIG0002`, exit 2). The rules of the migration rewrite the program's own files in place —

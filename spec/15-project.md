@@ -24,8 +24,9 @@ in `ProgramTests`.
    digits and `_` — the first segment of every module path of the package
    ([04 §2](04-modules.md)) — and not `std`, the standard library's (07 M3, D1). Its `version` is
    a semantic version, `MAJOR.MINOR.PATCH` with optional pre-release and build parts. Its
-   `edition` names the edition of the language the package is written in (07 V9): `"5"`, the one
-   there is, and the default. A missing or malformed field is refused (`LYR-PKG0002`).
+   `edition` names the edition of the language the package is written in (07 V9): `"5"`, the
+   default, or `"5.4"`, whose rules are [03 §5.2a](03-types.md#52a-edition-54-views-that-write-and-borrowed-views) and
+   [13](13-abi.md). Packages of both editions stand in one program; a file alone is of edition 5. A missing or malformed field is refused (`LYR-PKG0002`).
 3. `[package]` may also hold `description`, `license` and `repository` — strings — and `authors`,
    an array of strings: they describe the package and change no build (`LYR-PKG0002` for another
    type).

@@ -500,6 +500,39 @@ Elements in a row: behind a reference, through a view, or as a value
    its own `Index`: a second conformance for ranges would be two `index` of one arity (04 D4).
    A range on a value of any other type has no view to take (`LYR-SEM0007`).
 
+### 5.2a Edition 5.4: views that write, and borrowed views
+
+The rules of this section hold for the files of a package of `edition = "5.4"` ([15 §1](15-project.md)).
+Edition 5 takes `Slice<mut T>` and `keep` in the same places and holds neither.
+
+**Views that write.**
+
+1. A `Slice<T>` only reads; a view whose elements are written is a `Slice<mut T>`. A `T[]` stands where
+   either is expected. A `Slice<mut T>` stands where a `Slice<T>` is expected, never the other way round
+   (`LYR-SEM0247`).
+2. Writing an element through a `Slice<T>`, calling a method of `Slice<mut T>` on it and handing it on
+   where a `Slice<mut T>` is expected are refused (`LYR-SEM0247`); handing it to C as a `*mut` is
+   refused (`LYR-SEM0156`).
+3. Inside a type that carries a view — a function type, an interface method's signature, a type's
+   arguments — the two are alike on both sides or the conversion is refused (`LYR-SEM0247`).
+4. A `Slice<T>` in the signature of a package of edition 5 counts as one that writes for code of
+   edition 5.4, since that package says no more.
+
+**Borrowed views.**
+
+5. A view a function is handed in a parameter is **borrowed** for the length of the call, unless the
+   parameter says `keep`. A borrowed view is not kept in a field of a class, an element of an array, a
+   variable of the module, an interface value or a `keep` parameter (`LYR-SEM0246`). A struct, tuple,
+   enum, optional or closure is as borrowed as what it holds. A class, an array and a string are never
+   borrowed, and neither is a value of an `extern "C" fn` type, which captures nothing. A value of a type
+   parameter may be a view. A lambda's parameters are borrowed like a function's; a lambda is borrowed
+   for what it captures.
+6. `keep` stands before a parameter's name, in a function type (`fn(keep Slice<int>) -> void`) and at a
+   lambda's parameter; after the return type, before `throws`, `keep this` says the receiver is kept and
+   `keep T` or `keep I.Item` that values of that type are, which the call then holds.
+7. A method keeps no more than the signature of the interface it answers says, and a function that keeps
+   does not stand where a function type says it does not (`LYR-SEM0246`); one that keeps less does.
+
 ### 5.3 `T[N]`
 
 1. `T[N]` is a **value** of exactly `N` elements, `N` a positive decimal literal or the name of a
