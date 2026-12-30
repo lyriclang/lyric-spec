@@ -612,3 +612,32 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    module, generated as source and compiled like one written; it is reached, overridden and
    qualified exactly as a block's member is. Hints about its style are nobody's to act on and
    are not reported.
+
+## 15. `Plain`
+
+1. **`Plain`** is an interface of `std.core` without members, passed on by the prelude: the trait
+   of a type whose values refer to nothing the collector manages. *(Since 5.3.)*
+2. **These have it without saying so:** the integers, the floats, `bool`, `char`, `never`; a raw
+   pointer, `Ptr<T>`, `CStr` and a pointer to a C function, whatever they point at; a `union` and a
+   `bits` type; and `?T`, `T[N]` and a tuple of types that are `Plain`.
+3. **A struct or an enum has it when it says so**, `struct P :: [Plain]`, or is given it by an
+   `extend` block, in the same module or another. Each of its fields, and each payload of its
+   variants, is then `Plain`; a field that is not is refused where the trait is given
+   (`LYR-SEM0248`), and the message names the field. A field of a type parameter is `Plain` under a
+   bound, `T :: [Plain]`, on the type or on the block; `extend<T :: [Plain]> Pair<T> :: [Plain]`
+   gives the trait to the instances whose argument has it.
+4. **Nothing else has it:** a `string`, `T[]`, `Slice<T>`, a `StringView`, a class, a closure, a
+   coroutine, a value of an interface — `Plain`'s own among them — and a `GcHandle`, which is an
+   object. A block gives it to no `string`, no class, no C type without content, no array, optional
+   or tuple and not to every type (`LYR-SEM0248`).
+5. An interface may list `Plain` as a parent. Every struct or enum that conforms to it is then held
+   to rule 3, and no class conforms to it; a value of the interface is itself not `Plain`.
+6. **`T :: [Plain]`** is a constraint as any other. In a generic body under it, what raw memory
+   holds ([13](13-abi.md)) is held of `T`: a read or a write through `*T` or `Ptr<T>` is checked
+   once, at the declaration, and each call is held to the bound.
+7. Raw memory itself asks only that a value refers to nothing managed, whether or not its type says
+   `Plain` ([13](13-abi.md)).
+8. The value types of the standard library that hold nothing managed declare `Plain` themselves:
+   among them `Duration`, `Instant`, `Date`, `Time`, `Ordering` and the enumerations without a managed
+   payload, and `Range<T>` and its kin where `T` is `Plain`. A block that gives one of them the trait
+   again is a second conformance (`LYR-SEM0133`).

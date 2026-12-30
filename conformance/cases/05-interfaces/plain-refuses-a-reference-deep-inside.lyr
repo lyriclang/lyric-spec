@@ -1,0 +1,8 @@
+//! check
+//! error: LYR-SEM0248
+//! since: 5.3.0
+// 05 §15 rule 3: a string in a variant's payload in a tuple is a reference all the same.
+enum State :: [Plain] { Idle, Named((int, ?string)) }
+
+fn main(): void {
+}
