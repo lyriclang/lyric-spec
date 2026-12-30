@@ -1,0 +1,20 @@
+//! test
+//! since: 1.0.0
+//! exit: 2
+//! stderr-has: = help: 'box.target' may be null here: write 'box.target?.hp', or 'if (let target = box.target)'
+// §16 rule 4: a member asked of an optional whose value has it says how to reach it.
+class Player {
+    var hp: int = 1
+}
+class Box {
+    var target: ?Player = null
+}
+let box = Box { }
+if (box.target != null) {
+    println(box.target.hp)
+}
+
+import std.test { Test }
+
+@Test
+fn runs() { }
