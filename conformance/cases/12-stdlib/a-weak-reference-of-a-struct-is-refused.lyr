@@ -1,0 +1,13 @@
+//! check
+//! since: 5.3.0
+//! error: LYR-CT0008
+// 12 §The collector, rule 4: a struct is a value, nothing to refer to weakly.
+import std.gc { Weak };
+
+struct Point {
+    x: int,
+}
+
+fn main(): void {
+    let weak = Weak<Point>.new(Point { x = 1 });
+}

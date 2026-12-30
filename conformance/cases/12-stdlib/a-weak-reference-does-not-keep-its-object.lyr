@@ -1,0 +1,43 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | held 100
+//! | gone true
+// 12 §The collector, rule 4: what something holds is given; of many objects nothing holds, most
+// are freed by a collection (some may stay: a word of a stack can look like a reference).
+import std.io { println };
+import std.core { arrayOf };
+import std.gc;
+import std.gc { Weak };
+
+class Item {
+    n: int,
+}
+
+fn dropped(count: int): Weak<Item>[] {
+    return arrayOf(count, (i) => Weak<Item>.new(Item { n = i }));
+}
+
+fn alive(weaks: Weak<Item>[]): int {
+    var n = 0;
+    for (weak in weaks) {
+        if (weak.get() != null) {
+            n += 1;
+        }
+    }
+    return n;
+}
+
+fn main(): void {
+    let strong = arrayOf(100, (i) => Item { n = i });
+    let kept = arrayOf(100, (i) => Weak<Item>.new(strong[i]));
+    let gone = dropped(1000);
+    gc.collect();
+    gc.collect();
+    println(f"held {alive(kept)}");
+    println(f"gone {alive(gone) < 100}");
+    let held = strong.length();
+    if (held == 0) {
+        println("never");
+    }
+}

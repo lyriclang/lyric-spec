@@ -1733,3 +1733,17 @@ and bounds its heap. Nothing of it is needed to run a program.
    ends with a panic (`LYR-RT0005`). A collector that cannot give up what it holds may also use
    the free room it holds above the limit. Only the collector's heap counts: not the stacks of tasks, not memory a
    program manages itself, not memory of C code.
+
+4. **`Weak<T>`** (design 01 GC3, GC4) refers to an object of a class without keeping it:
+   `Weak<T>.new(object)` makes one and `get()` gives `?T`, the object while something else refers
+   to it and `null` once it has been freed. Another `T` than a class is refused (`LYR-CT0008`).
+   Nothing is called when the object dies, and when it dies is the collector's choice: rule 2
+   holds. A `Weak<T>` is not `Plain`; it is `Shared` where `T` is.
+
+**Objects nothing closed** (since 5.3.0; design 01 GC5). Where the collector frees an object of a
+`Closeable` class whose `close()` was never entered, a program of the debug profile says so on the
+error stream, at some collection after the object died, with the type's name and, for several of
+one type, their number. A `close()` that threw counts. Nothing is said for an object still alive
+when the program ends, and a release build says nothing. A type of the library that has given up
+what it holds by itself is not said, and neither is what the library opens for itself and gives a
+program no way to close, as the connections of the HTTP client.
