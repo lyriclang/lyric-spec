@@ -1,0 +1,17 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | 15 1 false 0
+//! | [1, 2, 3, 4, 50]
+// 12 §Vectors, rule 1: loadPartial reads what is left and says which, storePartial writes what the mask has
+// set.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    var xs = [1, 2, 3, 4, 5];
+    let (rest, taken) = Vec<int, 4>.loadPartial(xs[..], at: 4);
+    println(f"{rest.sum() + 10} {taken.count()} {taken.all()} {taken.first() ?? -1}");
+    (rest * 10).storePartial(xs[..], at: 4, taken: taken);
+    println(f"{xs}");
+}
