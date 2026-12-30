@@ -1,0 +1,9 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.3.0
+// 05 §15 rules 4 and 6.
+fn plain<T :: [Plain]>(value: T): void {}
+
+fn main(): void {
+    plain("text");
+}

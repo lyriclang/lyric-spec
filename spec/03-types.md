@@ -30,6 +30,10 @@ The number tower, `bool` and `char`
    initializer with a written type, an argument, a return, either operand beside a typed operand
    in a binary, comparison, or range operation; without one it is `int`. An unsuffixed float literal
    likewise takes the float type its position expects, `float` otherwise.
+   Since 5.3 the position's expectation reaches through `comptime` and to the last expression of a
+   value block: the literal there takes the type as one written in the position does,
+   `let x: float32 = comptime { 1.0 };`. Where nothing expects a type — beside another operand or
+   arm — such a value keeps the type it has on its own.
 2. A literal that does not fit its type is an error, not a wrapped value: `let x: uint8 = 300`
    is refused, and so is `-129` as an `int8`.
 3. An integer literal takes a float type only when the float holds its value exactly:

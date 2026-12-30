@@ -395,7 +395,7 @@ follows it reads like the standard one.
 |---|---|---|
 | 1 | Types in PascalCase, the built-in ones aside; functions, methods and fields in camelCase; modules short and lower case; a constant is a static member | `int.max`, `float.epsilon` |
 | 2 | A function is a verb; a predicate starts with `is`, `has`, `contains` or `can`; a field is a noun | `int.parse`, `isBlank` |
-| 3 | Constructors stand on the type: `new`, `empty()`, `withCapacity(n)`, `of(elements)`, `from(another form)`, `of` and a unit | `List.of([1, 2])`, `Duration.ofSecs(5)` |
+| 3 | Constructors stand on the type: `new`, `empty()`, `withCapacity(n)`, `of(elements)`, `from(another form)`, `of` and a unit | `List.of([1, 2])`, `Duration.ofSeconds(5)` |
 | 4 | `toX()` makes a copy, `asX()` sees the same data in O(1) | `toList()`, `asSlice()` |
 | 5 | A plural for a collection, the singular for an element | `keys()`, `first()` |
 | 6 | No answer form in a name: no `OrThrow`, `OrNull`, `tryX` | `try? fs.readText(p)` |
@@ -661,7 +661,8 @@ the calendar and RFC 3339; the time zones' database and the format patterns are 
 below.
 
 1. **`Duration`** is a span in whole nanoseconds, negative or not: `ofNanos`, `ofMicros`,
-   `ofMillis`, `ofSecs`, `ofMinutes`, `ofHours`; `nanos()`, `millis()` and `secs()` rounded toward
+   `ofMillis`, `ofSeconds` (since 5.3; `ofSecs`, its name before, is deprecated), `ofMinutes`,
+   `ofHours`; `nanos()`, `millis()` and `secs()` rounded toward
    zero, `asSecsFloat()`. `+` and `-` with a `Duration`, `*` and `/` with an `int`; arithmetic that
    leaves the range of `int` panics (`LYR-RT0002`), a division by zero too (`LYR-RT0001`). It is
    `Equatable`, `Ordered`, `TotalOrder`, `Hashable`, its default is zero.
@@ -1711,3 +1712,25 @@ write, as enums and structs a `comptime` function reads, builds and writes back.
 6. **The tree lives at compile time.** The functions of `std.syntax` that read and write source
    run inside `comptime` only; a call the program would make at run time is refused
    (`LYR-CG0002`), as the world is refused at compile time ([11 §2](11-metaprogramming.md) rule 3).
+
+## The collector
+
+**`std.gc`** (since 5.3.0; design 01 GC1–GC2, 10) shows a program the garbage collector's numbers
+and bounds its heap. Nothing of it is needed to run a program.
+
+1. **`gc.stats()`** gives a `GcStats` of the numbers counted since the start of the program:
+   `collections`, `youngCollections` and `fullCollections`; `pauses` with `total`, `max`,
+   `median` and `p99`, each a `Duration`; `heapBytes`, what the collector holds from the operating
+   system, and `liveBytes`, what of it is in use. The numbers of one call belong together:
+   `collections` is the sum of the young and the full ones. `total` and `max` are exact, `median`
+   and `p99` approximations. The call starts no collection. A collector without generations counts
+   no young collections.
+2. **`gc.collect()`** collects the whole heap. An object nothing refers to need not be freed by
+   it: a collector may take a word of a stack for a reference.
+3. **`gc.setHeapLimit(bytes)`** keeps the collector's heap below `bytes`; 0 takes the limit away,
+   and a program starts with none. A negative `bytes` panics. The limit counts from the call on:
+   the call does not fail where the heap already holds more; from then on memory that does not fit
+   below the limit is given only where a full collection makes room for it, and else the program
+   ends with a panic (`LYR-RT0005`). A collector that cannot give up what it holds may also use
+   the free room it holds above the limit. Only the collector's heap counts: not the stacks of tasks, not memory a
+   program manages itself, not memory of C code.

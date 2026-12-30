@@ -1,0 +1,39 @@
+//! run
+//! stdout:
+//! | 1.5 0.25 100 7
+//! | 2.5 0.5 3
+//! | 4.0 1.0
+//! since: 5.3.0
+// 03 §1.2 rule 1, 11 §1: the type the position expects reaches an unsuffixed literal behind
+// 'comptime' and at the end of a value block.
+
+import std.io { println };
+
+fn half(x: float32): float32 {
+    return x / 2.0;
+}
+
+fn five(): float32 {
+    return comptime { 2.5 };
+}
+
+const C: float32 = comptime { 4.0 };
+let D: float32 = comptime 1.0;
+
+pub fn main(): void {
+    let a: float32 = comptime { 1.5 };
+    let b: float32 = half(comptime 0.5);
+    let c: int8 = comptime { let n = 2; 100 };
+    let d: ?uint8 = comptime { 7 };
+    println(f"{a} {b} {c} {d ?? 0}");
+
+    let wide = a > 1.0;
+    let e: float32 = five();
+    let f: float32 = if (wide) { 0.5 } else { 1.0 };
+    let g: int8 = match (c) {
+        100 => { 3 },
+        _ => { 4 },
+    };
+    println(f"{e} {f} {g}");
+    println(f"{C} {D}");
+}
