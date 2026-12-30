@@ -1,0 +1,9 @@
+//! check
+//! error: LYR-SEM0248
+//! since: 5.3.0
+// 05 §15 rule 3: a field's struct says 'Plain' itself.
+struct Inner { n: int }
+struct Outer :: [Plain] { inner: Inner }
+
+fn main(): void {
+}

@@ -1,0 +1,17 @@
+//! check
+//! since: 5.3.0
+// 05 §15 rule 6.
+pub struct Point :: [Plain] { x: int }
+
+fn copy<T :: [Plain]>(to: *mut T, from: *T): void {
+    unsafe {
+        to[0] = from[0];
+    }
+}
+
+pub fn pass(to: *mut Point, from: *Point): void {
+    copy(to, from);
+}
+
+fn main(): void {
+}
