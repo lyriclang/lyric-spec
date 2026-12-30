@@ -54,12 +54,12 @@ let b = N { id = 2 }
 b.next = N { id = 3, next = b }
 println(b)
 
-let leaf = Leaf {}
+let leaf = Leaf { }
 println(Pair { a = leaf, b = leaf })
-let t = Tree {}
-t.kids = [Tree {}, Tree {}]
+let t = Tree { }
+t.kids = [Tree { }, Tree { }]
 println(t)
-let u = Tree {}
+let u = Tree { }
 u.kids = [u]
 println(u)
 println(u.kids)
@@ -79,7 +79,7 @@ inner.push(inner)
 outer.push(inner)
 println(outer)
 
-let h = Holder {}
+let h = Holder { }
 h.seen.insert(h)
 println(h)
 println(h.seen)
@@ -90,7 +90,7 @@ fn shown<T>(x: T): void {
 }
 shown(xs)
 
-let c = Cell {}
+let c = Cell { }
 let link = Link { value = 5, other = c }
 c.link = link
 println(c.link)

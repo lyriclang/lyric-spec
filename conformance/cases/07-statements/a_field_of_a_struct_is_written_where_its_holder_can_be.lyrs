@@ -42,7 +42,7 @@ let a = n.hp = 3
 let b = n.hp = 8
 println(f"{a} {b} {n.hp}")
 
-let c = C {}
+let c = C { }
 c.p.pos.x = 3
 c.p.hp += 4
 println(c.p)

@@ -8,5 +8,5 @@ struct Point {
 class C {
     p: Point = Point { x = 1 }
 }
-let c = C {}
+let c = C { }
 c.p.x = 2

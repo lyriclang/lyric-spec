@@ -16,7 +16,7 @@ class C {
 }
 var log: string[] = []
 let items = [V { x = 0, n = 0 }]
-let object = C {}
+let object = C { }
 
 fn list(): V[] {
     log.push("list")

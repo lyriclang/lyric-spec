@@ -15,4 +15,4 @@ class Mine :: Iterator {
 println("a,b".split(","))
 println(["a,b".split(",")])
 println("ab".chars())
-println(Mine {})
+println(Mine { })
