@@ -1,0 +1,14 @@
+//! check
+//! since: 5.3.0
+//! error: LYR-CT0008
+// 12 §Vectors, a lane count is a power of two from 1 to 64: the type that asks for another is
+// refused.
+import std.simd { Vec };
+
+fn take(v: ?Vec<float32, 3>): void {
+    let _ = v;
+}
+
+fn main(): void {
+    take(null);
+}
