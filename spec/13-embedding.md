@@ -221,8 +221,12 @@
     (`Caller.park`), and then gives no value: the script's task waits, and others run. While the
     instance is at rest the host answers with a value of the declared result, or with what a function
     throwing it would have given (rule 7); the task goes on at the next step, `idle` or call. An
-    answer says whether anybody still waited: not a task that was cancelled or given up, nor one of
-    an instance that ended or was reloaded. Answering twice, or another instance's wait, is the
+    answer of another type than the function declares, and an error it does not declare, is the
+    host's mistake, told where it is given: nothing of the wait changes, and the host may answer it
+    again. A function that returns such a value without answering later is a panic of the script
+    (rule 7). An answer says whether anybody still waited: not a task that was cancelled or given up, nor one of
+    an instance that ended or was reloaded — one nobody waits for is not refused for its type.
+    Answering twice, or another instance's wait, is the
     host's mistake. A started call whose tasks all wait is *waiting*; a call that waits, where
     nothing but the host could go on, ends in the deadlock panic, which names the function. A
     callback the host kept may be **started** as a function is (rule 4).
