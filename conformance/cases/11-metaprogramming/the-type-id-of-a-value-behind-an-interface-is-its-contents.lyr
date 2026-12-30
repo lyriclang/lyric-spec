@@ -3,7 +3,7 @@
 //! stdout:
 //! | true true true true
 //! | true true true
-// 11 §4 rule 13: behind an interface the identity of what is in it, a class, a struct, an enum
+// 11 §4 rule 14: behind an interface the identity of what is in it, a class, a struct, an enum
 // or a built-in value; elsewhere that of the static type.
 import std.io { println };
 import std.meta { typeId, typeIdOf };

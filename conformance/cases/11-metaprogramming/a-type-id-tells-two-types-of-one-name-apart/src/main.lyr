@@ -5,7 +5,7 @@
 //! | Point app.other.Point
 //! | false true true false
 //! | std.collections.List<app.main.Point> int
-// 11 §4 rule 12: a qualified name and an identity for each type, one for an alias and its target.
+// 11 §4 rule 13: a qualified name and an identity for each type, one for an alias and its target.
 import std.io { println };
 import std.meta { typeName, qualifiedTypeName, typeId };
 import std.collections { List };
