@@ -1,0 +1,42 @@
+//! run
+//! stdout:
+//! | null 5 5
+//! | absent
+//! | true true
+//! | 4
+//! since: 5.3.0
+// 02 §3: '??' is a type prefix, two levels, wherever a type stands — a type argument written in
+// an expression included; behind a name it is the operator. 02 §7 rule 1: tokens a type may
+// hold are type arguments, an inline array's length among them.
+import std.io { println };
+
+struct Holder<T> {
+    v: T,
+    fn pick<U>(x: U): U { return x; }
+}
+
+fn take<T>(x: T): T { return x; }
+
+fn show(v: ?int): string {
+    if (v == null) { return "null"; }
+    return f"{v}";
+}
+
+fn state(x: ??int): string {
+    if (x == null) { return "absent"; }
+    return show(x);
+}
+
+fn main(): void {
+    let none: ?int = null;
+    let five: ?int = 5;
+    let empty: ??int = none;
+    let full: ??int = five;
+    let held = Holder<??int> { v = full };
+    println(f"{state(take<??int>(empty))} {state(take<??int>(full))} {state(held.v)}");
+    let lift = (x: ?int): ??int => x;
+    println(f"{state(held.pick<??int>(null))}");
+    let n = 1;
+    println(f"{n < (none ?? 3)} {lift(five) == full}");
+    println(f"{take<int[4]>([1, 2, 3, 4]).length()}");
+}
