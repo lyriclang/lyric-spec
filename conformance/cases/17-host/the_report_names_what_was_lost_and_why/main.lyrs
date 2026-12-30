@@ -10,8 +10,6 @@
 //! | reset: a
 //! | dropped: gone
 //! | lost: a: its type changed from 'int' to 'bool'
-//! | lost: b: it was a 'let'
-//! | lost: added: it is new
 //! | lost: gone: it is gone
 //! since: 1.0.0
 // §17 rule 14: what did not carry over, each with its reason

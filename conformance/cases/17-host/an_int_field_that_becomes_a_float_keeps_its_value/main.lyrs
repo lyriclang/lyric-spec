@@ -9,7 +9,6 @@
 //! | carried: box
 //! | converted: Box.size
 //! | rebuilt: Box
-//! | lost: Box.weight: it is new
 //! since: 1.0.0
 // §17 rule 10 item 2: a field that was an `int` and is a `float` keeps its number, without a default
 class Box {

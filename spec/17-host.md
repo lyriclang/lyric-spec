@@ -261,17 +261,14 @@
     - `rebuilt`: the types whose declaration changed — fields or variants, in kind, name or order —,
       whether their objects could be rebuilt or not; `gone`: the types of the old version the new one
       has no type of that name and kind for. A type that is new is not named.
-    It also names what was **lost**, each a name and a reason: the bindings first, then the fields,
-    as `Type.field`, of the types whose declaration changed, whether their objects could be rebuilt
-    or not. A binding is lost where the new version has no binding of its name (`it is gone`); where
-    it is a `var` the old version did not have (`it is new`); where it was a `let` and is a `var`
-    (`it was a 'let'`) or the other way round (`it is a 'let' now`); where its type changed and
-    nothing converts or migrates it (`its type changed from 'int' to 'string'`, with the types' texts);
-    where its value cannot be carried (rule 9 item 8, `its value cannot be carried over`); where the
-    old version never reached its initializer (`its initializer had not run`); and where another name
-    of its declaration was not carried (`its declaration runs again`). A `let` that stays one is
-    computed again and is not lost. A field is lost where it is gone, new, or of another type
-    (the same three texts).
+    It also names what was **lost**, each a name and a reason: the `var`s of the old version whose
+    value the new one does not have, then the fields, as `Type.field`, of the types whose
+    declaration changed, whether their objects could be rebuilt or not. The reasons are: the new
+    version has none of that name (`it is gone`); the `var` is a `let` now (`it is a 'let' now`);
+    its type changed and nothing converts or migrates it (`its type changed from 'int' to 'string'`,
+    with the types' texts); its value cannot be carried (rule 9 item 8, `its value cannot be carried
+    over`); another name of its declaration was not carried (`its declaration runs again`). What is
+    new, a `let`, and a `var` the old version never set had no value to lose.
     Its **text** is one line for each list that is not empty, in the order `carried`, `migrated`,
     `converted`, `recomputed`, `reset`, `dropped`, `rebuilt`, `gone`: the list's name, `: `, the names
     between `, `; then one line `lost: name: reason` for each thing lost; the lines joined by a line
