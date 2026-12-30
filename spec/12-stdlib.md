@@ -1409,7 +1409,9 @@ order — and `Map<K, V>` is one of `(K, V)`, a later value of a key replacing t
   copies fresh for every key — `FixedHasher.new()` hashes alike in every run; `from(pairs)`, the
   pairs of a view in a map, a later value of a key replacing the earlier one. `m[k]` through
   `IndexSet<K>` with `Output = ?V`: the value under `k` or `null`; `m[k] = v` puts `v` there, and
-  `m[k] = null` takes `k` out. `insert(k, v)`
+  `m[k] = null` takes `k` out. Where `V` is an optional, that bare `null` is the outer level all
+  the same: a value of type `V`, holding `null` or not, is stored under `k`
+  ([03 §3.1](03-types.md#31-the-type) rule 2). `insert(k, v)`
   answers the value it replaces or `null`; `get(k)` the value or `null`; `containsKey(k)`;
   `remove(k)` the value taken out or `null`; `length()`, `isEmpty()`, `clear()`; `getOr(k, d)`;
   `getOrInsert(k, make)`, `make()`'s value inserted where `k` has none; `update(k, f)`, whether

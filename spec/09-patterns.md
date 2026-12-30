@@ -98,6 +98,14 @@ Literal, binding (a bare name always binds), variant (`.Red`), field, tuple, arr
     type, and a `throw` of it throws the set. On a scrutinee whose type is no interface the
     pattern is refused (`LYR-SEM0131`).
 
+14. **Over an optional.** `null` matches the absence at the **outermost** level
+    ([03 §3.1](03-types.md#31-the-type) rule 2). At the top of a pattern a name takes **one**
+    level off ([03 §3.2](03-types.md#32-tests-and-narrowing) rule 5): against a `?int` it binds
+    an `int`, against a `??int` a `?int`, `null` in it or not. Inside a payload, a tuple element
+    or a field a name binds the optional as it stands. Every other pattern asks about a value and
+    goes down to it through every level: `5` matches a `??int` that holds a 5. A `null` below the
+    outermost level has no pattern of its own; a name or `_` covers it.
+
 ## 3. Exhaustiveness
 
 1. A `match` is **exhaustive**: its arms cover every value of the scrutinee's type, or the
