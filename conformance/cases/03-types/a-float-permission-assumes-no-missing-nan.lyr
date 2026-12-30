@@ -1,0 +1,19 @@
+//! run
+//! stdout:
+//! | true true
+//! | true
+//! since: 5.3.0
+// 03 §1.6 rule 7: no permission assumes there is no NaN, or ignores the sign of a zero.
+import std.io { println };
+
+@Float { .reassociate, .fuse, .reciprocal }
+fn check(a: float, b: float): void {
+    let n = a / b;
+    println(f"{n != n} {n.isNan()}");
+    let z = -b + -b;
+    println(f"{1.0 / z < 0.0}");
+}
+
+fn main(): void {
+    check(0.0, 0.0);
+}

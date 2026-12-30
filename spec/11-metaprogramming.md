@@ -55,7 +55,7 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
     `@callerExpr` (rule 3), `@callerLine` and `@callerFile` (rule 8), `@Deprecated` (rule 9),
     `@AlwaysInline`, `@NoInline` and `@Cold` (rule 10), `@MustUse` (rule 11), `@NonExhaustive` (rule
     12), `@Allow`, `@Warn` and `@Deny` (rule 13), `@Shared` (rule 14), `@SeesConformer` (rule 15),
-    `@Layout` (rule 16), `@Export` (rule 17) and `@When` (§3). What one says holds for every
+    `@Layout` (rule 16), `@Export` (rule 17), `@Float` (rule 19) and `@When` (§3). What one says holds for every
     instance, so beside `@Test` they sit on a generic declaration too, where data may not
     (`LYR-SEM0067`).
 8. **`@callerLine`** on an `int` parameter and **`@callerFile`** on a `string` one: where a call
@@ -107,6 +107,12 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
     named module or any of its submodules in the annotated module (`forbidden-import`,
     `LYR-SEM0239`, deny by default; [04 §4](04-modules.md#4-imports)), unless an enclosing
     declaration opts in with `@Allow("forbidden-import")`.
+19. **`@Float { .reassociate, .fuse, .reciprocal }`** or **`@Float { .exact }`** (since 5.3.0) on a
+    function or a method with a body says how its float arithmetic may be computed
+    ([03 §1.6](03-types.md) rules 7 to 10). Its form is a list of names, at least one, each once,
+    `.exact` alone (`LYR-SEM0246`); no other attribute takes this form. A function that holds
+    `.fuse` without `.reassociate` and sums a product in a loop — `s += a * b` — warns
+    (`fuse-without-reassociate`, `LYR-SEM0247`): the chain of fused additions is no faster for it.
 
 ## 2. `comptime`
 

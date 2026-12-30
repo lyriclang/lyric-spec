@@ -1,0 +1,16 @@
+//! run
+//! warning: LYR-SEM0247
+//! since: 5.3.0
+// 11 §1 rule 19: a sum of products in a loop that may fuse and may not reassociate.
+@Float { .fuse }
+fn dot(a: float[], b: float[]): float {
+    var sum = 0.0;
+    for (i in 0..a.length()) {
+        sum += a[i] * b[i];
+    }
+    return sum;
+}
+
+fn main(): void {
+    let _ = dot([1.0], [2.0]);
+}
