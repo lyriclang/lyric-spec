@@ -1,0 +1,12 @@
+//! run
+//! since: 5.3.0
+//! panic: LYR-RT0003
+// 12 §Vectors, rule 1: a load whose elements do not all lie in the slice panics.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    let xs = [1, 2, 3, 4, 5];
+    let v = Vec<int, 4>.load(xs[..], at: 2);
+    println(f"{v.sum()}");
+}
