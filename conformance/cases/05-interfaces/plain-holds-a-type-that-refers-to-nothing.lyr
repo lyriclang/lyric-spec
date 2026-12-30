@@ -1,0 +1,22 @@
+//! check
+//! since: 5.3.0
+// 05 §15 rules 2 and 3: what has the trait by itself, what declares it, and a block with a bound.
+union Word { whole: uint32, half: uint16 }
+bits Flags: uint8 { low: uint8 at 0..=2 }
+struct Point :: [Plain] { x: int, at: ?*string }
+enum Shape :: [Plain] { Empty, Dot(Point), Line { ends: (Point, Point) } }
+struct Pair<T> { a: T, b: T }
+extend<T :: [Plain]> Pair<T> :: [Plain] {}
+struct Other { n: int }
+extend Other :: [Plain] {}
+
+fn plain<T :: [Plain]>(_: ?T): void {}
+
+fn main(): void {
+    plain<int>(null);
+    plain<Word>(null);
+    plain<Flags>(null);
+    plain<?(Shape, float[4])>(null);
+    plain<Pair<Point>>(null);
+    plain<Other>(null);
+}
