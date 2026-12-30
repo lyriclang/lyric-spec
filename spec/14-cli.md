@@ -231,6 +231,9 @@ the standard library's own tests through it, `StdTests`).
 2. The tests run one after another — module by module in the order of their paths, each
    module's in the order it writes them —, each in a task of its own: a panic or an error that
    leaves a test fails it, and the run goes on. A test with a `skip` is named and not run.
+   **The stack** of the task a test runs in is 2 MiB in every profile, also in release, whose tasks have 256 KiB
+   ([13](13-abi.md) rule 2) *(since 5.3.0)*, and so are those of its subtests and of the function `assertPanics`
+   runs; a task a test spawns itself has the profile's size, or the size `spawnWithStack` is given.
    A test marked **`parallel`** — `@Test { parallel = true }` — runs beside the others marked so,
    after the rest, each in a task of its own on a pool of a thread for each processor (X3: an
    opt-in, since what tests share — the working directory, the environment, a global `var` — they
