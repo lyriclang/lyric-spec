@@ -25,7 +25,14 @@
    rights checked against those the host gives, as rule 1 of chapter 17 checks them for a run. A
    source with errors, or rights not given, loads no instance; the host gets the diagnostics as
    values, each with its code, message, file, line and column, and the rights with their imports
-   — nothing is printed. Bytecode the host compiled itself loads with **`loadTrusted`**: not
+   — nothing is printed. **A load that gives an instance tells its warnings** too:
+   `Instance.warnings()` has those of the version that runs, as the same values, empty for
+   bytecode; a reload's report has those of the new version (rule 12), no part of the report's
+   text. In C, `lyrs_instance_warnings` and `lyrs_reload_warnings` answer them as text, a line
+   each, `path:line:column: warning[CODE]: message`, advice as a line `help: ...` below. A VM keeps
+   the modules it compiled or decoded for loads to come, a version with warnings with
+   them, and only a bounded number of them, the one used longest ago going first; an instance holds
+   its own. Bytecode the host compiled itself loads with **`loadTrusted`**: not
    compiled and not checked, its rights checked as a source's; bytecode of another format or
    toolchain does not load. **The terminal** is the host's: a load has an option **`terminal`**,
    off unless the host sets it, without which `TermSession.enter()` of `std.term` is `IoError`
