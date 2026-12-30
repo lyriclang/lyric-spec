@@ -76,7 +76,9 @@
    (`LYS-RT0016`) — writing the value of a key that is there is no change. Pairs collect into a
    map (`FromIterator<(K, V)>`). Two maps are equal where they hold the same keys under equal
    values, in any order, where `V` is an `Equatable`; a map is a `Clone` where `K` and `V` are, a
-   map of the clones in the same order. Its Debug form is `{"a": 1, "b": 2}`, `{}` empty. A key
+   map of the clones in the same order. Its Debug form is `{"a": 1, "b": 2}`, `{}` empty, and
+   `{…}` for a map that is being written further out ([05](05-interfaces.md) rule 9), as `{…}` is a
+   set's and `[…]` a deque's. A key
    that is no `Hashable` — a `float`, a list — is refused (`LYS-SEM0028`).
 6. **Sets** (Lyric 5 12 §Collections). `std.collections` holds `class Set<T :: [Hashable]>`,
    a map's keys, in the order the values came; a program that names `Set`, `Deque` or `Heap`

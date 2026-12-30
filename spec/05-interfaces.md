@@ -67,7 +67,9 @@
    a control or format character, a separator but the space, one unassigned or private —, a
    class's fields as a struct's, a generic type's under its declared name, `Pair { a = 1 }`; the
    one value of `void`, a void task's `Done` holds it, `()` (Lyric 5 03 M6-5: `void` stands for
-   the empty tuple).
+   the empty tuple). What reaches itself is written once: an object that is being written further
+   out is `N { … }`, a list `[…]`, a map or a set `{…}`; the same value beside itself is written in
+   full each time. A `debug()` or `show()` a program writes is its own affair.
    An interface value and a value of a type parameter print what they hold: alone its text —
    a string itself, a `Display`'s `show()` (rule 21) —, inside another value its Debug form, each
    through a slot every type's table fills; a function value prints as `<fn>`.

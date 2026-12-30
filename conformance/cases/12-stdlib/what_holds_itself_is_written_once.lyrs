@@ -1,0 +1,99 @@
+//! run
+//! stdout:
+//! | N { id = 1, next = N { … } }
+//! | N { id = 2, next = N { id = 3, next = N { … } } }
+//! | Pair { a = Leaf { n = 1 }, b = Leaf { n = 1 } }
+//! | Tree { kids = [Tree { kids = [] }, Tree { kids = [] }] }
+//! | Tree { kids = [Tree { … }] }
+//! | [Tree { kids = […] }]
+//! | [1, […]]
+//! | {"a": 1, "self": {…}}
+//! | [[1, […]]]
+//! | Holder { seen = {Holder { … }} }
+//! | {Holder { seen = {…} }}
+//! | [Holder { seen = {Holder { … }} }]
+//! | [1, […]]
+//! | Link { value = 5, other = Cell { link = Link { value = 5, other = Cell { … } } } }
+//! | N { id = 1, next = N { … } }
+//! | N { id = 1, next = N { … } }
+//! since: 1.0.0
+// §12: the Debug form writes an object or a collection that is being written further out as `N { … }`, `[…]`
+// or `{…}`; the same one beside itself is written twice in full.
+class N {
+    id: int
+    var next: ?N = null
+}
+class Leaf {
+    n: int = 1
+}
+class Pair {
+    a: Leaf
+    b: Leaf
+}
+class Tree {
+    var kids: Tree[] = []
+}
+class Holder :: Hashable {
+    var seen: Set<Holder> = Set<Holder>.new()
+    fn hash(into: Hasher): void {
+        into.writeInt(1)
+    }
+}
+struct Link {
+    value: int
+    other: ?Cell
+}
+class Cell {
+    var link: ?Link = null
+}
+
+let a = N { id = 1 }
+a.next = a
+println(a)
+let b = N { id = 2 }
+b.next = N { id = 3, next = b }
+println(b)
+
+let leaf = Leaf {}
+println(Pair { a = leaf, b = leaf })
+let t = Tree {}
+t.kids = [Tree {}, Tree {}]
+println(t)
+let u = Tree {}
+u.kids = [u]
+println(u)
+println(u.kids)
+
+let xs: Any[] = [1]
+xs.push(xs)
+println(xs)
+
+var m: Map<string, Any> = [:]
+m["a"] = 1
+m["self"] = m
+println(m)
+
+let outer: Any[] = []
+let inner: Any[] = [1]
+inner.push(inner)
+outer.push(inner)
+println(outer)
+
+let h = Holder {}
+h.seen.insert(h)
+println(h)
+println(h.seen)
+println([h])
+
+fn shown<T>(x: T): void {
+    println(x)
+}
+shown(xs)
+
+let c = Cell {}
+let link = Link { value = 5, other = c }
+c.link = link
+println(c.link)
+
+println(f"{a:?}")
+println(a.debug())
