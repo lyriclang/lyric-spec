@@ -42,7 +42,8 @@
    Such a value **is** an `Equatable`: the prelude declares `interface Equatable { fn equals(o:
    Self): bool }` (Lyric 5 §12 rule 5), a constraint only (rule 10). A class compares as
    an `Identity` (`class C :: [Identity]`), by its reference, or as the `Equatable` it declares —
-   through its own `equals`, else field by field; any other class, a function value and an
+   through its own `equals`, else field by field; a handle of the host by its class and number
+   ([13](13-embedding.md) rule 6); any other class, a function value and an
    interface value do not compare, and neither does a type holding one (`LYS-SEM0059`, the part
    named). A type's own `equals(o: Self): bool` is what `==` calls — a generic type's at its
    instance's arguments, one a conditional block gives only where the arguments meet the block's

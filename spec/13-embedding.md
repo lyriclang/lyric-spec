@@ -84,9 +84,14 @@
    body (`LYS-SEM0930` otherwise): a **handle**. Its value is a number the host gave, under the
    class's name; what it stands for the host holds, and the host's implementation of a method takes
    the receiver as its first argument. A handle is a value of the boundary (rule 3) in either
-   direction. A script never builds one (`LYS-SEM0932`), and `==` on handles is refused as on any
-   class that is neither `Identity` nor `Equatable` (`LYS-SEM0059`): what makes two the same is the
-   host's to say. `@Requires` may stand on a method; an import that names the class asks for the
+   direction. A script never builds one (`LYS-SEM0932`). Two results of the host for one thing are
+   two values, so every class of a module of the host is `Equatable` and `Hashable` of itself: two
+   handles are equal where their class and their number are, and hash over both — in `==`, `!=`,
+   `in`, as a `Map`'s key and in a `Set`, inside a struct, an enum, a tuple or an optional, and
+   through `T :: [Equatable]`. A handle has no identity of its own: `:: Identity` for it, written
+   for it or through an interface that extends `Identity`, is refused (`LYS-SEM0942`). Where the
+   script writes `equals` or `hash` for such a class (`extend Entity :: Equatable & Hashable`),
+   what it writes counts. `@Requires` may stand on a method; an import that names the class asks for the
    rights of its methods.
 7. **Structs and errors of the host** ([11 Hst](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/11-laufzeit-und-vm.md)). A module of the host may declare a
    **struct** whose fields are values of the boundary, without defaults, type parameters or
