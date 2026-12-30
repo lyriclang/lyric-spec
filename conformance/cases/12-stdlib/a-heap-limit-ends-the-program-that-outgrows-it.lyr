@@ -1,0 +1,29 @@
+//! run
+//! since: 5.3.0
+//! panic: LYR-RT0005
+//! stdout:
+//! | 20
+//! | set below what is held
+//! | 40
+// 12 §The collector, rule 3: setting a limit below what is held does not fail, 0 takes it away,
+// and the memory that does not fit below a limit ends the program.
+import std.io { println };
+import std.gc;
+
+fn grow(rounds: int): int {
+    var kept = [[0] * 0] * rounds;
+    for (i in 0..rounds) {
+        kept[i] = [i] * 100_000;
+    }
+    return kept.length();
+}
+
+fn main(): void {
+    println(f"{grow(20)}");
+    gc.setHeapLimit(1024 * 1024);
+    println("set below what is held");
+    gc.setHeapLimit(0);
+    println(f"{grow(40)}");
+    gc.setHeapLimit(48 * 1024 * 1024);
+    println(f"{grow(200)}");
+}
