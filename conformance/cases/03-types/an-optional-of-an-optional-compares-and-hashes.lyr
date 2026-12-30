@@ -1,0 +1,36 @@
+//! run
+//! stdout:
+//! | true true true
+//! | false false false
+//! | true true false
+//! | true false true
+//! | 3
+//! since: 5.3.0
+// 03 §3.4 rule 1: an optional is Equatable and Hashable where its value's type is, and that type
+// may be an optional or a tuple. '??int' compares level by level, and a '?int' beside it is its
+// present value (§3.2 rule 7).
+import std.io { println };
+import std.collections { Set };
+
+fn main(): void {
+    let none: ?int = null;
+    let five: ?int = 5;
+    let absent: ??int = null;
+    let empty: ??int = none;
+    let full: ??int = five;
+    println(f"{absent == absent} {empty == empty} {full == full}");
+    println(f"{absent == empty} {empty == full} {full == absent}");
+    println(f"{full == five} {five == full} {absent == none}");
+
+    let pair: ?(int, int) = (1, 2);
+    let same: ?(int, int) = (1, 2);
+    let gone: ?(int, int) = null;
+    println(f"{pair == same} {pair == gone} {pair != gone}");
+
+    let set = Set<??int>.new();
+    set.insert(absent);
+    set.insert(empty);
+    set.insert(full);
+    set.insert(full);
+    println(f"{set.length()}");
+}
