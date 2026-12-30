@@ -31,6 +31,9 @@
    the entry's frames keep their line alone. The top level is one function of every
    module's statements: its frame names the file of the module whose statement runs — an imported
    initializer's `at <script> (util.lyrs:2)` —, and the entry's own keeps its line alone.
+   A function of the standard library names its file too, the prelude's and those of the names
+   the prelude gives among them: `at Map.nextLive<string, int> (std/collections.lyrs:<n>)`,
+   `at __listSlice<int> (std/prelude.lyrs:<n>)`.
    A clause's binding tells of it: `e.backtrace()` is a `?Backtrace` of the prelude whose
    `show()` is that text. It is asked of the binding itself, in its clause; an error passed on,
    stored or captured by a lambda is a value like any other and has none (`LYS-SEM0012`), and
