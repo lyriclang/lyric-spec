@@ -1738,7 +1738,7 @@ and bounds its heap. Nothing of it is needed to run a program.
    `Weak<T>.new(object)` makes one and `get()` gives `?T`, the object while something else refers
    to it and `null` once it has been freed. Another `T` than a class is refused (`LYR-CT0008`).
    Nothing is called when the object dies, and when it dies is the collector's choice: rule 2
-   holds. A `Weak<T>` is not `Plain`; it is `Shared` where `T` is.
+   holds. `get()` may be called from any thread.
 
 **Objects nothing closed** (since 5.3.0; design 01 GC5). Where the collector frees an object of a
 `Closeable` class whose `close()` was never entered, a program of the debug profile says so on the
