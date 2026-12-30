@@ -1,0 +1,34 @@
+//! run
+//! since: 1.0.0
+//! warning: LYS-SEM0073
+//! stdout:
+//! | 2 4 1
+// §7 rule 11: a block does not fall through as soon as one of its statements does not come out;
+// what stands after it is warned about, never run, and reads no binding that is not assigned.
+fn two(): int {
+    return 2
+    var never: int
+    println(never)
+    println("never")
+}
+
+let four = (): int => {
+    return 4
+    println("never")
+}
+
+fn one(c: bool): int {
+    if (c) {
+        return 1
+        println("never")
+    } else {
+        throw Stop { }
+        println("never")
+    }
+}
+
+struct Stop :: Error {
+    fn message(): string = "never"
+}
+
+println(f"{two()} {four()} {try! one(true)}")

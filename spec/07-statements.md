@@ -88,5 +88,12 @@
 10. **A value block that does not come out** (Lyric 5 §3): where the statements of a value block always
     return, break or continue, it gives no value and is worth `never`, so it stands beside one that gives a value,
     `let x = if (c) { return 1 } else { 2 }`, and may end a lambda, with a `using` or a `defer` in it too.
+11. **What stands after a statement that never comes out** (Lyric 5 §1 rule 5, §3.2 rule 3). A
+    block does not fall through as soon as one of its statements does not come out: a `return`,
+    `throw`, `break` or `continue`, a `loop` without a `break`, an `if` or a `match` whose every
+    arm does not, a call that gives `never`. A function, a lambda and a coroutine so ended need no
+    further `return` (`LYS-SEM0017`). What follows in the block is never run and is warned about
+    once, at its first statement (`LYS-SEM0073`); it is checked like any other, and definite
+    assignment reads nothing there.
 
 **Conformance.** `conformance/cases/07-statements/` (`since: 1.0.0`).

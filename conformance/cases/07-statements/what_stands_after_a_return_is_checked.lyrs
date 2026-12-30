@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0001
+//! warning: LYS-SEM0073
+// §7 rule 11: the statements after one that never comes out are checked like any other.
+fn two(): int {
+    return 2
+    let text: string = 3
+}
+println(two())
