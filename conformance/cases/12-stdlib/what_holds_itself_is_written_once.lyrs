@@ -16,6 +16,7 @@
 //! | Link { value = 5, other = Cell { link = Link { value = 5, other = Cell { … } } } }
 //! | N { id = 1, next = N { … } }
 //! | N { id = 1, next = N { … } }
+//! | [Node { v = 1, all = [] }]
 //! since: 1.0.0
 // §12: the Debug form writes an object or a collection that is being written further out as `N { … }`, `[…]`
 // or `{…}`; the same one beside itself is written twice in full.
@@ -97,3 +98,12 @@ println(c.link)
 
 println(f"{a:?}")
 println(a.debug())
+
+class Node<T> {
+    v: T
+    var all: Node<T>[] = []
+}
+fn printAll<T>(n: Node<T>): void {
+    println(n.all)
+}
+printAll(Node { v = 0, all = [Node { v = 1 }] })

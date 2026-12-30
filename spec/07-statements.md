@@ -104,9 +104,10 @@
     the module's —, a `var` field of an object, an element of a list or of a type that is an
     `Index` and an `IndexSet`, or a field of a struct that is such a place, to any depth:
     `a[i].pos.x = 1` is `a[i] = a[i] with { pos.x = 1 }`. Every part of the place — a list, an
-    index, the object before the dot — is evaluated once, and the value after them; `p` is read
-    before the value, as the target of `with` is, so what the value's evaluation writes into
-    another field of the same place is replaced. Where `p` cannot be assigned it is refused
+    index, the object before the dot — is evaluated once, and the value after them. `=` reads `p`
+    after the value, so what the value's evaluation wrote into another field of `p` stays; the
+    others read it before, as they do the field, and so does `=` where `p` is an optional that a
+    test has narrowed. Where `p` cannot be assigned it is refused
     (`LYS-SEM0019`): a `let`, a parameter, `this`, a `for` or a pattern's binding, a call's
     result, a field that is no `var` of an object, a tuple's element, a binding named through its
     module. A struct read as an optional — an element of a `Map` — has no field to write before it

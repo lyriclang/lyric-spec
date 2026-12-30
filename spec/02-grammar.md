@@ -64,7 +64,12 @@ Source of the decisions: [09 NL, Ret, Cmp, Y2, Y7](https://github.com/lyriclang/
      at least **1000** links. Chains within one another count together along the path.
    The reference toolchain takes 128 levels and 2000 links, and reports at the level or the link
    too many. What no bound of the text names — declarations that lead one into the next, further
-   than the compiler carries — is refused with the same code.
+   than the compiler carries — is refused with the same code. A **function** — the statements
+   outside every function are one — may be too long for the instructions it is made of: it is
+   refused (`LYS-SEM0943`), never compiled to something else. Every implementation takes literals
+   of 10000 elements together in one function; the reference toolchain refuses a jump or a
+   constant past the 65536th, which a longer literal reaches beside other code, not in a function
+   of its own.
 2. A code means what Lyric 5's `LYR-PAR` code of the same number means; Lyric-Script's own
    codes start at 0900 (§16). `LYS-PAR0900` is a digit beyond its literal's
    base (`0b12`).

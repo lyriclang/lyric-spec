@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | V { x = 9, n = 5 }
+//! | V { x = 8, n = 6 }
+//! | V { x = 7, n = 0 }
+//! since: 1.0.0
+// §7 rule 12: `=` reads the struct after the value; `+=` before it.
+struct V {
+    x: int
+    n: int
+}
+class C {
+    var v: V = V { x = 0, n = 0 }
+}
+var p = V { x = 0, n = 0 }
+let c = C { }
+
+fn writes(n: int, answer: int): int {
+    p.n = n
+    c.v.n = n
+    return answer
+}
+
+p.x = writes(5, 9)
+println(p)
+c.v.x = writes(6, 8)
+println(c.v)
+p = V { x = 0, n = 0 }
+p.x += writes(5, 7)
+println(p)
