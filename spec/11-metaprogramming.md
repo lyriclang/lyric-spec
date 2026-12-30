@@ -366,7 +366,7 @@ own tests (`tests/Lyric5.Tests`, `TargetTests`).
 14. **`typeIdOf(value)`** is the `TypeId` of the value's type: where its static type is an
    interface, the type of the value in it, asked at run time; otherwise the static type, in a
    generic function each instance's. The argument is evaluated. A value whose static type is
-   written optional is refused (`LYR-SEM0246`). Nothing else of a value's type is to be had at
+   written optional is refused (`LYR-SEM0249`). Nothing else of a value's type is to be had at
    run time (R6): `is` and `match` remain the way to act on it.
 
 ## 5. Macros
