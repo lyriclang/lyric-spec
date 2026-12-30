@@ -1,0 +1,13 @@
+//! check
+//! warning: LYR-SEM0214
+//! since: 5.3.0
+// 13 §3 rule 14: C reads what a pointer points at by its own rules, so a pointer at a struct the
+// compiler lays out, handed to C, is warned of in edition 5.
+import std.ffi { Ptr };
+
+struct Pair { a: uint8, b: uint16 }
+
+extern "C" fn sum(p: Ptr<Pair>): int;
+
+fn main(): void {
+}
