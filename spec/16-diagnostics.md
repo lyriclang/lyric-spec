@@ -27,7 +27,7 @@
    name of one character only its other case is near; the least
    distance wins, a tie names the first declared. A bare name that is a field or a method of the
    type one stands in says to write `this.name`; `append` and `add` name `push`, `size`, `count`
-   and `len` name `length()`, where the type has it. A member asked of an optional whose value
+   and `len` name `length()`, `indexOf` names `find`, where the type has it. A member asked of an optional whose value
    has it says how to reach it: `?.`, or `if let`.
 
 **Conformance.** `conformance/cases/16-diagnostics/` (`since: 1.0.0`).
