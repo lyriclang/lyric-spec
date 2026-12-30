@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a parameter cannot be assigned, so a field of its struct is not written.
+struct Point {
+    x: int
+}
+fn f(p: Point): void {
+    p.x = 2
+}
+f(Point { x = 1 })

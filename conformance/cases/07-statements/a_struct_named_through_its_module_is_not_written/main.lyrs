@@ -1,0 +1,7 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a binding is written through its import alone, its struct's fields too.
+import shapes
+
+shapes.origin.x = 2

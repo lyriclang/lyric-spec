@@ -1,0 +1,4 @@
+pub struct Point {
+    x: int
+}
+pub var origin = Point { x = 0 }

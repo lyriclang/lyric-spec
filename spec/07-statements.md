@@ -96,4 +96,20 @@
     once, at its first statement (`LYS-SEM0073`); it is checked like any other, and definite
     assignment reads nothing there.
 
+## Writing a field of a struct
+
+12. **`p.f = v` where `p` is a struct** is `p = p with { f = v }` ([03](03-types.md) rules 3 and
+    13), and so are `p.f op= v`, `p.f ??= v`, `p.f++`, `p.f--` and their prefix forms, with what
+    they give as of any place. `p` is a place that can be assigned: a `var` — local, captured or
+    the module's —, a `var` field of an object, an element of a list or of a type that is an
+    `Index` and an `IndexSet`, or a field of a struct that is such a place, to any depth:
+    `a[i].pos.x = 1` is `a[i] = a[i] with { pos.x = 1 }`. Every part of the place — a list, an
+    index, the object before the dot — is evaluated once, and the value after them; `p` is read
+    before the value, as the target of `with` is, so what the value's evaluation writes into
+    another field of the same place is replaced. Where `p` cannot be assigned it is refused
+    (`LYS-SEM0019`): a `let`, a parameter, `this`, a `for` or a pattern's binding, a call's
+    result, a field that is no `var` of an object, a tuple's element, a binding named through its
+    module. A struct read as an optional — an element of a `Map` — has no field to write before it
+    is known to be there (`LYS-SEM0012`).
+
 **Conformance.** `conformance/cases/07-statements/` (`since: 1.0.0`).

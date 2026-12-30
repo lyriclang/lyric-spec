@@ -1,0 +1,80 @@
+//! run
+//! stdout:
+//! | P { pos = V { x = 2, y = 7 }, hp = 11, name = "a" }
+//! | P { pos = V { x = 1, y = 2 }, hp = 10, name = null }
+//! | 3 8 8
+//! | P { pos = V { x = 3, y = 0 }, hp = 4, name = null }
+//! | V { x = 1, y = 6 } V { x = 4, y = 2 }
+//! | V { x = 42, y = 2 }
+//! | V { x = 9, y = 2 } 9
+//! | 5 2
+//! since: 1.0.0
+// §7 rule 12: `p.f = v` is `p = p with { f = v }` where `p` can be assigned, to any depth; another name of the
+// struct keeps the old value.
+struct V {
+    x: int
+    y: int
+}
+struct P {
+    pos: V
+    hp: int
+    name: ?string = null
+}
+class C {
+    var p: P = P { pos = V { x = 0, y = 0 }, hp = 0 }
+}
+fn start(): P = P { pos = V { x = 1, y = 2 }, hp = 10 }
+
+var p = start()
+let other = p
+p.pos.x += 1
+p.pos.y = 7
+p.hp++
+++p.hp
+p.hp--
+p.name ??= "a"
+p.name ??= "b"
+println(p)
+println(other)
+
+var n = start()
+let a = n.hp = 3
+let b = n.hp = 8
+println(f"{a} {b} {n.hp}")
+
+let c = C {}
+c.p.pos.x = 3
+c.p.hp += 4
+println(c.p)
+
+var xs = [start(), start()]
+xs[0].pos.y += 4
+xs[^1].pos.x = 4
+println(f"{xs[0].pos:?} {xs[1].pos:?}")
+
+let deep = [[start()]]
+deep[0][0].pos.x = 42
+println(deep[0][0].pos)
+
+fn captured(): void {
+    var q = start()
+    let bump = (): int => {
+        q.pos.x += 8
+        return q.pos.x
+    }
+    let r = bump()
+    println(f"{q.pos:?} {r}")
+}
+captured()
+
+struct Cells :: IndexSet<int> {
+    type Output = V
+    items: V[]
+    fn index(i: int): V = this.items[i]
+    fn setIndex(i: int, v: V): void {
+        this.items[i] = v
+    }
+}
+let cells = Cells { items = [V { x = 1, y = 2 }] }
+cells[0].x = 5
+println(f"{cells[0].x} {cells[0].y}")

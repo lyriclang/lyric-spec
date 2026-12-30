@@ -10,8 +10,10 @@
 2. **Widening.** An `int` value where a `float` is taken — a binding, an argument, a field, a
    return, a branch of an `if` beside a `float` one — is widened; nothing narrows on its own
    (`LYS-SEM0001`) ([03 Mix](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).
-3. **Structs and classes.** A struct's fields are never written: an assignment to one is refused
-   (`LYS-SEM0019`), and so is `var` on one (`LYS-SEM0901`). A class is the mutable reference: its
+3. **Structs and classes.** A struct is a value and never changes: `var` on its field is refused
+   (`LYS-SEM0901`). An assignment to a field of a struct, `p.f = v`, is a form of writing
+   `p = p with { f = v }` (rule 13, [07](07-statements.md) rule 12): it changes what `p` holds, and
+   whatever else holds the old value keeps it. A class is the mutable reference: its
    `var` fields are written by any code that holds it, its methods without `mut fn` (§7) — on a class's
    method the word is taken and has no effect (Lyric 5 §2.3 rule 2), on a struct's, an enum's or a built-in
    type's it is refused (`LYS-SEM0920`). A struct may hold itself through an optional or a
@@ -138,7 +140,9 @@
    (`LYS-SEM0116`), a field twice (`LYS-SEM0070`) or unknown (`LYS-SEM0015`) too; a postfix, and
    as a statement a value thrown away (`LYS-SEM0022`). A struct is shared and never changed
    (rule 3), so the copy is a new object, and so is each struct a path reaches; a path after its
-   field was replaced whole changes the new value, as Lyric 5's stores into the copy do.
+   field was replaced whole changes the new value, as Lyric 5's stores into the copy do. An
+   assignment to a field (rule 3, [07](07-statements.md) rule 12) is this copy, stored where the
+   struct came from; `with { x += 1.0 }` is no form.
 14. **Literal protocols** ([03 Lit](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)): the prelude declares `FromIntLiteral`,
    `FromFloatLiteral`, `FromStringLiteral`, `FromBoolLiteral` and `FromNullLiteral`, each with a
    static member named for its kind — `static fn fromIntLiteral(v: int): Self`, …,

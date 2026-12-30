@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a tuple's element cannot be assigned.
+struct Point {
+    x: int
+}
+var t = (Point { x = 1 }, 2)
+t.0.x = 2

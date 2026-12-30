@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a lambda's parameter cannot be assigned.
+struct Point {
+    x: int
+}
+fn f(g: fn(Point) -> void): void {
+    g(Point { x = 1 })
+}
+f { it.x = 2 }

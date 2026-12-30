@@ -1,0 +1,64 @@
+//! run
+//! stdout:
+//! | ["list", "index", "value"]
+//! | ["list", "index"]
+//! | ["object", "value"]
+//! | ["index", "get", "value", "set"]
+//! | 5 1 7
+//! since: 1.0.0
+// §7 rule 12: every part of the place is evaluated once, the value after them.
+struct V {
+    x: int
+    n: int
+}
+class C {
+    var v: V = V { x = 0, n = 0 }
+}
+var log: string[] = []
+let items = [V { x = 0, n = 0 }]
+let object = C {}
+
+fn list(): V[] {
+    log.push("list")
+    return items
+}
+fn index(): int {
+    log.push("index")
+    return 0
+}
+fn held(): C {
+    log.push("object")
+    return object
+}
+fn value(v: int): int {
+    log.push("value")
+    return v
+}
+fn told(): void {
+    println(log)
+    log.clear()
+}
+
+list()[index()].x += value(5)
+told()
+list()[index()].n++
+told()
+held().v.x += value(7)
+told()
+
+struct Cells :: IndexSet<int> {
+    type Output = V
+    cells: V[]
+    fn index(i: int): V {
+        log.push("get")
+        return this.cells[i]
+    }
+    fn setIndex(i: int, v: V): void {
+        log.push("set")
+        this.cells[i] = v
+    }
+}
+let own = Cells { cells = [V { x = 0, n = 0 }] }
+own[index()].x += value(1)
+told()
+println(f"{items[0].x} {items[0].n} {object.v.x}")

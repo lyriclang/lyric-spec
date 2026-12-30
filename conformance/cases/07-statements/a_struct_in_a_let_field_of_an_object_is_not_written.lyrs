@@ -1,0 +1,12 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a field that is no `var` cannot be assigned, so the struct it holds is not written.
+struct Point {
+    x: int
+}
+class C {
+    p: Point = Point { x = 1 }
+}
+let c = C {}
+c.p.x = 2

@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0012
+// §7 rule 12: a `Map` gives an optional: it has no field to write before it is known to be there.
+struct Point {
+    x: int
+}
+var m: Map<string, Point> = [:]
+m["a"].x = 2

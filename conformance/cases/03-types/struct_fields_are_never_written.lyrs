@@ -1,7 +1,7 @@
 //! check
 //! since: 1.0.0
 //! error: LYS-SEM0019
-// §3 rule 3: a struct's fields are never written.
+// §3 rule 3: a struct never changes; a `let` holds one whose fields are not written.
 struct Point {
     x: int
 }

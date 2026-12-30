@@ -1,0 +1,9 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a call's result is held nowhere.
+struct Point {
+    x: int
+}
+fn make(): Point = Point { x = 1 }
+make().x = 2

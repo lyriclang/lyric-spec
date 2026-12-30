@@ -1,0 +1,10 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0019
+// §7 rule 12: a `for`'s binding cannot be assigned.
+struct Point {
+    x: int
+}
+for (p in [Point { x = 1 }]) {
+    p.x += 1
+}

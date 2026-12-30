@@ -1,0 +1,17 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | count 11
+//! | count 12
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: state
+//! since: 1.0.0
+// §17 rule 9 item 1 and §7 rule 12: a `var` written through a field of its struct is carried with what it holds
+struct State {
+    count: int
+}
+var state = State { count = 10 }
+state.count += 1
+println(f"count {state.count}")

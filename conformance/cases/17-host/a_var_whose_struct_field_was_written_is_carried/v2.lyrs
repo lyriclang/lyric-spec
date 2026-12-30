@@ -1,0 +1,6 @@
+struct State {
+    count: int
+}
+var state = State { count = 100 }
+state.count += 1
+println(f"count {state.count}")
