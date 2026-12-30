@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0245
+//! since: 5.3.0
+// 03 §9.5 rule 5: an argument without a name behind a named one.
+fn width<const N: int>(): int {
+    return N;
+}
+
+fn main(): void {
+    let _ = width<N = 1, 2>();
+}

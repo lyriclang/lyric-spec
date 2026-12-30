@@ -931,6 +931,12 @@ Type parameters, their inference, and what an instance is
    (`LYR-SEM0245`).
 4. Two instances are the same instance where their values are equal, however the argument is
    written: `Ring<4>` and `Ring<four>` with `const four = 4` are one type.
+5. A **value argument may name its parameter**: `zeros<N = 8>()`, `Ring<int32, N = 4>`. The
+   arguments without a name stand before the named ones and fill the parameters in order; a named
+   one fills the value parameter of that name, and a parameter that no argument fills is inferred
+   as rule 2 says. A name of no value parameter, a value given twice and an argument without a
+   name behind a named one are errors (`LYR-SEM0245`). A type parameter is not named: `T = …`
+   among type arguments fixes an associated type ([05](05-interfaces.md)).
 
 ## 10. Aliases
 

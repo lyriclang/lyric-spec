@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | 8 4
+//! | 3 2
+//! since: 5.3.0
+// 03 §9.5 rule 5: a value argument may name its parameter, in a call and in a type.
+import std.io { println };
+
+struct Ring<T, const N: int> {
+    items: T[N],
+
+    fn size(): int {
+        return N;
+    }
+}
+
+fn size<T, const N: int>(x: T): int {
+    return N;
+}
+
+fn main(): void {
+    println(f"{size<N = 8>(1)} {size<int, N = 4>(1)}");
+    let a: Ring<int, N = 3> = Ring<int, N = 3> { items = [1, 2, 3] };
+    let c = Ring<N = 2> { items = [1, 2] };
+    println(f"{a.size()} {c.size()}");
+}
