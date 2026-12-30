@@ -637,3 +637,7 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    once, at the declaration, and each call is held to the bound.
 7. Raw memory itself asks only that a value refers to nothing managed, whether or not its type says
    `Plain` ([13](13-abi.md)).
+8. The value types of the standard library that hold nothing managed declare `Plain` themselves:
+   among them `Duration`, `Instant`, `Date`, `Time`, `Ordering` and the enumerations without a managed
+   payload, and `Range<T>` and its kin where `T` is `Plain`. A block that gives one of them the trait
+   again is a second conformance (`LYR-SEM0133`).
