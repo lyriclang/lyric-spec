@@ -1,0 +1,15 @@
+//! run
+//! panic: LYR-RT0008
+//! stdout:
+//! | open
+//! since: 5.3.0
+// 10 §11 rule 6: a close of the program's pool is a panic.
+import std.io { println };
+import std.thread { Pool };
+
+fn main(): void throws Error {
+    let pool = Pool.shared();
+    println("open");
+    try pool.close();
+    println("closed");
+}

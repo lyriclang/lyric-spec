@@ -1,0 +1,14 @@
+//! run
+//! stdout:
+//! | 42 [1, 4, 9, 16, 25]
+//! since: 5.3.0
+// 10 §11 rule 6: 'Pool.shared()' is the program's pool; 'parallelMap' runs on it, and a task given
+// to it may call 'parallelMap' again.
+import std.io { println };
+import std.thread { parallelMap, Pool };
+
+fn main(): void throws Error {
+    let one = try Pool.shared().spawn(() => 21 * 2).await();
+    let inner = try Pool.shared().spawn(() => try parallelMap([1, 2, 3, 4, 5], (x) => x * x)).await();
+    println(f"{one} {inner}");
+}

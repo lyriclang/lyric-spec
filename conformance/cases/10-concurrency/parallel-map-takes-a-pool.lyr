@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | [2, 4, 6, 8, 10, 12]
+//! | 200 39800
+//! since: 5.3.0
+// 10 §11 rule 5: 'on:' names the pool the calls run on; a task of a pool of one thread may run a
+// parallelMap on that pool, whose pieces its thread takes while it waits.
+import std.io { println };
+import std.thread { parallelMap, Pool };
+
+fn main(): void throws Error {
+    using let pool = Pool.new(3);
+    let doubled = try parallelMap([1, 2, 3, 4, 5, 6], (x) => x * 2, on: pool);
+    println(f"{doubled}");
+    using let single = Pool.new(1);
+    let xs = [0] * 200;
+    for (i in 0..200) {
+        xs[i] = i;
+    }
+    let nested = try single.spawn(() => try parallelMap(xs, (x) => x * 2, on: single)).await();
+    var sum = 0;
+    for (v in nested) {
+        sum += v;
+    }
+    println(f"{nested.length()} {sum}");
+}

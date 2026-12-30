@@ -308,7 +308,7 @@ values of their types.
 ## 9. Threads
 
 A program runs on the threads it starts ([06 G1–G3, N7](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/06-nebenlaeufigkeit.md)). Each has a scheduler of
-its own, which runs that thread's tasks as §2 says, and a task never moves to another thread.
+its own, which runs that thread's tasks as §2 says, and a task that has begun never moves to another thread.
 Threads run at the same time. `Thread` is `std.thread`'s (10 Q10; the module cut, M8b S1).
 
 1. **`Thread.spawn(body)`** starts a thread and runs `body` there as its first task. It gives
@@ -371,22 +371,31 @@ A pool spreads tasks over threads of its own ([06 G2, T1, P5](https://github.com
 `std.thread`'s (10 Q10; the module cut, M8b S1).
 
 1. **`Pool.new(n)`** starts `n` threads, one at least, each with a scheduler of its own (§9).
-2. **`pool.spawn(body)`** runs `body` as a task on one of the pool's threads, each in turn, and
-   gives its handle (§2 rule 8): `await()` and `cancel()` work from any thread.
+2. **`pool.spawn(body)`** gives `body` to the pool as a task and gives its handle (§2 rule 8):
+   `await()` and `cancel()` work from any thread. The first of the pool's threads that has nothing
+   else to run begins it; which one that is, and in which order tasks begin, is not said. A thread
+   with tasks of its own to run takes one too, after a while: a task given to a pool begins unless
+   every thread of the pool is held by a task that never waits. A task that has begun stays on its
+   thread. *Before 5.3 the threads got the tasks each in turn.*
 3. **`pool.close()`** waits until every task given to the pool has ended, then ends its threads
    — each as a thread ends (§9 rule 2): what those tasks started there and left is cancelled, and
    has ended when `close()` returns. Closing a closed pool waits for nothing. `close()` is a wait (§3). A pool is `Closeable`
    ([06 §7](06-errors.md)): under `using let pool = Pool.new(4);` no task of it outlives the block.
 4. A task given to a closed pool is a panic (`LYR-RT0008`). A task given **while** the pool
-   closes is run or refused so — the check against the close and the hand-over to a thread are
-   one step (the review's M6-27) —; none is left on a thread that has ended.
+   closes is run or refused so — the check against the close and the hand-over to the pool are
+   one step (the review's M6-27) —; none is left without a thread that runs it.
 5. **`parallelMap(xs, f)`** ([06 P5](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/06-nebenlaeufigkeit.md)) gives an array of `f(x)` for each element `x` of the
-   view `xs`, in the elements' order. The calls run on the program's own pool — a thread for each
-   processor, started at the first call, there until the program ends —, the first element's on
-   the caller's thread. Where calls throw, `parallelMap` throws, once every call it started has
-   ended, the error of the **first element in order** whose call throws: every element before it
-   was called once, a later one perhaps not. It is a wait (§3): a cancelled caller cancels the
-   calls it started and throws `Cancelled`.
+   view `xs`, in the elements' order. The calls run on the pool **`on:`** names, the program's
+   (rule 6) where none is named (since 5.3), the first element's on the caller's thread. They are
+   made in pieces of neighbouring elements, each piece in order until one of its calls fails. Where
+   calls fail, `parallelMap` fails once every piece that began has ended, as the **first element in
+   order** whose call failed did: it throws that call's error, or raises its panic. Every element
+   before it was called once, a later one perhaps not: a piece behind a failed one that has not
+   begun does not begin (since 5.3). It is a wait (§3): a cancelled caller cancels the calls it
+   started and throws `Cancelled`.
+6. **`Pool.shared()`** (since 5.3) is the program's pool: a thread for each processor, started at
+   its first use — by this call or by `parallelMap` —, there until the program ends. Every call
+   gives the same pool. `close()` on it is a panic (`LYR-RT0008`).
 
 ## 12. Signals
 

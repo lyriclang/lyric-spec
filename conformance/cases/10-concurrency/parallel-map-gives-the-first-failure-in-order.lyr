@@ -1,0 +1,44 @@
+//! run
+//! stdout:
+//! | failed at 3
+//! | failed at 3
+//! since: 5.3.0
+// 10 §11 rule 5: of the calls that fail, the first element's decides, an error or a panic: the
+// error of an earlier element comes out, though a later one's call panicked.
+import std.io { println };
+import std.task { Cancelled };
+import std.thread { parallelMap, Pool };
+
+class Bad :: [Error] {
+    n: int,
+
+    fn message(): string {
+        return f"bad {this.n}";
+    }
+}
+
+fn checked(x: int): int throws Bad {
+    if (x == 3) {
+        throw Bad { n = x };
+    }
+    if (x == 70) {
+        panic("a later element");
+    }
+    return x;
+}
+
+fn main(): void throws Error {
+    let xs = [0] * 100;
+    for (i in 0..100) {
+        xs[i] = i;
+    }
+    using let pool = Pool.new(2);
+    for (_ in 0..2) {
+        try {
+            let all = parallelMap(xs, (x: int) => try checked(x), on: pool);
+            println(f"no failure {all.length()}");
+        } catch (e: Bad) {
+            println(f"failed at {e.n}");
+        }
+    }
+}
