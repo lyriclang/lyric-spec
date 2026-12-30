@@ -1,5 +1,5 @@
 //! run
-//! warning: LYR-SEM0247
+//! warning: LYR-SEM0251
 //! since: 5.3.0
 // 11 §1 rule 19: a sum of products in a loop that may fuse and may not reassociate.
 @Float { .fuse }

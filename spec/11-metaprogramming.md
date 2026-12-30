@@ -110,9 +110,9 @@ toolchain's own tests (`tests/Lyric5.Tests`, `TestCommandTests`).
 19. **`@Float { .reassociate, .fuse, .reciprocal }`** or **`@Float { .exact }`** (since 5.3.0) on a
     function or a method with a body says how its float arithmetic may be computed
     ([03 §1.6](03-types.md) rules 7 to 10). Its form is a list of names, at least one, each once,
-    `.exact` alone (`LYR-SEM0246`); no other attribute takes this form. A function that holds
+    `.exact` alone (`LYR-SEM0250`); no other attribute takes this form. A function that holds
     `.fuse` without `.reassociate` and sums a product in a loop — `s += a * b` — warns
-    (`fuse-without-reassociate`, `LYR-SEM0247`): the chain of fused additions is no faster for it.
+    (`fuse-without-reassociate`, `LYR-SEM0251`): the chain of fused additions is no faster for it.
 
 ## 2. `comptime`
 

@@ -361,8 +361,8 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0243 | E | [11-metaprogramming](11-metaprogramming.md) | a constant without a value | A `const` has no initializer. |
 | LYR-SEM0244 | E | [03-types](03-types.md) | a length that is no constant number | The length in 'T[N]' is a number or a 'const' whose value is a positive number. |
 | LYR-SEM0245 | E | [03-types](03-types.md) | a value parameter used wrongly | A value parameter takes a value and a type parameter a type. |
-| LYR-SEM0246 | E | [11-metaprogramming](11-metaprogramming.md) | '@Float' written wrong | `@Float` takes a list of permissions, on a function that has a body. |
-| LYR-SEM0247 | W | [11-metaprogramming](11-metaprogramming.md) | a fused sum that may not reassociate | A function permits `.fuse` without `.reassociate` and sums a product in a loop. |
+| LYR-SEM0250 | E | [11-metaprogramming](11-metaprogramming.md) | '@Float' written wrong | `@Float` takes a list of permissions, on a function that has a body. |
+| LYR-SEM0251 | W | [11-metaprogramming](11-metaprogramming.md) | a fused sum that may not reassociate | A function permits `.fuse` without `.reassociate` and sums a product in a loop. |
 
 ## A.5 MAC — Macros
 
@@ -584,7 +584,7 @@ Every warning is a lint (16 §5): its name, its code, its group and its level un
 | `float-equality` | LYR-SEM0205 | correctness | allow | an equality test on floats |
 | `forbidden-import` | LYR-SEM0239 | style | deny | an import forbidden by '@ForbidImport' |
 | `foreign-conformance` | LYR-SEM0211 | correctness | warn | a conformance of another package's type to another package's interface |
-| `fuse-without-reassociate` | LYR-SEM0247 | style | warn | a fused sum that may not reassociate |
+| `fuse-without-reassociate` | LYR-SEM0251 | style | warn | a fused sum that may not reassociate |
 | `generator-copies-this` | LYR-SEM0172 | correctness | warn | a 'mut fn' generator on a value type changes a copy |
 | `global-var-without-sync` | LYR-SEM0213 | concurrency | warn | a module 'var' in a program that starts threads |
 | `int-literal-adapts` | LYR-SEM0208 | correctness | allow | an integer literal that takes another type than int |
