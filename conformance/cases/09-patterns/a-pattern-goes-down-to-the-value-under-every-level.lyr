@@ -1,0 +1,56 @@
+//! run
+//! stdout:
+//! | bound: absent null 5
+//! | literal: absent null five
+//! | range: other other small
+//! | variant: absent null red green
+//! | tuple: other other one 2
+//! since: 5.3.0
+// 09 §2 rule 14: over a '??T' a name takes one level off; a literal, a range, a variant and a
+// tuple pattern go down to the value; 'null' is the outer level's, and 'null' with a name covers.
+import std.io { println };
+
+enum Colour { Red, Green, }
+
+fn show(v: ?int): string {
+    if (v == null) { return "null"; }
+    return f"{v}";
+}
+
+fn bound(x: ??int): string { return match (x) { null => "absent", v => show(v), }; }
+
+fn literal(x: ??int): string {
+    return match (x) { null => "absent", 5 => "five", v => show(v), };
+}
+
+fn range(x: ??int): string { return match (x) { 0..10 => "small", _ => "other", }; }
+
+fn variant(x: ??Colour): string {
+    return match (x) {
+        .Red => "red",
+        null => "absent",
+        v => if (v == null) "null" else "green",
+    };
+}
+
+fn tuple(x: ??(int, int)): string { return match (x) { (1, b) => f"one {b}", _ => "other", }; }
+
+fn main(): void {
+    let none: ?int = null;
+    let five: ?int = 5;
+    let absent: ??int = null;
+    let empty: ??int = none;
+    let full: ??int = five;
+    println(f"bound: {bound(absent)} {bound(empty)} {bound(full)}");
+    println(f"literal: {literal(absent)} {literal(empty)} {literal(full)}");
+    println(f"range: {range(absent)} {range(empty)} {range(full)}");
+
+    let noColour: ?Colour = null;
+    let red: ?Colour = Colour.Red;
+    let green: ?Colour = Colour.Green;
+    println(f"variant: {variant(null)} {variant(noColour)} {variant(red)} {variant(green)}");
+
+    let noPair: ?(int, int) = null;
+    let pair: ?(int, int) = (1, 2);
+    println(f"tuple: {tuple(null)} {tuple(noPair)} {tuple(pair)}");
+}

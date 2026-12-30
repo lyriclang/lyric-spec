@@ -1,0 +1,43 @@
+//! run
+//! stdout:
+//! | 90 1000000
+//! | 9 9 5
+//! since: 5.3.0
+// 13 §3 rule 8: an array whose address lies only in memory from C's heap, which the collector does
+// not follow, lives up to keepAlive; keepAlive takes any value, and copies and changes none.
+import std.core { blackBox };
+import std.io { println };
+import std.ffi { alloc, free, keepAlive };
+
+struct Held { xs: int[], n: int }
+
+fn many(n: int): int[] {
+    return [n, n, n, n];
+}
+
+fn churn(): int {
+    var sum = 0;
+    for (i in 0..1000000) {
+        let other = blackBox(many(1));
+        sum += other[i % 4];
+    }
+    return sum;
+}
+
+fn main(): void {
+    unsafe {
+        let slot = alloc<*mut int>(1);
+        let xs = many(90);
+        slot[0] = xs.asPtr();
+        let sum = churn();
+        println(f"{slot[0][3]} {sum}");
+        keepAlive(xs);
+        free(slot);
+    }
+    var ys = [1, 2];
+    let held = Held { xs = ys, n = 5 };
+    keepAlive(held);
+    keepAlive(7);
+    ys[0] = 9;
+    println(f"{ys[0]} {held.xs[0]} {held.n}");
+}
