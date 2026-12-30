@@ -41,7 +41,10 @@
    whose parameter or result is of another type, an argument of another type, or another count
    of arguments, is the host's mistake. A call ends as one of: its **value**; an **error** that
    left every frame, with its type's name, message, causes and frames; a **panic**, with its
-   code, message and frames; **suspended** by the budget; **aborted**; **stale**; or the script's
+   code, message and frames — the frames of either as text, in the trace form of
+   [06 rule 3](06-errors.md), and as values of the same frames: function, file and line, the
+   innermost first, the file of the entry's the name its source was loaded under —;
+   **suspended** by the budget; **aborted**; **stale**; or the script's
    **exit** with its code. Which functions a host may call, with their types, travels with the
    bytecode.
 4. **Waiting** ([07 Wait, N6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/07-nebenlaeufigkeit-und-programmstruktur.md)). A call waits for what its tasks wait for —
@@ -186,7 +189,11 @@
     — `Instance.spent()`; fuel is counted with a budget and without one, and the bytes are those the
     instance's thread allocated while the call ran or waited. `Instance.haltedBy()` says what
     halted it: the fuel, the deadline, the memory, or a debugger's stop (rule 17). `Instance.haltedAt()` is the halted
-    call's trace in the form of a panic's, empty where no call is halted.
+    call's trace in the form of a panic's, empty where no call is halted, and
+    `Instance.haltedFrames()` the same frames as values (rule 3). In C, `lyrs_result_frames`
+    gives those of a result and `lyrs_instance_halted_frames` those of a halted call, the number
+    of a list whose frames are lists of function, file and line; `lyrs_result_omitted` says how
+    many frames a result's trace left out.
 14. **Giving up a call**. `Instance.cancel(budget)` gives up a call the budget halted, or a
     started call that waits, and keeps the instance; any other phase is the host's mistake. The call
     **unwinds from where it stands**: its `defer`s and `using`s run, the innermost first, and **no
