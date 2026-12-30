@@ -4,7 +4,7 @@
 //! stdout:
 //! | 20
 //! | set below what is held
-//! | 100
+//! | 40
 // 12 §The collector, rule 3: setting a limit below what is held does not fail, 0 takes it away,
 // and the memory that does not fit below a limit ends the program.
 import std.io { println };
@@ -23,7 +23,7 @@ fn main(): void {
     gc.setHeapLimit(1024 * 1024);
     println("set below what is held");
     gc.setHeapLimit(0);
-    println(f"{grow(100)}");
-    gc.setHeapLimit(32 * 1024 * 1024);
-    println(f"{grow(100)}");
+    println(f"{grow(40)}");
+    gc.setHeapLimit(48 * 1024 * 1024);
+    println(f"{grow(200)}");
 }

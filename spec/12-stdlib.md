@@ -1726,7 +1726,8 @@ and bounds its heap. Nothing of it is needed to run a program.
    it: a collector may take a word of a stack for a reference.
 3. **`gc.setHeapLimit(bytes)`** keeps the collector's heap below `bytes`; 0 takes the limit away,
    and a program starts with none. A negative `bytes` panics. The limit counts from the call on:
-   the call does not fail where the heap already holds more; the next memory asked of the heap is
-   given only where a full collection leaves room below the limit, and else the program ends with
-   a panic (`LYR-RT0005`). Only the collector's heap counts: not the stacks of tasks, not memory a
+   the call does not fail where the heap already holds more; from then on memory that does not fit
+   below the limit is given only where a full collection makes room for it, and else the program
+   ends with a panic (`LYR-RT0005`). A collector that cannot give up what it holds may also use
+   the free room it holds above the limit. Only the collector's heap counts: not the stacks of tasks, not memory a
    program manages itself, not memory of C code.
