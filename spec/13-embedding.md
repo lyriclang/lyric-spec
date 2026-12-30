@@ -43,7 +43,8 @@
    left every frame, with its type's name, message, causes and frames; a **panic**, with its
    code, message and frames — the frames of either as text, in the trace form of
    [06 rule 3](06-errors.md), and as values of the same frames: function, file and line, the
-   innermost first, the file of the entry's the name its source was loaded under; of a long trace
+   innermost first, the file of the entry's the name its source was loaded under, that of a module
+   its path, which begins with `std/` for the standard library's and for no other; of a long trace
    the values are those the text keeps, and `omitted` says how many it left out —;
    **suspended** by the budget; **aborted**; **stale**; or the script's
    **exit** with its code. Which functions a host may call, with their types, travels with the
@@ -197,7 +198,8 @@
     call's trace in the form of a panic's, empty where no call is halted, and
     `Instance.haltedFrames()` the same frames as values (rule 3). In C, `lyrs_result_frames`
     gives those of a result and `lyrs_instance_halted_frames` those of a halted call, the number
-    of a list whose frames are lists of function, file and line; `lyrs_result_omitted` says how
+    of a list whose frames are lists of function, file and line, after which a later version may
+    add parts; `lyrs_result_omitted` says how
     many frames a result's trace left out.
 14. **Giving up a call**. `Instance.cancel(budget)` gives up a call the budget halted, or a
     started call that waits, and keeps the instance; any other phase is the host's mistake. The call
