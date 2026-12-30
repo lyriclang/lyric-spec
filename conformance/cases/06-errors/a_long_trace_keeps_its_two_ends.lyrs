@@ -1,0 +1,20 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true
+//! | true
+// §6 rule 3: of more than 100 frames the 50 innermost and the 50 outermost, and a line between.
+fn down(n: int) {
+    if (n == 0) {
+        throw Exception("x")
+    }
+    down(n - 1)
+}
+
+try {
+    down(198)
+} catch (e) {
+    let text = e.backtrace()?.show() ?? ""
+    println(text.contains("    … 100 more frames\n"))
+    println(text.split("\n").length() == 101)
+}

@@ -1,0 +1,10 @@
+//! run
+//! since: 1.0.0
+//! panic: LYS-RT0016
+//! stderr-has: (std/collections.lyrs:
+// §6 rule 3: a frame of the standard library's names its file.
+let m: Map<string, int> = Map.new()
+m["a"] = 1
+for (k in m.keys()) {
+    m["b"] = 2
+}
