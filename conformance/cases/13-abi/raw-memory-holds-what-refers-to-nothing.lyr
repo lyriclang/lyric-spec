@@ -1,0 +1,39 @@
+//! run
+//! stdout:
+//! | 40 7
+//! | busy 9 7
+//! | named 500 0
+//! since: 5.3.0
+// 13 §3 rule 8: raw memory holds any value that refers to nothing the collector manages, in the
+// implementation's own layout: a struct without @Layout(C), an enum with a payload, an optional -
+// through a pointer into an array and in memory from C's heap.
+import std.io { println };
+import std.ffi { alloc, free };
+
+enum Kind { Idle, Busy(int), Named { size: uint16 } }
+struct Plain { var a: uint8, var b: uint16 }
+struct State { var kind: Kind, mark: ?uint16 }
+
+fn show(s: State): void {
+    let kind = match (s.kind) {
+        Kind.Idle => "idle",
+        Kind.Busy(n) => f"busy {n}",
+        Kind.Named { size } => f"named {size}",
+    };
+    println(f"{kind} {s.mark ?? 0}");
+}
+
+fn main(): void {
+    let xs = [Plain { a = 1, b = 2 }, Plain { a = 7, b = 8 }];
+    let p: *mut Plain = xs.asPtr();
+    unsafe {
+        p[0].b = 40;
+        println(f"{xs[0].b} {p.offset(1).read().a}");
+        let own = alloc<State>(2);
+        own[1] = State { kind = Kind.Busy(9), mark = 7 };
+        own[0].kind = Kind.Named { size = 500 };
+        show(own[1]);
+        show(own[0]);
+        free(own);
+    }
+}

@@ -314,14 +314,14 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    made inside goes to a variable declared before the block. A block that holds none of the
    memory operations, or stands within another `unsafe` block, marks nothing: the lint
    `unused-unsafe` (`LYR-SEM0234`, warn) says so — the block is kept as small as what it holds.
-   - `read()` is the `T` at the pointer's address, `write(v)` puts one there; `T` is what a field
-     of a `@Layout(C)` struct may be (rule 4, `LYR-SEM0099`), and the memory's layout is C's.
-   - In a generic function `T` is known at each instance, and there an instance is refused
-     (`LYR-SEM0099`) only where a value of `T` holds a reference the collector follows: it is, or
-     holds by value, an object of a class, a `string`, an array, a view, a function, an interface
-     value or a coroutine — the collector does not look into C's memory, and would free what only a
-     value there refers to. Another `T` passes, though no field may be of it: what is written is
-     read back whole, and its layout is the implementation's, not C's.
+   - `read()` is the `T` at the pointer's address, `write(v)` puts one there. `T` is any type
+     whose values refer to nothing the collector manages *(from 5.3)*: the collector does not look
+     into this memory, and would free what only a value there refers to. A `T` that is, or holds
+     by value — in a field, a variant's payload, a tuple, an optional or an inline array —, an
+     object of a class, a `string`, an array, a view, a Lyric function, an interface value or a
+     coroutine is refused (`LYR-SEM0099`), in a generic function at the instance. What is written
+     is read back whole, and its layout is the implementation's: C's for a `@Layout(C)` struct,
+     and what C reads behind a pointer is warned of where the pointer is handed to it (rule 14).
    - `offset(n)` is the address `n` values of `T` further — before it for a negative `n`;
      `cast<U>()` the same address as a `Ptr<U>`; `Ptr.of(&v)` returns the `Ptr<T>` to a place `v`,
      and `Ptr.fromAddress(addr)` constructs a pointer from a raw `uint`.
@@ -403,6 +403,15 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     Wherever rules 1 to 13 say `Ptr<T>`, a `*mut T` stands as it is and a `*T` where only reading
     is asked: both are fields of a `@Layout(C)` struct, parameters and results of C functions, and
     a library's header writes a `*T` as `const`.
+    - *(from 5.3)* A pointer that crosses into C — a parameter, a result, a variadic argument, a
+      field of a `@Layout(C)` struct, a C function's type, a library's export — should point at what
+      C holds: what a field of a `@Layout(C)` struct may be (rule 4), an enum with `@Layout`, an
+      `@Layout(C)` interface, a type without content, a struct without a field, or `void`. A pointer
+      at any other type — a struct without `@Layout(C)` that has a field, a tuple, an optional that
+      is no pointer's, a pointer to such a pointer — is taken in edition 5 and warned of by the lint
+      `deprecated-edition` (`LYR-SEM0214`); a later edition refuses it. The standard library's own C
+      functions are the runtime's and are not asked. Lyric reads and writes such a value all the
+      same (rule 8).
     - A `*mut T` stands where a `*T` is expected, and any pointer where a `*void` is — a `*T` only
       there, not where a `*mut void` is, so that nothing gains the right to write. The same holds
       of their optionals. No other pointer type stands for another (`LYR-SEM0001`).
@@ -417,14 +426,15 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
       `p.x` the field `x` of a `@Layout(C)` struct there. Both are places in that memory: read and
       written without the whole value being copied, and written only through a `*mut T`, a field
       only where it is `var` (`LYR-SEM0019`). Both are memory operations of rule 8
-      (`LYR-SEM0233`), on what C holds (`LYR-SEM0099`). A `*void` has no elements (`LYR-SEM0007`);
+      (`LYR-SEM0233`), on a `T` of rule 8 (`LYR-SEM0099`). A `*void` has no elements (`LYR-SEM0007`);
       a `?*T` is narrowed first. A member of the pointer itself, one of the above or one a block
       adds, comes before a field of the same name, which is then `p[0].x`; only fields are reached
       through `p.`, a method of the pointee as `p[0].m()`. A block that gives `Ptr<T>` an
       `Index<K>` keeps what its `p[k]` means.
     - `&x` is the address of the place `x` where a pointer type is expected: a `*mut T` where one
       that writes is, of a place that may be written, and a `*T` of any place — a `let`, a
-      parameter — where reading is asked (`LYR-SEM0156`); `x` is what C holds (`LYR-SEM0099`). A
+      parameter — where reading is asked (`LYR-SEM0156`); `x` is a `T` of rule 8, and what C holds
+      where the pointer is a `*void` (`LYR-SEM0099`). A
       `const` is a value of the translation and no place: `&x` of it, or of a part of it, is
       `LYR-SEM0156`. As
       the argument of a C function's pointer parameter it stands as it is, good for the call. It

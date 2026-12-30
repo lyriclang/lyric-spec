@@ -22,10 +22,8 @@ GROUPS = "unused,correctness,resources,concurrency,deprecation,style,perf,docs"
 # 16 §5 rule 9: the lints held otherwise, and which of their cases they go without
 NO_RED = {
     "reserved-device-name": "its red program is a file Windows cannot hold",
-    "deprecated-edition": "there is no edition yet",
 }
 NO_GREEN = {
-    "deprecated-edition": "there is no edition yet",
 }
 
 def lints():
