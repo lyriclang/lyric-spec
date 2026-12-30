@@ -266,7 +266,9 @@
    tuple and an optional of hashable parts hash by themselves, as they compare (03 Eq): the
    fields in order, an enum its variant's position and then its payload, an optional a mark and
    its value; a class through `:: Hashable`, by its fields, or as an `Identity` by its number —
-   given the first time it is hashed, no address read (01 S8). Equal values write the same;
+   given the first time it is hashed, no address read (01 S8). A type that writes its own
+   `equals` hashes only where it writes `hash` too, or lists `Hashable` and takes its parts for
+   it (`LYS-SEM0028`; Lyric 5 §14). Equal values write the same;
    `x.hash(h)` and `T :: [Hashable]` reach the synthesis, a tuple's too (`LYS-SEM0028` where a
    part does not hash).
 21. **`Debug` and `Display`** (Lyric 5 §14 rules 2–3, 12 §Strings; Script [03 Eq](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/03-werte-und-typen.md)).

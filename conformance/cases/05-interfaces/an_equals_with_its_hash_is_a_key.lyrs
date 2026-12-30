@@ -1,0 +1,22 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | true 1
+// §5 rule 20: a type that writes both is found as it compares; one that lists `Hashable` is hashed
+// by its parts.
+struct Name {
+    text: string
+    shown: string
+    fn equals(o: Self): bool = this.text == o.text
+    fn hash(h: Hasher) {
+        this.text.hash(h)
+    }
+}
+struct Listed :: Hashable {
+    text: string
+    fn equals(o: Self): bool = this.text == o.text
+}
+let m: Map<Name, int> = [Name { text = "a", shown = "A" }: 1]
+let there = Name { text = "a", shown = "B" } in m
+let l: Map<Listed, int> = [Listed { text = "a" }: 1]
+println(f"{there} {l.length()}")

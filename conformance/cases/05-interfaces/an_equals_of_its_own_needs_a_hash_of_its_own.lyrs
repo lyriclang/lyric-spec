@@ -1,0 +1,11 @@
+//! check
+//! since: 1.0.0
+//! error: LYS-SEM0028
+// §5 rule 20: hashed by its fields, two values `equals` takes for one would be two keys.
+struct Name {
+    text: string
+    shown: string
+    fn equals(o: Self): bool = this.text == o.text
+}
+let m: Map<Name, int> = Map.new()
+println(m.length())

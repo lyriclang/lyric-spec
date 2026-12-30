@@ -23,7 +23,8 @@
    with the nearest name where one is near: what is in scope there, the visible members of the
    type, the types in scope for a type's name, the parameters for a named argument, the variants
    for a variant. Near is a Damerau-Levenshtein distance of at most 1 for a name of up to 4
-   characters, 2 up to 8 and 3 above, a character in the other case counting half; the least
+   characters, 2 up to 8 and 3 above, a character in the other case counting half; to a
+   name of one character only its other case is near; the least
    distance wins, a tie names the first declared. A bare name that is a field or a method of the
    type one stands in says to write `this.name`; `append` and `add` name `push`, `size`, `count`
    and `len` name `length()`, where the type has it. A member asked of an optional whose value
