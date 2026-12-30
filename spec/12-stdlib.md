@@ -163,8 +163,7 @@ What describes the world rather than a type: `pi`, `e` and `tau`, typed `float` 
 - `min(a, b)` and `max(a, b)` over `Ordered`, `a` where the two are equal or unordered. Over
   `float32` and `float` (since 5.3.0; before, the general rule held for them too) the two do not
   depend on the order of their arguments: the quiet NaN with its sign clear where either is NaN,
-  and `-0.0` below `0.0`, so that `min(-0.0, 0.0)` is `-0.0` and `max(-0.0, 0.0)` is `0.0`. A
-  build with `fastMath` does not promise the NaN and zero rules;
+  and `-0.0` below `0.0`, so that `min(-0.0, 0.0)` is `-0.0` and `max(-0.0, 0.0)` is `0.0`;
 - `gcd(a, b)` and `lcm(a, b)` over `Integer`, never negative, `gcd(0, 0)` is `0`; a result beyond
   the type overflows and panics — `gcd(int.min, 0)`;
 - `lerp(a, b, t)` over `Float`, `a` at `t = 0` and `b` at `t = 1` exactly.
@@ -226,8 +225,8 @@ integer types, `float32` and `float`. `Lane` and its parts are sealed
    beyond the type is no overflow. The `product` of integers is checked at every step of its
    order.
 
-A build with `fastMath` ([15](15-project.md)) promises neither the order of rule 7 for floats
-nor the NaN and zero rules.
+In a function that permits `.reassociate` ([03 §1.6](03-types.md) rule 7) the order of rule 7 for
+floats is not promised; the NaN and zero rules hold in every build.
 
 ## Iteration
 

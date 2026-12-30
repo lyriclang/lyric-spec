@@ -212,8 +212,10 @@ built-in profiles the suite builds with; the toolchain's own tests (`tests/Lyric
    program ([03 §1.6](03-types.md)). Nothing is without the checks unless a profile says so.
 4. **`denyWarnings = true`** fails a compilation that warns: it is `-D warnings`
    ([16 §5](16-diagnostics.md#5-lints) rule 8) — each warning is an error, its note naming the profile.
-5. **`fastMath = true`** lets the C compiler treat the program's floating point as not
-   IEEE-exact ([03 §1.6](03-types.md)); the runtime's stays exact.
+5. **`fastMath = true`** is the default permission of the functions of the package being built:
+   `.reassociate`, `.fuse` and `.reciprocal` of [03 §1.6](03-types.md) rule 9. It does not reach
+   `std` or a dependency. *Before 5.3.0 it let the C compiler treat every floating-point operation
+   of the program as not IEEE-exact, NaN included.*
 6. **`lto = true`** lets the C compiler optimize across the program, the native parts
    ([§5](#5-the-native-part)) and the runtime as they are linked — ThinLTO. A target whose linker
    takes none — macOS, with the toolchain's C compiler — is built without it, not refused. What a

@@ -109,13 +109,33 @@ The number tower, `bool` and `char`
    there is no overflow and no division fault — `1.0 / 0.0` is `inf`, `0.0 / 0.0` is `NaN` —
    and `%` is the remainder of the truncated division (`fmod`), `3.0 % 2.5` is `0.5`. An
    implementation computes each operation as written: no contraction of `a * b + c` into a
-   fused multiply-add, no reassociation, no fast-math, unless a build asks for it explicitly —
-   a profile with `fastMath` ([15 §4](15-project.md); [01 L10](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/01-laufzeit.md)).
-   The same program computes the same bits on every Tier 1 target.
+   fused multiply-add and no reassociation, unless the function permits it (rule 7). A program
+   that permits nothing computes the same bits on every Tier 1 target
+   ([01 L10](https://github.com/lyriclang/lyric/blob/main/design/v5/spec/01-laufzeit.md)).
 6. A profile with `overflowChecks = false` ([15 §4](15-project.md)) takes the overflow checks
    out: `+`, `-`, `*` and unary `-` compute as the wrap operators do. A division, a remainder
    and a shift keep their checks — a zero divisor or a shift past the width is no overflow to
    wrap. No profile is without the checks unless it says so.
+7. **`@Float { … }`** (since 5.3.0) on a function permits the float arithmetic written in it to be
+   computed otherwise than rule 5 says: **`.reassociate`** — the operands of a chain of operations
+   may be grouped and ordered anew, and the order of the elements [`Vec.sum` and
+   `Vec.product`](12-stdlib.md) combine is not the written one; **`.fuse`** — a multiplication and
+   the addition or subtraction of its result may be one operation that rounds once;
+   **`.reciprocal`** — a division may be a multiplication with the divisor's reciprocal. A
+   permission permits and requires nothing: an implementation may compute as rule 5 says. No
+   permission assumes there is no NaN and no infinity, or ignores the sign of a zero.
+8. A permission covers the operations **written in the function**, the bodies of the lambdas
+   written in it with them: `+`, `-`, `*`, `/`, their compound assignments, unary `-`, and those
+   on vectors of `std.simd`. A function it calls computes as that function permits, however the
+   implementation builds the call, and no permission rewrites arithmetic that stands in a
+   function without it: **a value such a function computed enters as that value**. A generic
+   function permits what its declaration says, whoever instantiates it.
+9. A profile with **`fastMath = true`** ([15 §4](15-project.md)) gives every function of the
+   package being built the three permissions of rule 7; `std` and the packages it depends on
+   compute as their authors wrote them. **`@Float { .exact }`** takes a function out: it has no
+   permission, whatever the profile. The initializer of a module's binding has none.
+10. A `comptime` value is computed as rule 5 says, whatever the function around it permits: what
+    runs may differ from it.
 
 ### 1.7 The text of a number
 

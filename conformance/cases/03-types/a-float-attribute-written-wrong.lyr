@@ -1,0 +1,12 @@
+//! check
+//! error: LYR-SEM0250
+//! since: 5.3.0
+// 11 §1 rule 19: '.exact' stands alone.
+@Float { .exact, .fuse }
+fn f(x: float): float {
+    return x;
+}
+
+fn main(): void {
+    let _ = f(1.0);
+}

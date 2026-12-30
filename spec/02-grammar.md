@@ -70,6 +70,7 @@ Path            = IDENTIFIER { '.' IDENTIFIER } .
 Attribute       = AT_NAME AttributeRest
                 | '@[' IDENTIFIER AttributeRest { ',' IDENTIFIER AttributeRest } [ ',' ] ']' .
 AttributeRest   = { '.' IDENTIFIER } [ '{' [ FieldValue { ',' FieldValue } [ ',' ] ] '}'
+                                     | '{' '.' IDENTIFIER { ',' '.' IDENTIFIER } [ ',' ] '}'
                                      | '(' Expr ')' ] .
 FieldValue      = IDENTIFIER '=' Expr .
 ```

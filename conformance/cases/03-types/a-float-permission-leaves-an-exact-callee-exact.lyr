@@ -1,0 +1,26 @@
+//! run
+//! stdout:
+//! | 0
+//! since: 5.3.0
+// 03 §1.6 rule 8: a value another function computed enters as that value — 3 / (x * 7) stays that.
+import std.io { println };
+
+fn seven(x: float32): float32 {
+    return x * 7.0;
+}
+
+@Float { .reassociate, .fuse, .reciprocal }
+fn over(x: float32): float32 {
+    return 3.0 / seven(x);
+}
+
+fn main(): void {
+    var differ = 0;
+    var x: float32 = 0.001;
+    for (_ in 0..20000) {
+        let t = seven(x);
+        if (over(x) != 3.0 / t) { differ += 1; }
+        x += 0.001;
+    }
+    println(f"{differ}");
+}
