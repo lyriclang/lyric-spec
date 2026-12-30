@@ -335,6 +335,11 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
    - `xs.asPtr()` of an array or a slice — safe — is the address of its first element, the
      elements one after another as in a C array. The pointer does not keep the array alive, and
      points at nothing where it is empty.
+   - *(from 5.3)* A pointer in a field or in memory from C's heap holds nothing: the collector does
+     not follow it. `std.ffi`'s **`keepAlive<T>(value: T)`** — safe — holds what `value` holds up to
+     the call: nothing `value` refers to, directly or through what it holds, is collected before it.
+     It does no work at run time, and neither copies nor changes `value`; of a value that refers to
+     nothing it says nothing. It says nothing of how long a thing lives after it either.
 9. **C function pointers**: `extern "C" fn(int) -> int` is the type of a pointer to a C function,
    crossing as C's function pointer wherever C holds one — a parameter, a result, a field. Its
    parameters and result are what a C function's are (rules 1–5, `LYR-SEM0099`); it throws
