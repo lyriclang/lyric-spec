@@ -1,0 +1,12 @@
+//! run
+//! stdout:
+//! | 1m30s true
+//! since: 5.3.0
+// 12 §Time, rule 1: 'Duration.ofSeconds'.
+import std.io { println };
+import std.time { Duration };
+
+fn main(): void {
+    let span = Duration.ofSeconds(90);
+    println(f"{span} {span == Duration.ofMillis(90000)}");
+}
