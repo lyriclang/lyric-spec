@@ -1,0 +1,24 @@
+//! run
+//! stdout:
+//! | true
+//! since: 5.3.0
+// 10 §11 rule 2: a task of a pool waits until a thread has nothing else to run. One thread is held
+// by a task that never waits; what is given after it begins on the other, and ends the hold.
+import std.io { println };
+import std.sync { Atomic };
+import std.thread { Pool };
+import std.time { Duration, Monotonic };
+
+fn main(): void throws Error {
+    let pool = Pool.new(2);
+    let ran = Atomic<int>.new(0);
+    let held = pool.spawn(() => {
+        let begun = Monotonic.now();
+        while (ran.load() < 2 && begun.elapsed() < Duration.ofSeconds(20)) { }
+        return ran.load() == 2;
+    });
+    let _ = pool.spawn(() => { let _ = ran.addAndFetch(1); });
+    let _ = pool.spawn(() => { let _ = ran.addAndFetch(1); });
+    println(f"{try held.await()}");
+    try pool.close();
+}
