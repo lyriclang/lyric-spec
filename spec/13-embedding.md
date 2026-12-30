@@ -302,9 +302,10 @@
     `colorsEnabled()` is false, the standard input answering as before; with `terminal` all answer
     as the process's streams do. An instance without it writes as before.
 19. **Enums of the API that may grow** ([§18](18-stability.md)). The API in Lyric 5 marks
-    `Halt`, `StopReason`, `Value`, `Boundary`, `TypeFate`, `FieldFate` and `BindingFate`
-    `@NonExhaustive`: a host's `match` over one writes a `_`. `CallResult` is closed: a host
-    answers each end of a call.
+    `Halt`, `InstancePhase`, `StopReason`, `Value`, `Boundary`, `TypeFate`, `FieldFate` and
+    `BindingFate` `@NonExhaustive`: a host's `match` over one writes a `_`. `CallResult`, `Step`
+    and `OutputStream` are closed: a host answers each end of a call, and a script has two
+    streams.
 
 ## Scope
 
