@@ -352,6 +352,22 @@ own tests (`tests/Lyric5.Tests`, `TargetTests`).
    request (`enum E :: [Variants]`), both named in the prelude. A variant with a payload has no
    value without it: `Variants` on such an enum is `LYR-SEM0135` at the entry, the variant named.
    (`all`, not `variants`: inside the default the latter is the question itself.)
+12. **Names and identities** (from 5.3; design 09 RF1–RF3). **`qualifiedTypeName<T>()`** is
+   `T`'s name with every declared type written with its module's full name, in type arguments and
+   everywhere else the text names one — `std.collections.List<app.physics.Position>`. Two types
+   have two texts — a tuple's labels are not in it, being no part of its type
+   ([03](03-types.md)) —; `typeName` is short and two types may share one. **`typeId<T>()`** is a
+   **`TypeId`**, a struct of std.core with no field a program can name, conforming to
+   `Equatable`, `Hashable` and `Display`, which shows `qualifiedTypeName<T>()`. Two are equal
+   exactly where their types are one: an alias has its target's, each instance of a generic type
+   its own, and interfaces, arrays, tuples and function types have one as every type does. It
+   means something in the running program only; no number of it is to be had. It is a constant a
+   `comptime` site may compare.
+13. **`typeIdOf(value)`** is the `TypeId` of the value's type: where its static type is an
+   interface, the type of the value in it, asked at run time; otherwise the static type, in a
+   generic function each instance's. The argument is evaluated. A value whose static type is
+   written optional is refused (`LYR-SEM0246`). Nothing else of a value's type is to be had at
+   run time (R6): `is` and `match` remain the way to act on it.
 
 ## 5. Macros
 

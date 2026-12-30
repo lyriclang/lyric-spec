@@ -1,0 +1,27 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | Point app.main.Point
+//! | Point app.other.Point
+//! | false true true false
+//! | std.collections.List<app.main.Point> int
+// 11 §4 rule 12: a qualified name and an identity for each type, one for an alias and its target.
+import std.io { println };
+import std.meta { typeName, qualifiedTypeName, typeId };
+import std.collections { List };
+import app.other;
+
+struct Point {
+    x: int,
+}
+
+type Meters = int;
+
+fn main(): void {
+    println(f"{typeName<Point>()} {qualifiedTypeName<Point>()}");
+    println(f"{typeName<other.Point>()} {qualifiedTypeName<other.Point>()}");
+    let here = typeId<Point>();
+    let there = typeId<other.Point>();
+    println(f"{here == there} {here == typeId<Point>()} {typeId<Meters>() == typeId<int>()} {typeId<List<int>>() == typeId<List<uint>>()}");
+    println(f"{qualifiedTypeName<List<Point>>()} {typeId<Meters>()}");
+}
