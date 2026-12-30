@@ -1,0 +1,26 @@
+//! test
+//! since: 1.0.0
+//! exit: 2
+//! stderr-has: = help: did you mean 'health'?
+//! stderr-has: = help: did you mean 'println'?
+//! stderr-has: = help: did you mean 'push'?
+//! stderr-has: = help: write 'this.hp'
+// §16 rule 4: a name nothing declares and a member a type does not have carry a help with the name
+// meant.
+class Player {
+    var health: int = 3
+    var hp: int = 1
+    fn heal() {
+        hp = 2
+    }
+}
+let p = Player { }
+let xs = [1]
+printn(1)
+println(p.heath)
+xs.append(1)
+
+import std.test { Test }
+
+@Test
+fn runs() { }
