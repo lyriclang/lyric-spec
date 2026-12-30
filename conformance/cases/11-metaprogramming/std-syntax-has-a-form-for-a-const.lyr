@@ -1,0 +1,30 @@
+//! run
+//! stdout:
+//! | const n: int = 4;
+//! | n is a constant, int[n] names its length
+//! since: 5.3.0
+// 12 §Syntax rule 1: a local 'const' is 'Stmt.Const', and a length written as a name 'Type.ArrayOf'.
+import std.io { println };
+import std.syntax { parseStmts };
+
+fn constant(): string {
+    let stmts = parseStmts("const n: int = 4;");
+    match (stmts[0]) {
+        .Const(_, _, _, _) => { return stmts[0].toSource(); }
+        _ => { return "no constant"; }
+    }
+}
+
+fn length(): string {
+    match (parseStmts("const n: int = 4; var a: int[n] = [0] * 4;")[1]) {
+        .Let(_, _, .ArrayOf(_, length, _), _, _, _) => {
+            return f"n is a constant, int[{length.value.toSource()}] names its length";
+        }
+        _ => { return "no length"; }
+    }
+}
+
+fn main(): void {
+    println(comptime constant());
+    println(comptime length());
+}
