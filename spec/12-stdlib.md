@@ -1711,3 +1711,39 @@ write, as enums and structs a `comptime` function reads, builds and writes back.
 6. **The tree lives at compile time.** The functions of `std.syntax` that read and write source
    run inside `comptime` only; a call the program would make at run time is refused
    (`LYR-CG0002`), as the world is refused at compile time ([11 §2](11-metaprogramming.md) rule 3).
+
+## The collector
+
+**`std.gc`** (since 5.3.0; design 01 GC1–GC2, 10) shows a program the garbage collector's numbers
+and bounds its heap. Nothing of it is needed to run a program.
+
+1. **`gc.stats()`** gives a `GcStats` of the numbers counted since the start of the program:
+   `collections`, `youngCollections` and `fullCollections`; `pauses` with `total`, `max`,
+   `median` and `p99`, each a `Duration`; `heapBytes`, what the collector holds from the operating
+   system, and `liveBytes`, what of it is in use. The numbers of one call belong together:
+   `collections` is the sum of the young and the full ones. `total` and `max` are exact, `median`
+   and `p99` approximations. The call starts no collection. A collector without generations counts
+   no young collections.
+2. **`gc.collect()`** collects the whole heap. An object nothing refers to need not be freed by
+   it: a collector may take a word of a stack for a reference.
+3. **`gc.setHeapLimit(bytes)`** keeps the collector's heap below `bytes`; 0 takes the limit away,
+   and a program starts with none. A negative `bytes` panics. The limit counts from the call on:
+   the call does not fail where the heap already holds more; from then on memory that does not fit
+   below the limit is given only where a full collection makes room for it, and else the program
+   ends with a panic (`LYR-RT0005`). A collector that cannot give up what it holds may also use
+   the free room it holds above the limit. Only the collector's heap counts: not the stacks of tasks, not memory a
+   program manages itself, not memory of C code.
+
+4. **`Weak<T>`** (design 01 GC3, GC4) refers to an object of a class without keeping it:
+   `Weak<T>.new(object)` makes one and `get()` gives `?T`, the object while something else refers
+   to it and `null` once it has been freed. Another `T` than a class is refused (`LYR-CT0008`).
+   Nothing is called when the object dies, and when it dies is the collector's choice: rule 2
+   holds. `get()` may be called from any thread.
+
+**Objects nothing closed** (since 5.3.0; design 01 GC5). Where the collector frees an object of a
+`Closeable` class whose `close()` was never entered, a program of the debug profile says so on the
+error stream, at some collection after the object died, with the type's name and, for several of
+one type, their number. A `close()` that threw counts. Nothing is said for an object still alive
+when the program ends, and a release build says nothing. A type of the library that has given up
+what it holds by itself is not said, and neither is what the library opens for itself and gives a
+program no way to close, as the connections of the HTTP client.

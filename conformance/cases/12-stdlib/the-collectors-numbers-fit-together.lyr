@@ -1,0 +1,21 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | true
+//! | true
+//! | true
+//! | true
+// 12 §The collector, rules 1 and 2: asking collects nothing, a collection asked for is counted as
+// a full one, and the counts of one call add up.
+import std.io { println };
+import std.gc;
+
+fn main(): void {
+    let first = gc.stats();
+    println(f"{gc.stats().collections == first.collections}");
+    gc.collect();
+    let after = gc.stats();
+    println(f"{after.fullCollections > first.fullCollections}");
+    println(f"{after.collections == after.youngCollections + after.fullCollections}");
+    println(f"{after.pauses.total >= after.pauses.max && after.heapBytes >= after.liveBytes}");
+}
