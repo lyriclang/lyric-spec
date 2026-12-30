@@ -361,6 +361,7 @@ The checker's: types, interfaces, errors, patterns, and the warnings.
 | LYR-SEM0243 | E | [11-metaprogramming](11-metaprogramming.md) | a constant without a value | A `const` has no initializer. |
 | LYR-SEM0244 | E | [03-types](03-types.md) | a length that is no constant number | The length in 'T[N]' is a number or a 'const' whose value is a positive number. |
 | LYR-SEM0245 | E | [03-types](03-types.md) | a value parameter used wrongly | A value parameter takes a value and a type parameter a type. |
+| LYR-SEM0249 | E | [11-metaprogramming](11-metaprogramming.md) | 'typeIdOf' of a value that may be none | `typeIdOf` asks for the type of a value, and its argument is an optional. |
 
 ## A.5 MAC — Macros
 

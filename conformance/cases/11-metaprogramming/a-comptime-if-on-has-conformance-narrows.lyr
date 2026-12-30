@@ -1,0 +1,29 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | nn ?
+//! | n ?
+// 11 §4: in the branch 'comptime if (hasConformance<F, I>())' guards, 'F :: I' holds.
+import std.io { println };
+import std.meta { hasConformance };
+
+interface Named { fn name(): string; }
+class N :: Named { fn name(): string { return "n"; } }
+
+fn say<F>(v: F): string {
+    comptime if (hasConformance<F, Named>()) {
+        let n: Named = v;
+        return v.name() + n.name();
+    } else {
+        return "?";
+    }
+}
+
+fn sayIf<F>(v: F): string {
+    return comptime if (hasConformance<F, Named>()) v.name() else "?";
+}
+
+fn main(): void {
+    println(say(N {}) + " " + say(1));
+    println(sayIf(N {}) + " " + sayIf("s"));
+}

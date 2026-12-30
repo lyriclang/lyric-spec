@@ -1,0 +1,43 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | true false true false
+//! | yes no T other
+//! | true false true
+// 05 §9 rules 1, 3: against a type parameter an interface bounds, each instance tests its type.
+import std.io { println };
+import std.core { Any };
+
+class C {}
+struct P { x: int, }
+
+interface Named { fn name(): string; }
+class N :: Named { fn name(): string { return "n"; } }
+interface Loud { fn shout(): string; }
+extend<T :: [Named]> T :: [Loud] { fn shout(): string { return this.name(); } }
+
+fn holds<T :: [Any]>(a: Any): bool { return a is T; }
+
+fn narrowed<T :: [Any]>(a: Any): string {
+    if (a is T) {
+        let _: T = a;
+        return "yes";
+    }
+    return "no";
+}
+
+fn arm<T :: [Any]>(a: Any): string {
+    return match (a) { _: T => "T", _ => "other" };
+}
+
+fn loud<T :: [Loud]>(a: Named): bool { return a is T; }
+
+fn main(): void {
+    let c: Any = C {};
+    let p: Any = P { x = 1 };
+    let i: Any = 1;
+    println(f"{holds<C>(c)} {holds<C>(p)} {holds<int>(i)} {holds<int8>(i)}");
+    println(f"{narrowed<P>(p)} {narrowed<P>(c)} {arm<int>(i)} {arm<string>(i)}");
+    let n: Named = N {};
+    println(f"{loud<Loud>(n)} {holds<P>(c)} {holds<N>(N {})}");
+}

@@ -1,0 +1,11 @@
+//! check
+//! error: LYR-SEM0028
+//! since: 5.3.0
+// 05 §9 rule 1: 'T :: [Any]' is what an 'Any' can hold, and an array is none.
+import std.core { Any };
+
+fn take<T :: [Any]>(x: T): void {}
+
+fn main(): void {
+    take([1, 2]);
+}
