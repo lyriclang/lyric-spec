@@ -189,8 +189,9 @@ programs; it does not change them.
    the program's meaning as it was; one that needs a reader is a guess, or a remedy among others. The
    text form draws the line as the change would leave it (§1); the JSON form carries the change (§4 rule 3).
 2. **`lyric fix [<file.lyr>]`** makes the safe changes of the findings in the package's own files —
-   under its `src/`; a file alone, its own — and none in a dependency's or in `std`. A pass checks the
-   program as `build` does, without building it, and makes in each file the changes that do not overlap
+   under its `src/` and its `tests/`; a file alone, its own — and none in a dependency's or in `std`. A pass
+   checks the program as `build` does — a package with tests as `test` does, its `tests/` beside `src/` —
+   without building it, and makes in each file the changes that do not overlap
    one before them, in source order; the next pass checks the changed text, until a pass finds nothing to
    change. Then it says what stays — the findings without a safe change, each change that needs a reader
    among them —, and exits 1 where an error stays, else 0. A second `fix` changes nothing.
