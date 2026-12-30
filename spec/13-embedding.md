@@ -70,6 +70,10 @@
    its **implementation** by name; a script that imports a module whose functions lack one does not
    load. What an implementation cannot do, or a value of another type than its function declares,
    is a panic of the script (`LYS-RT0900`); the instance takes calls after it as after any panic.
+   **A panic in the implementation itself** — a fault of the host's code in Lyric 5, not of the
+   VM — is a panic of the task that called the function (`LYS-RT0902`), its message naming the
+   function and the panic, its frames the script's from the call; what becomes of the other
+   tasks and of the instance is as after any panic in that task.
    A host of Lyric 5's may write such a module as the static methods of a struct marked
    `@ScriptApi("<name>")`: their declarations — with `@Requires` where a method carries it —
    are the module, and each method is its function's implementation; an error it throws is the
