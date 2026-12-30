@@ -1,0 +1,37 @@
+//! run
+//! stdout:
+//! | 1 one -1 -
+//! | 2 3 bo -
+//! | 5 -1
+//! since: 5.3.0
+// 03 §3.3 rule 4: '?.0' reads an element of the tuple an optional holds, and is null where it holds
+// none; an element that is optional itself gives no second level, and chains flatten as through a
+// field. '?.0' is a member, not the start of a number (02 §7 rule 9).
+import std.io { println };
+
+class Person {
+    name: string,
+}
+
+fn find(found: bool): ?(int, string) {
+    if (found) {
+        return (1, "one");
+    }
+    return null;
+}
+
+fn main(): void {
+    let some = find(true);
+    let none = find(false);
+    let number: ?int = some?.0;
+    println(f"{number ?? -1} {some?.1 ?? "-"} {none?.0 ?? -1} {none?.1 ?? "-"}");
+
+    let nested: ?((int, int), ?Person) = ((2, 3), Person { name = "bo" });
+    let empty: ?((int, int), ?Person) = null;
+    let first: ?int = nested?.0?.0;
+    println(f"{first ?? -1} {nested?.0?.1 ?? -1} {nested?.1?.name ?? "-"} {empty?.1?.name ?? "-"}");
+
+    let held: ?(?int, int) = (null, 5);
+    let through: ?int = held?.0;
+    println(f"{held?.1 ?? -1} {through ?? -1}");
+}

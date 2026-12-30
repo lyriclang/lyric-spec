@@ -306,7 +306,7 @@ Postfix         = Primary { PostfixOp } .
 PostfixOp       = '.' ( IDENTIFIER | INT_LITERAL | FLOAT_LITERAL )
                 | '.' '[' Expr ']' [ InitBody ]
                 | '.' '[' Expr ',' Expr ']'
-                | '?.' IDENTIFIER
+                | '?.' ( IDENTIFIER | INT_LITERAL | FLOAT_LITERAL )
                 | '[' IndexElement ']'
                 | [ TypeArgs ] '(' [ Args ] ')'
                 | '++' | '--' | '!'
@@ -442,8 +442,8 @@ tokens, never by meaning. In order of how often a program meets them:
    what follows — `try !done()`.
 8. **`!` after a name** before `(` or `{`, written against the name, is a macro's site; anywhere
    else it unwraps: `x! in xs`, `x!.f()`.
-9. **`.` and a digit**: `t.0` is a tuple's element, `t.0.1` two of them; `3.show()` calls on `3`;
-   `1..3` is a range.
+9. **`.` and a digit**: `t.0` is a tuple's element, `t.0.1` two of them; `?.` reads alike,
+   `t?.0` and `t?.0.1` (since 5.3); `3.show()` calls on `3`; `1..3` is a range.
 
 ## 8. The check
 
