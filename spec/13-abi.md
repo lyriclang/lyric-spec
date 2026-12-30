@@ -321,7 +321,7 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
      object of a class, a `string`, an array, a view, a Lyric function, an interface value or a
      coroutine is refused (`LYR-SEM0099`), in a generic function at the instance. What is written
      is read back whole, and its layout is the implementation's: C's for a `@Layout(C)` struct,
-     and what C reads behind a pointer is asked where the pointer is handed to it (rule 14).
+     and what C reads behind a pointer is warned of where the pointer is handed to it (rule 14).
    - `offset(n)` is the address `n` values of `T` further — before it for a negative `n`;
      `cast<U>()` the same address as a `Ptr<U>`; `Ptr.of(&v)` returns the `Ptr<T>` to a place `v`,
      and `Ptr.fromAddress(addr)` constructs a pointer from a raw `uint`.
@@ -398,14 +398,15 @@ The pointer types are `std.ffi`'s; `@Layout` is a compiler instruction of the pr
     Wherever rules 1 to 13 say `Ptr<T>`, a `*mut T` stands as it is and a `*T` where only reading
     is asked: both are fields of a `@Layout(C)` struct, parameters and results of C functions, and
     a library's header writes a `*T` as `const`.
-    - *(from 5.3)* A pointer crosses into C only where C may read what it points at: a pointee
-      that is what a field of a `@Layout(C)` struct may be (rule 4), an enum with `@Layout`, an
-      `@Layout(C)` interface, a type without content, or `void`. A pointer at any other type — a
-      struct without `@Layout(C)`, a tuple, an optional that is no pointer's, a pointer to such a
-      pointer — is refused wherever C would take or hand it: a parameter, a result, a variadic
-      argument, a field of a `@Layout(C)` struct, a C function's type and a library's export
-      (`LYR-SEM0099`). Lyric reads and writes it all the same (rule 8). The standard library's own
-      C functions are the runtime's and are not asked.
+    - *(from 5.3)* A pointer that crosses into C — a parameter, a result, a variadic argument, a
+      field of a `@Layout(C)` struct, a C function's type, a library's export — should point at what
+      C holds: what a field of a `@Layout(C)` struct may be (rule 4), an enum with `@Layout`, an
+      `@Layout(C)` interface, a type without content, a struct without a field, or `void`. A pointer
+      at any other type — a struct without `@Layout(C)` that has a field, a tuple, an optional that
+      is no pointer's, a pointer to such a pointer — is taken in edition 5 and warned of by the lint
+      `deprecated-edition` (`LYR-SEM0214`); a later edition refuses it. The standard library's own C
+      functions are the runtime's and are not asked. Lyric reads and writes such a value all the
+      same (rule 8).
     - A `*mut T` stands where a `*T` is expected, and any pointer where a `*void` is — a `*T` only
       there, not where a `*mut void` is, so that nothing gains the right to write. The same holds
       of their optionals. No other pointer type stands for another (`LYR-SEM0001`).

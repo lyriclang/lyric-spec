@@ -1,0 +1,25 @@
+//! check
+//! clean: deprecated-edition
+//! since: 5.3.0
+// 13 §3 rule 14: a pointer at a @Layout(C) struct, at a struct without a field, at a type without
+// content or at void crosses in silence.
+@Layout(C)
+struct Pair { a: uint8, b: uint16 }
+
+struct Window {}
+
+extern "C" {
+    type Handle;
+    fn sum(p: *mut Pair): int;
+    fn window(): ?*Window;
+    fn close(h: *mut Handle, data: *void): void;
+}
+
+pub fn use(p: *mut Pair, h: *mut Handle, data: *void): void {
+    let _ = sum(p);
+    let _ = window();
+    close(h, data);
+}
+
+fn main(): void {
+}
