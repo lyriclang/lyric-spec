@@ -1,0 +1,108 @@
+//! run
+//! stdout:
+//! | written: absent null 5
+//! | written match: absent null 5
+//! | if-let: absent null 5
+//! | while-let: absent null 5
+//! | match: absent null 5
+//! | coalesce: 9 null 5
+//! | field: absent null 5
+//! | call: absent null 5
+//! | flat: 1 null null
+//! since: 5.3.0
+// 03 §3.1 rule 1, §3.2 rules 3 and 5, §3.3: at 'T = ?int' a '?T' is a '??int', and what takes a
+// level off it gives a '?int' - a binding, a narrowing, '??'. A member of type 'T' behind '?.' is a
+// '?T', so "no receiver" and "a null in it" stay apart; written as a '?int' it flattens. Over a
+// written '??int' a name takes the same one level, and 'null' is the outer level's pattern.
+import std.io { println };
+
+fn show(v: ?int): string {
+    if (v == null) { return "null"; }
+    return f"{v}";
+}
+
+fn written(x: ??int): string {
+    if (let v = x) { return show(v); }
+    return "absent";
+}
+
+fn writtenMatch(x: ??int): string {
+    return match (x) {
+        null => "absent",
+        v => show(v),
+    };
+}
+
+fn iflet<T>(x: ?T, s: fn(T) -> string): string {
+    if (let v = x) { return s(v); }
+    return "absent";
+}
+
+fn whilelet<T>(x: ?T, s: fn(T) -> string): string {
+    var at: ?T = x;
+    var out = "absent";
+    while (let v = at) {
+        out = s(v);
+        at = null;
+    }
+    return out;
+}
+
+fn matched<T>(x: ?T, s: fn(T) -> string): string {
+    return match (x) {
+        null => "absent",
+        v => s(v),
+    };
+}
+
+fn coalesced<T>(x: ?T, d: T, s: fn(T) -> string): string {
+    return s(x ?? d);
+}
+
+struct Holder<T> {
+    v: T,
+    fn get(): T { return this.v; }
+}
+
+fn field<T>(b: ?Holder<T>, s: fn(T) -> string): string {
+    let got: ?T = b?.v;
+    if (got == null) { return "absent"; }
+    return s(got);
+}
+
+fn call<T>(b: ?Holder<T>, s: fn(T) -> string): string {
+    let got: ?T = b?.get();
+    if (got == null) { return "absent"; }
+    return s(got);
+}
+
+fn three(name: string, a: string, b: string, c: string): void {
+    println(f"{name}: {a} {b} {c}");
+}
+
+fn main(): void {
+    let none: ?int = null;
+    let five: ?int = 5;
+    let nine: ?int = 9;
+    let absent: ??int = null;
+    let empty: ??int = none;
+    let full: ??int = five;
+    let s = (v: ?int) => show(v);
+
+    three("written", written(absent), written(empty), written(full));
+    three("written match", writtenMatch(absent), writtenMatch(empty), writtenMatch(full));
+    three("if-let", iflet<?int>(absent, s), iflet<?int>(empty, s), iflet<?int>(full, s));
+    three("while-let", whilelet<?int>(absent, s), whilelet<?int>(empty, s), whilelet<?int>(full, s));
+    three("match", matched<?int>(absent, s), matched<?int>(empty, s), matched<?int>(full, s));
+    three("coalesce", coalesced<?int>(absent, nine, s), coalesced<?int>(empty, nine, s), coalesced<?int>(full, nine, s));
+
+    let noBox: ?Holder<?int> = null;
+    let emptyBox: ?Holder<?int> = Holder<?int> { v = none };
+    let fullBox: ?Holder<?int> = Holder<?int> { v = five };
+    three("field", field<?int>(noBox, s), field<?int>(emptyBox, s), field<?int>(fullBox, s));
+    three("call", call<?int>(noBox, s), call<?int>(emptyBox, s), call<?int>(fullBox, s));
+
+    let h: ?Holder<int> = Holder<int> { v = 1 };
+    let no: ?Holder<int> = null;
+    three("flat", show(h?.v), show(no?.v), show(emptyBox?.v));
+}

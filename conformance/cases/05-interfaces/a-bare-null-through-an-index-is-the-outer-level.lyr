@@ -1,0 +1,45 @@
+//! run
+//! stdout:
+//! | value value
+//! | value null
+//! | absent
+//! since: 5.3.0
+// 05 §12 rule 9, 03 §3.1 rule 2: what 'x[k] = v' writes is the index's 'Output'. Where that is
+// '??int', the bare 'null' is the outer level, and a '?int' is wrapped, 'null' in it or not.
+import std.io { println };
+
+class Slot<V> :: [IndexSet<int>] {
+    type Output = ?V;
+    var held: ?V = null,
+
+    fn index(k: int): ?V {
+        return this.held;
+    }
+
+    mut fn setIndex(k: int, v: ?V): void {
+        this.held = v;
+    }
+}
+
+fn say(x: ??int): string {
+    if (let inner = x) {
+        return if (inner == null) "null" else "value";
+    }
+    return "absent";
+}
+
+fn main(): void {
+    let slot = Slot<?int> { };
+    let none: ?int = null;
+    let five: ?int = 5;
+    slot[0] = 3;
+    let literal = say(slot[0]);
+    slot[0] = five;
+    println(f"{literal} {say(slot[0])}");
+    slot[0] = 3;
+    let kept = say(slot[0]);
+    slot[0] = none;
+    println(f"{kept} {say(slot[0])}");
+    slot[0] = null;
+    println(say(slot[0]));
+}
