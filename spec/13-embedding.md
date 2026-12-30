@@ -295,8 +295,9 @@
     no copy kept; a write of nothing is none, and a `flush` reaches it as nothing. It runs on the
     thread that runs the call, during `init`, a call or a reload's top level, and must not call the
     instance (`InstanceMisuse`, as a function of the host's within a call). What it throws is the
-    script's panic (`LYS-RT0900`), the instance taking calls after it as after any panic; it stays
-    over a reload. A program the script starts with its output inherited writes to the **process's**
+    script's panic (`LYS-RT0900`), the instance taking calls after it as after any panic, and a
+    panic of the function itself is one as of a function of the host's (rule 5, `LYS-RT0902`); it
+    stays over a reload. A program the script starts with its output inherited writes to the **process's**
     streams all the same. With it, and no `terminal` given, the standard output and error are no
     terminal to the script: `isTerminal` is false for both, `size()` is `null` and
     `colorsEnabled()` is false, the standard input answering as before; with `terminal` all answer
