@@ -346,7 +346,8 @@ A value or nothing ([03 T4](https://github.com/lyriclang/lyric/blob/main/design/
    type is itself an optional, it is that type — `a?.b?.c` can be absent in one way only and
    is a `?C`, not a `??C`. `a?.f(args)` calls the method under the same rule and evaluates the
    arguments only when `a` holds a value. `a?.f` without a call is the closure bound to that
-   value ([§8.4](#84-functions-and-methods-as-values)), so a `?fn(…)`.
+   value ([§8.4](#84-functions-and-methods-as-values)), so a `?fn(…)`. **`a?.0`** reads an element
+   of the tuple `a` holds under the same rule, by position as it is read by a label (since 5.3).
 5. Nothing is assigned through `?.`: `a?.f = v` is refused (`LYR-SEM0019`). Narrow first.
 
 ### 3.4 Equality and hashing
@@ -568,7 +569,7 @@ Positional elements in one value
    copied like a struct ([§2.1](#21-values-and-references)); it has no identity. `(1, "a")`
    builds one. Its elements are not written; the tuple is replaced whole.
 2. `t.0`, `t.1`, … read the elements by position; a position the tuple does not have is refused
-   (`LYR-SEM0012`).
+   (`LYR-SEM0012`). On an optional tuple `t?.0` reads it (§3.3 rule 4).
 3. A written type may **label** its elements: `(x: int, y: int)`, and `p.x` reads `p.0`. A
    label is a name for the reader and no part of the type: `(x: int, y: int)` and `(int, int)`
    are **one type**, a value of either stands where the other is expected, and the label is
