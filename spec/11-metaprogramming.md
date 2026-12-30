@@ -352,6 +352,12 @@ own tests (`tests/Lyric5.Tests`, `TargetTests`).
    request (`enum E :: [Variants]`), both named in the prelude. A variant with a payload has no
    value without it: `Variants` on such an enum is `LYR-SEM0135` at the entry, the variant named.
    (`all`, not `variants`: inside the default the latter is the question itself.)
+12. **`comptime if (hasConformance<F, I>())`** narrows (since 5.3.0): where `F` is a type
+    parameter, `F :: I` holds in the branch the question guards, as if the constraint were written
+    at `F` — the members of `I` are there on a value of `F`, and the value passes as an `I`. It
+    holds in that branch alone, not in `else` and not after the `if`; in the expression form, in
+    the first arm. The condition is the question itself: one combined with another, negated or
+    held in a binding narrows nothing.
 
 ## 5. Macros
 

@@ -297,6 +297,10 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    a string's view: `let a: Any = 5;`. It is the ordinary transition of §2, a copy into a box
    for a struct, an enum or a built-in's value. Nothing converts to `Any` unasked: only a
    position whose type is `Any` takes a value that way. `Any[]` is the heterogeneous array.
+   A constraint `T :: [Any]` is satisfied by the same types — every struct, class, enum and
+   built-in type, nothing declared — and a `T` under it becomes an `Any` where one is wanted
+   (since 5.3.0). An array, a tuple, an optional, a function type and an interface type do not
+   satisfy it, unless a block declares it (`LYR-SEM0028`).
 2. **`x is T`** (03 T11) asks an interface value what it holds and answers a `bool`: for a
    struct, a class, an enum or a built-in type `T`, whether the value is one — a comparison of the descriptor
    the value's table begins with, a built-in's box having one of its own. For a built-in type the
@@ -310,10 +314,16 @@ their blanket under [§13](#13-generic-extends) rule 9. What is not written here
    and does not chain.
 3. The operand's static type is an **interface**. On a known type (`c is Circle` with
    `c: Circle`), on an optional (`?Shape`: test for `null` first), against a type parameter
-   (`s is T`, O2: a dynamic test takes `Any`) and against a type no interface value holds —
+   no interface bounds (`s is T` in `f<T>`, O2; the message suggests `T :: [Any]`) and against a
+   type no interface value holds —
    `void`, an array, a tuple, an optional, a function type: `d is int[]` — the test is refused
    (`LYR-SEM0131`); against a constraint-only interface it is refused as a value of it is
    (`LYR-SEM0126`).
+   Against a type parameter **an interface bounds** — `T :: [Any]` or narrower — the test is
+   allowed (since 5.3.0), in `is`, in a type pattern and in a type set alike: the generic body is
+   checked once, and each instance tests its own type, as rule 2 and the narrowing of rule 4
+   say. Where `T` is an interface at an instance, the test asks whether the value's type conforms
+   to it.
 4. **Narrowing.** In the branch `x is T` guards, the name `x` **is a `T`** — the smart cast,
    the mechanism of the null test ([03 §3.2](03-types.md#32-tests-and-narrowing)):
    `if (s is Circle) { s.r }`, `s is Circle && s.r > 0`. The branch's end ends it, as an
