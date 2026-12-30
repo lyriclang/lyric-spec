@@ -1,0 +1,11 @@
+//! run
+//! since: 5.3.0
+//! panic: LYR-RT0002
+// 12 §Vectors, rule 3: an element that does not fit panics as the scalar does.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    let v = Vec<int8, 4>.from([1 as int8, 2 as int8, 127 as int8, 3 as int8]) + 1 as int8;
+    println(f"{v.sum()}");
+}

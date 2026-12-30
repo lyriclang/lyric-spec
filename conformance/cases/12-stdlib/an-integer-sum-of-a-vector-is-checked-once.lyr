@@ -1,0 +1,13 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | 127 -128
+// 12 §Vectors, rule 7: the sum of integers is the exact sum, checked against the type once.
+import std.io { println };
+import std.simd { Vec };
+
+fn main(): void {
+    let up = Vec<int8, 4>.from([127 as int8, 1 as int8, -1 as int8, 0 as int8]);
+    let down = Vec<int8, 4>.from([int8.min, -1 as int8, 1 as int8, 0 as int8]);
+    println(f"{up.sum()} {down.sum()}");
+}

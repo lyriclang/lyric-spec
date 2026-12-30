@@ -1,0 +1,56 @@
+//! run
+//! stdout:
+//! | caller defer on caller, 1
+//! | caught
+//! | inner c
+//! | outer b
+//! | caller a
+//! | caught
+//! since: 5.2.0
+// 06 §5.2, §5.4, 03 §8.5: an error that leaves through bodies set in place runs each scope's
+// defers as the code that registered them: on the `this` of its own function, not on that of the
+// inline method the throw stands in or passes through.
+import std.io { println };
+
+class Stop :: [Error] { fn message(): string { return "stop"; } }
+
+fn stop(): void throws Stop { throw Stop { }; }
+
+class Box {
+    name: string,
+    count: int,
+
+    inline fn fail(): void throws Stop { try stop(); }
+
+    fn run(other: Box): void throws Stop {
+        let count = this.count;
+        defer println(f"caller defer on {this.name}, {count}");
+        try other.fail();
+    }
+}
+
+class Tag {
+    name: string,
+
+    inline fn outer<E :: [Error]>(body: fn() -> void throws E): void throws E {
+        defer println(f"outer {this.name}");
+        try body();
+    }
+
+    inline fn inner<E :: [Error]>(body: fn() -> void throws E): void throws E {
+        defer println(f"inner {this.name}");
+        try body();
+    }
+
+    fn run(b: Tag, c: Tag): void throws Stop {
+        defer println(f"caller {this.name}");
+        try b.outer(() => { try c.inner(() => { try stop(); }); });
+    }
+}
+
+fn main(): void {
+    let caller = Box { name = "caller", count = 1 };
+    try { caller.run(Box { name = "other", count = 2 }); } catch (_) { println("caught"); }
+    let a = Tag { name = "a" };
+    try { a.run(Tag { name = "b" }, Tag { name = "c" }); } catch (_) { println("caught"); }
+}

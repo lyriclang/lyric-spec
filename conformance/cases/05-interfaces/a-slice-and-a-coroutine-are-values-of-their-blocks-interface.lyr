@@ -1,0 +1,42 @@
+//! run
+//! stdout:
+//! | slice slice [1, 2, 3]
+//! | coroutine coroutine coroutine
+//! since: 5.3.0
+// 05 §13 rule 6: a value of an interface is made from a shape in a box — from a view through the
+// block on 'Slice<T>' (std.core's 'Debug' among them), from a coroutine through the block on
+// 'Coroutine<Y, R>', in an assignment and for an argument.
+import std.io { println };
+
+interface Named { fn name(): string; }
+
+extend<T> Slice<T> :: Named {
+    fn name(): string { return "slice"; }
+}
+
+extend<Y, R> Coroutine<Y, R> :: Named {
+    fn name(): string { return "coroutine"; }
+}
+
+fn count(): Coroutine<int> {
+    yield 1;
+}
+
+fn word(): Coroutine<string, int> {
+    yield "a";
+    return 7;
+}
+
+fn nameOf(n: Named): string { return n.name(); }
+
+fn main(): int {
+    let view: Slice<int> = [1, 2, 3];
+    let v: Named = view;
+    let d: Debug = view;
+    println(f"{v.name()} {nameOf(view)} {d.debug()}");
+
+    let c: Named = count();
+    let many: Named[] = [word()];
+    println(f"{c.name()} {nameOf(count())} {many[0].name()}");
+    return 0;
+}
