@@ -34,6 +34,9 @@
    A function of the standard library names its file too, the prelude's and those of the names
    the prelude gives among them: `at Map.nextLive<string, int> (std/collections.lyrs:<n>)`,
    `at __listSlice<int> (std/prelude.lyrs:<n>)`.
+   **A long trace is cut to its two ends.** Of more than 100 frames the trace form keeps the 50
+   innermost and the 50 outermost, and between them one line `    … <n> more frames` — `frame`
+   where `<n>` is 1.
    A clause's binding tells of it: `e.backtrace()` is a `?Backtrace` of the prelude whose
    `show()` is that text. It is asked of the binding itself, in its clause; an error passed on,
    stored or captured by a lambda is a value like any other and has none (`LYS-SEM0012`), and

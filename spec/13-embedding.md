@@ -43,7 +43,8 @@
    left every frame, with its type's name, message, causes and frames; a **panic**, with its
    code, message and frames — the frames of either as text, in the trace form of
    [06 rule 3](06-errors.md), and as values of the same frames: function, file and line, the
-   innermost first, the file of the entry's the name its source was loaded under —;
+   innermost first, the file of the entry's the name its source was loaded under; of a long trace
+   the values are those the text keeps, and `omitted` says how many it left out —;
    **suspended** by the budget; **aborted**; **stale**; or the script's
    **exit** with its code. Which functions a host may call, with their types, travels with the
    bytecode.
