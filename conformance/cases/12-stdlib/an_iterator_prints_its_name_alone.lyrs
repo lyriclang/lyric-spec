@@ -1,0 +1,18 @@
+//! run
+//! stdout:
+//! | SplitIter { … }
+//! | [SplitIter { … }]
+//! | CharsIter { … }
+//! | Mine { at = 0 }
+//! since: 1.0.0
+// §12: an iterator of the standard library's prints its name and nothing of its state; a program's own
+// prints as any value does.
+class Mine :: Iterator {
+    type Item = int
+    var at: int = 0
+    mut fn next(): ?int = null
+}
+println("a,b".split(","))
+println(["a,b".split(",")])
+println("ab".chars())
+println(Mine {})

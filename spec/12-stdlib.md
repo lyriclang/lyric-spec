@@ -596,7 +596,8 @@
     place and answers nothing, where a range's, a set's and a deque's answers a list. On an iterator the adapters stay lazy, and a type of
     the program that is an `Iterable` reaches them through `iter()`. A map's `entries()`,
     `keys()` and `values()` are iterators. Lyric 5 has the adapters on iterators alone, and its
-    range is its own iterator; in Script `(0..n).map(f)` is a list.
+    range is its own iterator; in Script `(0..n).map(f)` is a list. The Debug form of an
+    iterator of the standard library's is its name alone, `SplitIter { … }`: nothing of its state.
 38. **`sortedByKey` and `words`** ([15 C6](https://github.com/lyriclang/lyric-script/blob/main/design/v1/spec/15-script-charakter.md)). `sortedByKey<K :: [TotalOrder]>(key)`, on
     an iterator and on the collections of rule 37, gives a new list in the order of the keys,
     stable; `sortedBy` stays Lyric 5's, with a comparison. `s.words()` iterates the pieces of a
