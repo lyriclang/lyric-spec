@@ -1,0 +1,23 @@
+//! run
+//! since: 5.3.0
+//! stdout:
+//! | n??
+// 11 §4: the bound a guard adds is one of its branch; a call written there asks only what the
+// called function declares, the function itself included.
+import std.io { println };
+import std.meta { hasConformance };
+
+interface Named { fn name(): string; }
+class N :: Named { fn name(): string { return "n"; } }
+
+fn say<F>(v: F): string {
+    comptime if (hasConformance<F, Named>()) {
+        return v.name() + say(1) + say(true);
+    } else {
+        return "?";
+    }
+}
+
+fn main(): void {
+    println(say(N {}));
+}
