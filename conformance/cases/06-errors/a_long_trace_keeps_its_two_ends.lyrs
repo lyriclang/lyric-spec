@@ -16,5 +16,9 @@ try {
 } catch (e) {
     let text = e.backtrace()?.show() ?? ""
     println(text.contains("    … 100 more frames\n"))
-    println(text.split("\n").length() == 101)
+    var lines = 0
+    for (_ in text.split("\n")) {
+        lines += 1
+    }
+    println(lines == 101)
 }
