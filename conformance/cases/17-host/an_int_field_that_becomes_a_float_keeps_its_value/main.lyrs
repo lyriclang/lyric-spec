@@ -1,0 +1,20 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 3
+//! | 3.0 0.5
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | carried: box
+//! | converted: Box.size
+//! | rebuilt: Box
+//! | lost: Box.weight: it is new
+//! since: 1.0.0
+// §17 rule 10 item 2: a field that was an `int` and is a `float` keeps its number, without a default
+class Box {
+    var size: int,
+}
+
+var box = Box { size = 3 }
+println(f"{box.size}")

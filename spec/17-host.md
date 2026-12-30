@@ -155,8 +155,10 @@
       immutable, so what it holds is derived from the source.
    3. **Statements.** The top-level statements of the new version run again, in order, and see the
       carried values: a registration of the script with its host renews itself.
-   4. **Reset.** A `var` whose type changed starts over: its initializer runs, as for a new `var` — or
-      a hook gives its value (rule 11).
+   4. **Converted, or reset.** A `var` that was an `int` and is a `float` keeps its value as the
+      `float` of that number, and its initializer does not run: it is **converted**. No other change
+      of type keeps a value: a `var` whose type changed in any other way starts over, its initializer
+      running as for a new `var`. A hook that takes the old type comes before both (rule 11).
    5. **One declaration.** The names a declaration binds together, `var (a, b) = …`, are carried
       together or not at all: where one is not carried, the others are recomputed — the
       declaration's initializer runs again for all.
@@ -175,8 +177,10 @@
        same variants in the same order, is as it was. Its objects are carried as they are.
     2. **Rebuilt in place.** A class, struct or variant whose fields changed is **rebuilt**: each of
        its objects is the same object — every reference to it still reaches it — with the new
-       version's fields. A field of the same name and type keeps its value, wherever it moved; a
-       field the new version adds, or whose type it changes, gets its **default**, the expression the
+       version's fields. A field of the same name and type keeps its value, wherever it moved, and a
+       field that was an `int` and is a `float` keeps it as the `float` of that number, **converted**,
+       with or without a default. A field the new version adds, or whose type it changes otherwise,
+       gets its **default**, the expression the
        new declaration gives it, run once for each object, so that a default that makes a list gives
        each its own; a field it no longer has is dropped. A struct is always an object of its own.
     3. **A default that is no default.** A default is usable where running it — and every function it
@@ -252,13 +256,26 @@
     of tasks the budget left standing (rule 12). The **report** names, as lists of names, in the order
     of the new version — then, for what is gone, of the old one:
     - `carried`, `migrated`, `recomputed`, `reset`, `dropped`: bindings (rules 9, 11);
+    - `converted`: the bindings (rule 9 item 4), then the fields, as `Type.field`, of the types whose
+      declaration changed (rule 10 item 2), whose `int` value is a `float` now;
     - `rebuilt`: the types whose declaration changed — fields or variants, in kind, name or order —,
       whether their objects could be rebuilt or not; `gone`: the types of the old version the new one
       has no type of that name and kind for. A type that is new is not named.
+    It also names what was **lost**, each a name and a reason: the bindings first, then the fields,
+    as `Type.field`, of the types whose declaration changed, whether their objects could be rebuilt
+    or not. A binding is lost where the new version has no binding of its name (`it is gone`); where
+    it is a `var` the old version did not have (`it is new`); where it was a `let` and is a `var`
+    (`it was a 'let'`) or the other way round (`it is a 'let' now`); where its type changed and
+    nothing converts or migrates it (`its type changed from 'int' to 'string'`, with the types' texts);
+    where its value cannot be carried (rule 9 item 8, `its value cannot be carried over`); where the
+    old version never reached its initializer (`its initializer had not run`); and where another name
+    of its declaration was not carried (`its declaration runs again`). A `let` that stays one is
+    computed again and is not lost. A field is lost where it is gone, new, or of another type
+    (the same three texts).
     Its **text** is one line for each list that is not empty, in the order `carried`, `migrated`,
-    `recomputed`, `reset`, `dropped`, `rebuilt`, `gone`: the list's name, `: `, the names
-    between `, `; the lines joined by a line end, none at the end; the empty report is the empty
-    text. A reload that touched nothing — refused, or one that failed in step 2, 4 or 5 of rule 8
+    `converted`, `recomputed`, `reset`, `dropped`, `rebuilt`, `gone`: the list's name, `: `, the names
+    between `, `; then one line `lost: name: reason` for each thing lost; the lines joined by a line
+    end, none at the end; the empty report is the empty text. A reload that touched nothing — refused, or one that failed in step 2, 4 or 5 of rule 8
     — has the empty report.
 
 ## Scope

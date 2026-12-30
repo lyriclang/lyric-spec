@@ -1,0 +1,21 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | 1 x 2
+//! | true y 2
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | recomputed: b, added
+//! | reset: a
+//! | dropped: gone
+//! | lost: a: its type changed from 'int' to 'bool'
+//! | lost: b: it was a 'let'
+//! | lost: added: it is new
+//! | lost: gone: it is gone
+//! since: 1.0.0
+// §17 rule 14: what did not carry over, each with its reason
+var a = 1
+let b = "x"
+var gone = 2
+println(f"{a} {b} {gone}")

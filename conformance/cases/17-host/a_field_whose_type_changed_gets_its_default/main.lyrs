@@ -3,7 +3,7 @@
 //! run-option: --reload=v2.lyrs
 //! stdout:
 //! | 3 a
-//! | 1.5 a
+//! | big a
 //! stderr:
 //! | reload v2.lyrs: applied
 //! | carried: b

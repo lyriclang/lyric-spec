@@ -1,0 +1,4 @@
+var a = true
+var b = "y"
+var added = 2
+println(f"{a} {b} {added}")

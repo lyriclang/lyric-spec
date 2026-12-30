@@ -3,10 +3,11 @@
 //! run-option: --reload=v2.lyrs
 //! stdout:
 //! | score 5
-//! | score 1.5
+//! | score none
 //! stderr:
 //! | reload v2.lyrs: applied
 //! | reset: score
+//! | lost: score: its type changed from 'int' to 'string'
 //! since: 1.0.0
 // §17 rule 9 item 4: a `var` whose type changed starts over with its initializer
 var score = 5

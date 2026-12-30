@@ -116,7 +116,8 @@
       `reload FILE: applied`, or `reload FILE: not applied`, then the lines of the report's text
       ([§17 rule 14](17-host.md)); with `--json`, one object on the standard output instead —
       `{"type":"reload","version":1,"file":…,"applied":…,` then `"carried"`, `"recomputed"`,
-      `"reset"`, `"dropped"`, `"rebuilt"`, `"gone"` and `"migrated"` as lists of strings, `"abandoned":n}`.
+      `"reset"`, `"dropped"`, `"rebuilt"`, `"gone"`, `"migrated"` and `"converted"` as lists of strings,
+      `"lost"` as a list of objects `{"name":…,"reason":…}`, `"abandoned":n}`.
       With `--json` too, each version's diagnostics and its `summary` stand on the standard output
       as a run says them ([§16 rule 3](16-diagnostics.md)).
    4. **Not applied.** A file that cannot be read (`LYS-CLI0003`), one that does not compile — its

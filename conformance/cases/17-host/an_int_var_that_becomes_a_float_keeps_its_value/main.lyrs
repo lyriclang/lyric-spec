@@ -1,0 +1,13 @@
+//! run
+//! in-case-dir
+//! run-option: --reload=v2.lyrs
+//! stdout:
+//! | score 5
+//! | score 5.0
+//! stderr:
+//! | reload v2.lyrs: applied
+//! | converted: score
+//! since: 1.0.0
+// §17 rule 9 item 4: an `int` that is a `float` now keeps its number, the initializer does not run
+var score = 5
+println(f"score {score}")

@@ -1,0 +1,7 @@
+class Box {
+    var size: float,
+    var weight: float = 0.5,
+}
+
+var box = Box { size = 0.0 }
+println(f"{box.size} {box.weight}")
