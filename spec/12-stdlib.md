@@ -191,7 +191,11 @@ integer types, `float32` and `float`. `Lane` and its parts are sealed
 ([05 §10](05-interfaces.md)), so a program adds none (`LYR-SEM0132`).
 
 1. **Construction and memory.** `Vec.from(a)` takes a `T[N]` and `v.toArray()` gives it back;
-   `Vec.splat(x)` has `x` in every element. `Vec.load(xs, at: i)` reads the `N` elements of a
+   `Vec.splat(x)` has `x` in every element. An array literal where a vector is expected is that
+   vector, `let v: Vec<float32, 4> = [1.0, 2.0, 3.0, 4.0];`: it has exactly `N` elements
+   (`LYR-SEM0228`), and where `N` is a value parameter the literal is refused with the same
+   code. `Vec` conforms to `FromArrayLiteral<T>`; its `fromLiteral(items)` panics where `items`
+   does not hold `N` elements. `Vec.load(xs, at: i)` reads the `N` elements of a
    `Slice<T>` from `i` on and `v.store(xs, at: i)` writes them, at any alignment; where they do
    not fit, the two panic (`LYR-RT0003`). `Vec.loadPartial(xs, at: i)` reads as many elements
    as there are up to `N`, gives the others zero, and answers the vector with the mask of those

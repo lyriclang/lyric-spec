@@ -1,0 +1,16 @@
+//! run
+//! stdout:
+//! | [1, 2, 3, 4] 26
+//! since: 5.3.0
+// 12 §std.simd rule 1: an array literal where a vector is expected is that vector.
+import std.io { println };
+import std.simd { Vec };
+
+fn sum(v: Vec<int32, 4>): int32 {
+    return v.sum();
+}
+
+fn main(): void {
+    let a: Vec<int32, 4> = [1, 2, 3, 4];
+    println(f"{a.toArray()} {sum([5, 6, 7, 8])}");
+}
