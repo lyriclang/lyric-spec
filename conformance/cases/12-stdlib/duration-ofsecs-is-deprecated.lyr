@@ -1,0 +1,9 @@
+//! check
+//! warning: LYR-SEM0076
+//! since: 5.3.0
+// 12 §Time, rule 1: 'Duration.ofSecs' still stands and warns.
+import std.time { Duration };
+
+fn main(): void {
+    let _ = Duration.ofSecs(1);
+}

@@ -395,7 +395,7 @@ follows it reads like the standard one.
 |---|---|---|
 | 1 | Types in PascalCase, the built-in ones aside; functions, methods and fields in camelCase; modules short and lower case; a constant is a static member | `int.max`, `float.epsilon` |
 | 2 | A function is a verb; a predicate starts with `is`, `has`, `contains` or `can`; a field is a noun | `int.parse`, `isBlank` |
-| 3 | Constructors stand on the type: `new`, `empty()`, `withCapacity(n)`, `of(elements)`, `from(another form)`, `of` and a unit | `List.of([1, 2])`, `Duration.ofSecs(5)` |
+| 3 | Constructors stand on the type: `new`, `empty()`, `withCapacity(n)`, `of(elements)`, `from(another form)`, `of` and a unit | `List.of([1, 2])`, `Duration.ofSeconds(5)` |
 | 4 | `toX()` makes a copy, `asX()` sees the same data in O(1) | `toList()`, `asSlice()` |
 | 5 | A plural for a collection, the singular for an element | `keys()`, `first()` |
 | 6 | No answer form in a name: no `OrThrow`, `OrNull`, `tryX` | `try? fs.readText(p)` |
@@ -661,7 +661,8 @@ the calendar and RFC 3339; the time zones' database and the format patterns are 
 below.
 
 1. **`Duration`** is a span in whole nanoseconds, negative or not: `ofNanos`, `ofMicros`,
-   `ofMillis`, `ofSecs`, `ofMinutes`, `ofHours`; `nanos()`, `millis()` and `secs()` rounded toward
+   `ofMillis`, `ofSeconds` (since 5.3; `ofSecs`, its name before, is deprecated), `ofMinutes`,
+   `ofHours`; `nanos()`, `millis()` and `secs()` rounded toward
    zero, `asSecsFloat()`. `+` and `-` with a `Duration`, `*` and `/` with an `int`; arithmetic that
    leaves the range of `int` panics (`LYR-RT0002`), a division by zero too (`LYR-RT0001`). It is
    `Equatable`, `Ordered`, `TotalOrder`, `Hashable`, its default is zero.
