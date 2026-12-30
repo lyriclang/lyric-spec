@@ -64,7 +64,8 @@
    is `LYS-RES0004`, the module named as a whole `LYS-RES0003`. A
    map holds each key once, in the order the keys came — a key taken out and put back comes last.
    `m[k]` is the value under `k` or `null`, `m[k] = v` puts `v` there, `m[k] = null` takes `k`
-   out (`IndexSet<K>` of `?V`), `k in m` asks the keys. Its members are Lyric 5's:
+   out (`IndexSet<K>` of `?V`) — in a map of optional values too, where `m.insert(k, null)`
+   keeps `k` with `null`, `k in m` asks the keys. Its members are Lyric 5's:
    `Map.new()`, `Map.withCapacity(n)` — a negative `n` a panic —, `Map.from(pairs)`, a later
    value of a key replacing the earlier one; `insert(k, v)` and `remove(k)`, the value replaced
    or taken, `null` where there was none; `get(k)`, `containsKey(k)`, `getOr(k, d)`,

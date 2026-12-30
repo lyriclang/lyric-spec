@@ -1,0 +1,23 @@
+//! run
+//! since: 1.0.0
+//! stdout:
+//! | false 1
+//! | true 2 null
+//! | true 3 null
+// §12 rule 5: `m[k] = null` takes `k` out, of a map of optional values too where the literal
+// `null` stands; a `?V` that holds `null` is a value and stays, and `insert(k, null)` keeps it.
+import std.collections { Map }
+
+var m: Map<string, ?int> = ["a": 1, "b": 2]
+m["a"] = null
+let a = "a" in m
+println(f"{a} {m.length()}")
+let none: ?int = null
+m["c"] = none
+let c = "c" in m
+let held = m.get("c")
+println(f"{c} {m.length()} {held}")
+m.insert("d", null)
+let d = "d" in m
+let kept = m.get("d")
+println(f"{d} {m.length()} {kept}")
